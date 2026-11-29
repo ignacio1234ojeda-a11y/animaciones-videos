@@ -5,7 +5,8 @@ python3 make.py spec.py --video X  -> same, then mix (voice + music bed + sfx) +
 
 spec.py holds SCRIPT = [...lines...] and SHOTS = [shot(...), ...] built with the helpers below.
 Optional spec globals: MUSIC = 'curious' | 'spooky' | 'upbeat' | 'noir' | 'tension' | None (default 'curious'),
-STYLE = dict(cel=1, grain=1, boil=0, fx=1), VOICE = 'am_puck', LANG = 'en' | 'es', SPEED = 0.95,
+STYLE = dict(cel=1, grain=1, boil=0, fx=1), VOICE = 'am_puck' | 'em_alex' | 'gemini:Orus', LANG = 'en' | 'es', SPEED = 0.95,
+VOICE_STYLE = None | "how a gemini: voice should narrate" (default in tts.py),
 CAPTIONS_STYLE = None | 'historias' (Historias Club: upright cream captions, key word in red; mark it with *word* in SCRIPT).
 Anchors ('at', shot start, ch keys) are words of the script: 'Sun' = next word starting with "sun" after the shot start,
 'Sun#2' = 2nd one, 'fire+0.3' = offset, a number = seconds. Every item pops in at its anchor with an automatic sound.
@@ -293,15 +294,20 @@ def main():
     music = ns.get("MUSIC", "curious")
     style = dict(cel=1, grain=1, boil=0, fx=1); style.update(ns.get("STYLE", {}) or {})
     voice, lang, speed, cstyle = ns.get("VOICE", VOICE), ns.get("LANG", "en"), ns.get("SPEED", 0.95), ns.get("CAPTIONS_STYLE")
+    vstyle = ns.get("VOICE_STYLE")
     if cstyle: style["captions"] = cstyle
     vo = ROOT / "vo"; vo.mkdir(exist_ok=True)
-    key = "|".join(script) + ("" if (voice, lang, speed) == (VOICE, "en", 0.95) else f"|{voice}|{lang}|{speed}")
+    key = "|".join(script) + ("" if (voice, lang, speed) == (VOICE, "en", 0.95) else f"|{voice}|{lang}|{speed}") + (f"|{vstyle}" if vstyle else "")
     h = hashlib.md5(key.encode()).hexdigest()
     hf = vo / "script.md5"
     if not (vo / "take1.json").exists() or not hf.exists() or hf.read_text() != h:
         tts = ["python3", "tts.py", "vo/take1.wav", voice, *script, "--gap", "0.4", "--speed", str(speed)]
         if lang != "en": tts += ["--lang", lang]
-        subprocess.run(tts, cwd=ROOT, check=True, capture_output=True)
+        if vstyle: tts += ["--style", vstyle]
+        r_ = subprocess.run(tts, cwd=ROOT, capture_output=True, text=True)
+        if r_.returncode: raise SystemExit("tts failed:\n" + r_.stderr[-2000:])
+        for ln in r_.stderr.splitlines():
+            if ln.startswith(("aligned", "WARN", "gemini")): print(ln)
         hf.write_text(h)
     cap = ["python3", "captions.py", "vo/take1.json"]
     if cstyle == "historias":

@@ -7,7 +7,7 @@ SCRIPT = [
     "Y los alemanes le creían todo.",
     "Seguí a Historias Club.",
 ]
-VOICE, LANG, SPEED = "em_alex", "es", 0.95
+VOICE, LANG = "gemini:Orus", "es"   # Gemini TTS (user key in ~/.config/hc/google_key, never in the repo)
 MUSIC, CAPTIONS_STYLE = "noir", "historias"
 STYLE = dict(cel=1, grain=1, boil=1, vignette=0.8)
 LAMP = (790, 1175)

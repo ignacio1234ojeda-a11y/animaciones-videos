@@ -19,8 +19,14 @@ Talk to the user in Spanish (Argentine). All video content (voice, captions, tit
 ## 1. Engine options (Phase 0 done 2026-11-29; Culture With Data renders verified byte-identical)
 Setup: `bash setup.sh` also installs the Spanish voice (`em_alex.bin`, `espeakng_loader`, `phonemizer-fork`, `onnx`) and
 Poppins ExtraBold. Spec globals (defaults keep Culture With Data unchanged):
-- `VOICE, LANG, SPEED = "em_alex", "es", 0.95` -> espeak-ng es-419 phonemes + the model's own phoneme durations:
-  exact word times (anchors, captions) and phoneme lip-sync (lips close on m/b/p, round on o/u, teeth on s).
+- **Voice (chosen by the user 2026-11-29): `VOICE, LANG = "gemini:Orus", "es"`** = Google Gemini TTS (gemini-3.8-flash-tts),
+  natural narrator (Kokoro em_alex was rejected as robotic). Needs the USER'S key: ask for it each new session, save it with
+  `umask 077; mkdir -p ~/.config/hc; printf '%s' 'KEY' > ~/.config/hc/google_key` and NEVER commit it (the repo is public).
+  The host `generativelanguage.googleapis.com` is already allowed in the user's claude.ai settings. Narration style can be
+  changed with `VOICE_STYLE = "..."` (default in tts.py: deep, suspenseful, brisk Latin American storyteller). Word times
+  come from a local faster-whisper pass aligned to the script (make prints "aligned NN%"; below 75% = listen to the take).
+  Free-tier per-minute quota: tts.py waits and retries by itself. Mouth follows the audio.
+  Fallback offline voice: `VOICE, LANG, SPEED = "em_alex", "es", 0.95` (Kokoro + espeak-ng, phoneme lip-sync).
 - `CAPTIONS_STYLE = "historias"` -> upright cream Poppins 800 captions, key word red (mark it `*así*` in SCRIPT, never
   spoken; else auto: numbers > names > longest word). `label()` becomes a dark night tag with cream text.
 - `MUSIC = "noir"` (felt piano, walking bass, brushes, 70 bpm) | `"tension"` (drone, pulse, heartbeat swells).
@@ -149,7 +155,7 @@ Build once in `lib.js`, then every scene uses it:
 - Template (tested: `historias-club/tests/test-clip-engine.py`):
 ```python
 SCRIPT = ["¿Sabías que este hombre engañó a *Hitler*?", "Es 1941, en Lisboa. ...", ...]
-VOICE, LANG, SPEED = "em_alex", "es", 0.95
+VOICE, LANG = "gemini:Orus", "es"
 MUSIC, CAPTIONS_STYLE = "noir", "historias"
 STYLE = dict(cel=1, grain=1, boil=1, vignette=0.8)
 LAMP = (790, 1175)
@@ -211,6 +217,7 @@ aftermath: faked death, found years later · loop back to the hook.
 - v2 2026-11-29: full recipe — Phase 0 engine tasks, lighting system, readability and safe zones, cast,
   script timings, shot plan, QA, publishing, worked example.
 - 2026-11-29: Phase 0.6 lighting + 0.8 office1940 built; style test frame `tests/test-office-1941.png` approved by the user.
+- 2026-11-29: Voice switched to Gemini "Orus" (user's choice after comparing Kokoro, Piper, Chatterbox and 5 Gemini voices).
 - 2026-11-29: Phase 0 complete (Spanish voice with exact word/phoneme timing, historias captions + labels, noir/tension,
   host, 5 more bgs, hush). Lighting moved to a small canvas: 270 -> ~115 ms/frame. Sheet flags frames under 18%.
 - Improve one thing per video; note each improvement here in one line.

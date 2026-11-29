@@ -129,7 +129,8 @@ def main():
             for i, (im, t) in enumerate(zip(ims, ts)):
                 x = 8 + (i % cols) * (w + 8); y = 8 + (i // cols) * (h + 30)
                 sheet.paste(im.resize((w, h), Image.LANCZOS), (x, y))
-                lum = sum(im.convert("L").resize((108, 192)).getdata()) / (108 * 192 * 255)   # readability floor (Historias Club: 18%)
+                import numpy as np
+                lum = float(np.asarray(im.convert("L").resize((108, 192)), dtype=np.float32).mean()) / 255   # readability floor (Historias Club: 18%)
                 d.text((x, y + h + 3), f"{t:.2f}s" + (f"  DARK {lum:.0%}" if lum < 0.18 else ""), fill="black" if lum >= 0.18 else "#d7263d", font=font)
                 if lum < 0.18: print(f"WARN frame {t:.2f}s brightness {lum:.0%} < 18%: open the light")
             sheet.save(out)

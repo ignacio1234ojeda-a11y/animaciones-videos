@@ -18,6 +18,8 @@ fi
 python3 -c "import playwright, cv2, onnxruntime, scipy, PIL, numpy" 2>/dev/null || pip install -q --break-system-packages playwright opencv-python-headless onnxruntime scipy pillow numpy
 # Historias Club: Spanish voice (espeak-ng es-419 + duration-exposed model) and upright ExtraBold captions
 python3 -c "import espeakng_loader, phonemizer, onnx" 2>/dev/null || pip install -q --break-system-packages espeakng_loader phonemizer-fork onnx
+# Historias Club voice gemini:Orus: word times from a local faster-whisper pass (model "small" downloads on first use)
+python3 -c "import faster_whisper" 2>/dev/null || pip install -q --break-system-packages faster-whisper
 if ! fc-list | grep -qi "Poppins.*ExtraBold"; then
   mkdir -p ~/.fonts && curl -sSL -o ~/.fonts/Poppins-ExtraBold.ttf https://raw.githubusercontent.com/google/fonts/main/ofl/poppins/Poppins-ExtraBold.ttf && fc-cache -f >/dev/null
 fi

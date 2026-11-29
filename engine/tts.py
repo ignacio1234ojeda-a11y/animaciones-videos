@@ -1,12 +1,15 @@
 """Offline TTS with Kokoro-82M (ONNX) + misaki dictionaries (English) or espeak-ng (Spanish). Apache-2.0 model.
 
-python3 tts.py OUT.wav VOICE "line one" "line two" ... [--speed 1.0] [--gap 0.35] [--lang en|es]
+python3 tts.py OUT.wav VOICE "line one" "line two" ... [--speed 1.0] [--gap 0.35] [--lang en|es] [--style "..."]
 Writes OUT.wav (24 kHz) and OUT.json with the start/end of every line.
 --lang es (Historias Club, voice em_alex): phonemes from espeak-ng es-419 (Latin American), and the model's own
 phoneme durations are exported too: OUT.json lines also get "tl" [[phoneme, t0, t1], ...] and "words" [[word, t0, t1], ...]
 (seconds on the take clock) -> exact word anchors, captions and lip-sync. English output is unchanged.
+VOICE "gemini:Orus" (Historias Club, chosen 2026-11-29): Google Gemini TTS (natural, not robotic). Needs the user's key in
+GEMINI_API_KEY / GOOGLE_API_KEY or ~/.config/hc/google_key (NEVER commit it) and generativelanguage.googleapis.com allowed.
+Word times come from a local faster-whisper pass aligned to the script ("words"); the mouth follows the audio.
 """
-import json, re, sys, wave
+import base64, difflib, json, os, re, sys, time, unicodedata, urllib.error, urllib.request, wave
 from pathlib import Path
 import numpy as np
 import onnxruntime as ort
@@ -157,6 +160,112 @@ class KokoroES:
         return out
 
 
+# ------------------------------------------------------------------ Gemini TTS (Historias Club voice)
+GEMINI_MODEL = "gemini-3.8-flash-tts"
+GEMINI_STYLE = ("Narrate in neutral Latin American Spanish, like a YouTube Shorts storyteller of true spy and mystery stories: "
+                "deep, low, captivating male voice, suspenseful but with a brisk, natural pace (no long pauses), "
+                "a brief pause between sentences")
+
+
+def gemini_key():
+    for k in ("GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        if os.environ.get(k): return os.environ[k].strip()
+    p = Path.home() / ".config" / "hc" / "google_key"
+    if p.exists(): return p.read_text().strip()
+    raise SystemExit("Gemini voice: no API key. Ask the user, then: umask 077; mkdir -p ~/.config/hc; write it to "
+                     "~/.config/hc/google_key (never into the repo). Domain generativelanguage.googleapis.com must be allowed.")
+
+
+def gemini_say(text, voice, style, model=GEMINI_MODEL):
+    """one Gemini TTS request -> float32 mono at SR (retries on per-minute quota)"""
+    body = {"contents": [{"parts": [{"text": (style + ":\n" if style else "") + text}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
+    req = urllib.request.Request(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": gemini_key()})
+    for attempt in range(8):
+        try:
+            r = json.load(urllib.request.urlopen(req, timeout=300)); break
+        except urllib.error.HTTPError as e:
+            err = json.loads(e.read() or b"{}").get("error", {})
+            if e.code in (429, 500, 503) and attempt < 7:
+                wait = 20 * (attempt + 1)
+                for d in err.get("details", []):
+                    if "retryDelay" in d: wait = float(str(d["retryDelay"]).rstrip("s")) + 2
+                print(f"gemini {e.code}: waiting {wait:.0f}s", file=sys.stderr); time.sleep(wait); continue
+            raise SystemExit(f"Gemini TTS error {e.code}: {err.get('status')} {str(err.get('message'))[:300]}")
+    part = r["candidates"][0]["content"]["parts"][0]["inlineData"]
+    raw = base64.b64decode(part["data"])
+    if raw[:4] == b"RIFF":
+        import io
+        with wave.open(io.BytesIO(raw)) as w: rate, pcm = w.getframerate(), w.readframes(w.getnframes())
+    else:
+        pcm, mt = raw, part.get("mimeType", "")
+        rate = int(mt.split("rate=")[1].split(";")[0]) if "rate=" in mt else 24000
+    x = np.frombuffer(pcm, dtype=np.int16).astype(np.float32) / 32768
+    if rate != SR:
+        from scipy.signal import resample_poly
+        x = resample_poly(x, SR, rate).astype(np.float32)
+    return x
+
+
+def _nw(w):
+    return re.sub(r"[^a-z0-9]", "", "".join(c for c in unicodedata.normalize("NFD", w.lower()) if unicodedata.category(c) != "Mn"))
+
+
+def _syl(w):
+    return max(1, len(re.findall(r"[aeiouáéíóúü]+", w.lower())))
+
+
+def align_words(y, lines, lang="es"):
+    """script words -> [word, t0, t1] per line, from a local faster-whisper pass matched to the script (difflib);
+    words the recogniser missed are spread over the gap between their matched neighbours by syllables"""
+    os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
+    from faster_whisper import WhisperModel
+    from scipy.signal import resample_poly
+    m = WhisperModel("small", device="cpu", compute_type="int8")
+    a16 = resample_poly(y, 2, 3).astype(np.float32)   # 24 kHz -> 16 kHz
+    segs, _ = m.transcribe(a16, language=lang, word_timestamps=True, beam_size=5, initial_prompt=" ".join(lines), vad_filter=False)
+    hyp = [(_nw(w.word), w.start, w.end) for s_ in segs for w in s_.words]
+    hyp = [h for h in hyp if h[0]]
+    ref = [(li, w) for li, ln in enumerate(lines) for w in ln.split()]
+    T = [None] * len(ref)
+    sm = difflib.SequenceMatcher(None, [_nw(w) for _, w in ref], [h[0] for h in hyp], autojunk=False)
+    for op, i1, i2, j1, j2 in sm.get_opcodes():
+        if op == "equal" or (op == "replace" and i2 - i1 == j2 - j1):
+            for k in range(i2 - i1): T[i1 + k] = [hyp[j1 + k][1], hyp[j1 + k][2]]
+        elif op == "replace":   # spread the recognised span over the script words by syllables
+            a, b = hyp[j1][1], hyp[j2 - 1][2]; syl = [_syl(ref[i][1]) for i in range(i1, i2)]; t = a
+            for i, sy in zip(range(i1, i2), syl): d = (b - a) * sy / sum(syl); T[i] = [t, t + d]; t += d
+    matched = sum(1 for t in T if t)
+    i = 0
+    while i < len(T):   # fill missed words between neighbours
+        if T[i]: i += 1; continue
+        j = i
+        while j < len(T) and not T[j]: j += 1
+        a = T[i - 1][1] if i > 0 else 0.0
+        b = T[j][0] if j < len(T) else len(y) / SR
+        syl = [_syl(ref[k][1]) for k in range(i, j)]; t = a
+        for k, sy in zip(range(i, j), syl): d = (b - a) * sy / sum(syl); T[k] = [t, t + d]; t += d
+        i = j
+    out = [[] for _ in lines]
+    for (li, w), (a, b) in zip(ref, T): out[li].append([w, round(float(a), 3), round(float(b), 3)])
+    return out, matched / max(1, len(ref))
+
+
+def gemini_take(lines, voice, style, gap):
+    """whole narration in a few requests (natural flow across lines): chunks of <= ~700 characters at line breaks"""
+    chunks, cur = [], []
+    for ln in lines:
+        if cur and len("\n".join(cur + [ln])) > 700: chunks.append(cur); cur = []
+        cur.append(ln)
+    if cur: chunks.append(cur)
+    parts = []
+    for ch in chunks:
+        x, _ = trim_at(gemini_say("\n".join(ch), voice, style))
+        parts += [x, np.zeros(int(gap * SR), np.float32)]
+    return np.concatenate(parts[:-1])
+
+
 def trim_at(x, thr=0.01):
     idx = np.where(np.abs(x) > thr)[0]
     if len(idx) == 0:
@@ -178,17 +287,35 @@ def main():
     args = sys.argv[3:]
     opts = {}
     lines = []
-    lang = "en"
+    lang, style = "en", None
     i = 0
     while i < len(args):
         if args[i] == "--lang":
             lang = args[i + 1]; i += 2
+        elif args[i] == "--style":
+            style = args[i + 1]; i += 2
         elif args[i].startswith("--"):
             opts[args[i]] = float(args[i + 1]); i += 2
         else:
             lines.append(args[i]); i += 1
     speed, gap = opts.get("--speed", 1.0), opts.get("--gap", 0.35)
     parts, marks, t = [], [], 0.0
+    if voice.startswith("gemini:"):
+        y = gemini_take(lines, voice.split(":", 1)[1], style or GEMINI_STYLE, gap)
+        y = y / (np.max(np.abs(y)) + 1e-9) * 10 ** (-1.5 / 20)
+        words, ok = align_words(y, lines, lang if lang != "en" else "en")
+        print(f"aligned {ok:.0%} of the script words to the recogniser", file=sys.stderr)
+        if ok < 0.75: print("WARN: the voice may have skipped or changed words: listen to the take", file=sys.stderr)
+        for ln, ws in zip(lines, words):
+            marks.append({"text": ln, "phonemes": " ".join(_nw(w) for w, _, _ in ws), "start": ws[0][1], "end": round(ws[-1][2] + 0.05, 3),
+                          "words": ws, "engine": voice, "aligned": round(ok, 3)})
+        with wave.open(out, "wb") as f:
+            f.setnchannels(1); f.setsampwidth(2); f.setframerate(SR)
+            f.writeframes((y * 32767).astype(np.int16).tobytes())
+        Path(out).with_suffix(".json").write_text(json.dumps(marks, indent=1, ensure_ascii=False))
+        for m_ in marks:
+            print(f"{m_['start']:6.2f}-{m_['end']:6.2f}  {m_['text']}")
+        return
     if lang == "en":
         k = Kokoro(voice)
         for ln in lines:
