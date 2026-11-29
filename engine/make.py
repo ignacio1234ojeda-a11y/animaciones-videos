@@ -4,12 +4,13 @@ python3 make.py spec.py            -> voice (if script changed) + captions + sce
 python3 make.py spec.py --video X  -> same, then mix (voice + music bed + sfx) + native 1080p60 render -> out/X-1080p.mp4 (--hq = old 4K path)
 
 spec.py holds SCRIPT = [...lines...] and SHOTS = [shot(...), ...] built with the helpers below.
-Optional spec globals: MUSIC = 'curious' | 'spooky' | 'upbeat' | None (default 'curious'),
-STYLE = dict(cel=1, grain=1, boil=0, fx=1).
+Optional spec globals: MUSIC = 'curious' | 'spooky' | 'upbeat' | 'noir' | 'tension' | None (default 'curious'),
+STYLE = dict(cel=1, grain=1, boil=0, fx=1), VOICE = 'am_puck', LANG = 'en' | 'es', SPEED = 0.95,
+CAPTIONS_STYLE = None | 'historias' (Historias Club: upright cream captions, key word in red; mark it with *word* in SCRIPT).
 Anchors ('at', shot start, ch keys) are words of the script: 'Sun' = next word starting with "sun" after the shot start,
 'Sun#2' = 2nd one, 'fire+0.3' = offset, a number = seconds. Every item pops in at its anchor with an automatic sound.
 """
-import hashlib, json, re, subprocess, sys, wave
+import hashlib, json, re, subprocess, sys, unicodedata, wave
 from pathlib import Path
 import numpy as np
 
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parent
 OFF = 0.1
 V = "aeiouæɑɐəɛɜɪʊʌɔAIOWYᵻi"
 VOICE = "am_puck"
-HELPERS = ("shot", "guy", "captain", "spy", "label", "stamp", "check", "pop", "count", "art", "sparkle", "shake")
+HELPERS = ("shot", "guy", "captain", "spy", "host", "label", "stamp", "check", "pop", "count", "art", "sparkle", "shake", "hush")
 
 
 # ------------------------------------------------------------------ spec helpers
@@ -48,6 +49,15 @@ def spy(x=540, y=1480, sc=2.0, expr="smug", pose="rest", coat="#8c7a5a", hat="#2
     """Historias Club archetype: trench coat (popped collar, belt) + fedora with the brim over the eyes (returns a list)."""
     return [guy(x=x, y=y, sc=sc, expr=expr, pose=pose, ch=list(ch), body=coat, legs="#2a2a33", skin=skin, **kw),
             art(f"trenchCoat({x}, {y}, {sc}, '{coat}')"), art(f"fedora({x}, {y}, {sc}, '{hat}')")]
+
+def host(x=200, y=1700, sc=0.9, expr="curious", pose="rest", ch=(), phone=True, **kw):
+    """Historias Club narrator kid: orange hoodie, jeans, red headphones, phone in his hand (in dark shots its screen
+    lights his face). Small bottom-left for reactions, bigger for the intro/outro. Talks, blinks and poses like captain()."""
+    return [guy(x=x, y=y, sc=sc, expr=expr, pose=pose, ch=list(ch), body="#ff8a3d", legs="#2b3a67", wear="host" if phone else "hostNoPhone", **kw)]
+
+def hush(at, dur=0.6):
+    """silence beat (Historias Club): the music cuts for dur seconds right BEFORE at (the twist word), then thud + music back"""
+    return dict(kind="hush", at=at, dur=dur, sfx="thud")
 
 def label(text, at, x=540, y=260, col="#ffd23f", size=64, out=None, sfx="pop"):
     return dict(kind="label", text=text, at=at, x=x, y=y, col=col, size=size, out=out, sfx=sfx)
@@ -81,15 +91,23 @@ def shake(at, amp=14, decay=7):
 
 
 # ------------------------------------------------------------------ word timings
+def norm_word(w):
+    """lower-case, accents dropped (engañó -> engano), only [a-z0-9'] kept: anchors match with or without tildes"""
+    w = "".join(c for c in unicodedata.normalize("NFD", w.lower()) if unicodedata.category(c) != "Mn")
+    return re.sub(r"[^a-z0-9']", "", w)
+
 def words_from(lines):
     W = []
     for li, L in enumerate(lines):
+        if L.get("words"):   # exact word times from the TTS (Spanish path)
+            W += [(norm_word(w), round(t0 + OFF, 3)) for w, t0, t1 in L["words"]]
+            continue
         ws = L["text"].split(); ph = L["phonemes"].split()
         if len(ph) != len(ws): ph = ws
         syl = [max(1, len(re.findall("[" + V + "]+", p))) for p in ph]
         tot = sum(syl); d = L["end"] - L["start"]; t = L["start"] + OFF
         for w, s in zip(ws, syl):
-            W.append((re.sub(r"[^a-z0-9']", "", w.lower()), round(t, 3))); t += d * s / tot
+            W.append((norm_word(w), round(t, 3))); t += d * s / tot
     return W
 
 def resolver(W):
@@ -97,7 +115,7 @@ def resolver(W):
         if a is None: return None
         if isinstance(a, (int, float)): return float(a)
         m = re.match(r"^([^+#-]+)(?:#(\d+))?([+-][\d.]+)?$", a.strip())
-        word, nth, off = m.group(1).lower(), int(m.group(2) or 1), float(m.group(3) or 0)
+        word, nth, off = norm_word(m.group(1)), int(m.group(2) or 1), float(m.group(3) or 0)
         c = 0
         for w, t in W:
             if t >= after - 0.05 and w.startswith(word):
@@ -241,20 +259,55 @@ def mouth_track(a, sr):
     return e, [[round(float(a_), 2), round(float(b_), 2)] for a_, b_ in zip(o, w)]
 
 
+# Spanish IPA -> viseme target (open 0..1, wide -1 round .. +1 wide); None = keep the neighbours' shape
+VIS = {}
+for _c, _v in (("aɑ", (1.0, 0.25)), ("eɛA", (0.62, 0.7)), ("ij", (0.38, 1.0)), ("I", (0.85, 0.5)), ("W", (0.8, -0.4)),
+               ("oɔO", (0.72, -0.85)), ("uw", (0.42, -1.0)), ("mbpβ", (0.0, 0.0)), ("fv", (0.1, 0.3)),
+               ("sθzʃʒʧʤʝʦ", (0.2, 0.75)), ("lɾrdðtnɲɟ", (0.34, 0.3)), ("kgɡxɣŋ", (0.4, 0.05)), (".,!?;:—…", (0.0, 0.0))):
+    for _ch in _c: VIS[_ch] = _v
+
+def mouth_from_tl(lines, e):
+    """viseme track at 60 fps from the TTS phoneme timeline: lips close on m/b/p, round on o/u, teeth on s/ch,
+    loudness from the voice envelope e (same length/clock as mouth_track)"""
+    o, w = np.zeros(len(e)), np.zeros(len(e))
+    for L in lines:
+        prev = (0.0, 0.0)
+        for c, t0, t1 in L.get("tl") or []:
+            v = VIS.get(c)
+            if v is None: v = prev
+            for j in range(int(round(t0 * 60)), min(len(e), int(round(t1 * 60)) + (1 if t1 - t0 >= 1 / 60 else 0))):
+                if 0 <= j: o[j], w[j] = v
+            prev = v
+    k = np.array([0.2, 0.6, 0.2])
+    o = np.convolve(o, k, "same") * np.clip(0.55 + 0.6 * np.asarray(e), 0.5, 1.0)
+    w = np.convolve(w, k, "same")
+    return [[round(float(a_), 2), round(float(b_), 2)] for a_, b_ in zip(o, w)]
+
+
 def main():
     spec_path = Path(sys.argv[1]); opt = sys.argv[2:]
     ns = {k: v for k, v in globals().items() if k in HELPERS}
     exec(spec_path.read_text(), ns)
-    script = ns["SCRIPT"]
+    marked = ns["SCRIPT"]
+    script = [ln.replace("*", "") for ln in marked]   # *word* = caption key word (historias), never spoken
     music = ns.get("MUSIC", "curious")
     style = dict(cel=1, grain=1, boil=0, fx=1); style.update(ns.get("STYLE", {}) or {})
+    voice, lang, speed, cstyle = ns.get("VOICE", VOICE), ns.get("LANG", "en"), ns.get("SPEED", 0.95), ns.get("CAPTIONS_STYLE")
+    if cstyle: style["captions"] = cstyle
     vo = ROOT / "vo"; vo.mkdir(exist_ok=True)
-    h = hashlib.md5("|".join(script).encode()).hexdigest()
+    key = "|".join(script) + ("" if (voice, lang, speed) == (VOICE, "en", 0.95) else f"|{voice}|{lang}|{speed}")
+    h = hashlib.md5(key.encode()).hexdigest()
     hf = vo / "script.md5"
     if not (vo / "take1.json").exists() or not hf.exists() or hf.read_text() != h:
-        subprocess.run(["python3", "tts.py", "vo/take1.wav", VOICE, *script, "--gap", "0.4", "--speed", "0.95"], cwd=ROOT, check=True, capture_output=True)
+        tts = ["python3", "tts.py", "vo/take1.wav", voice, *script, "--gap", "0.4", "--speed", str(speed)]
+        if lang != "en": tts += ["--lang", lang]
+        subprocess.run(tts, cwd=ROOT, check=True, capture_output=True)
         hf.write_text(h)
-    subprocess.run(["python3", "captions.py", "vo/take1.json"], cwd=ROOT, check=True, capture_output=True)
+    cap = ["python3", "captions.py", "vo/take1.json"]
+    if cstyle == "historias":
+        (vo / "marks.json").write_text(json.dumps([[i for i, w in enumerate(ln.split()) if "*" in w] for ln in marked]))
+        cap += ["--style", "historias", "--marks", "vo/marks.json"]
+    subprocess.run(cap, cwd=ROOT, check=True, capture_output=True)
     lines = json.load(open(vo / "take1.json"))
     W = words_from(lines); res = resolver(W)
     END = round(lines[-1]["end"] + OFF + 0.4, 2)  # short tail = cleaner loop back to the hook
@@ -264,11 +317,12 @@ def main():
         sr = wf.getframerate(); a = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32)
         if wf.getnchannels() == 2: a = a[::2]
     e, mouth = mouth_track(a, sr)
+    if any(L.get("tl") for L in lines): mouth = mouth_from_tl(lines, e)   # exact phoneme visemes (Spanish path)
     lead = int(OFF * 60)
     ENV = [0.0] * lead + [round(float(x), 2) for x in e]
     MOUTH = [[0, 0]] * lead + mouth
 
-    shots, hits, cues, T = [], [], [], {}
+    shots, hits, cues, T, hushes = [], [], [], {}, []
     prev = 0.0
     for si, sh in enumerate(ns["SHOTS"]):
         t0 = 0.0 if si == 0 else round(res(sh["at"], prev) - 0.12, 3)
@@ -285,6 +339,7 @@ def main():
             it = dict(it)
             for key in ("at", "out", "end"):
                 if it.get(key) is not None: it[key] = res(it[key], t0)
+            if it["kind"] == "hush": hushes.append((max(0.0, it["at"] - it["dur"]), it["at"]))
             if it["kind"] == "guy":
                 it["ch"] = [[res(a, t0), dict(c)] for a, c in it["ch"]]
                 for tc, c in it["ch"]:
@@ -316,6 +371,7 @@ def main():
         name = opt[opt.index("--video") + 1]
         mix = ["python3", "sfx.py", "out/mix.wav", "--vo", "vo/take1.wav", "--vo-at", str(OFF)]
         if music and str(music).lower() not in ("none", "off", "0"): mix += ["--music", str(music)]
+        if hushes: mix += ["--hush", ",".join(f"{a_:.3f}:{b_:.3f}" for a_, b_ in hushes)]
         subprocess.run(mix, cwd=ROOT, check=True)
         if "--hq" in opt:  # old path: 4K render + downscale (~4x slower, barely visible difference on phones)
             subprocess.run(["python3", "render.py", "video", f"out/{name}-4K.mp4", "--fps", "60", "--scale", "2", "--crf", "16", "--audio", "out/mix.wav"], cwd=ROOT, check=True)

@@ -1,6 +1,7 @@
 """Cartoon sound-effects library + mixer (full library, v3).
 
-python3 sfx.py OUT.wav --vo vo/take1.wav [--vo-at 0.1] [--cues cues.py] [--music curious|spooky|upbeat] [--music-db -12]
+python3 sfx.py OUT.wav --vo vo/take1.wav [--vo-at 0.1] [--cues cues.py] [--music curious|spooky|upbeat|noir|tension] [--music-db -12]
+                 [--hush 12.4:13.0,...]  (music muted in those spans: Historias Club silence beat before the twist)
 """
 import re, subprocess, sys, wave
 from pathlib import Path
@@ -471,7 +472,11 @@ MOODS = {
     "curious": dict(bpm=104, key=65, chords=[(53, "M"), (50, "m"), (46, "M"), (48, "M")], scale=[0, 2, 4, 7, 9], style="pizz"),
     "spooky": dict(bpm=84, key=62, chords=[(50, "m"), (46, "M"), (43, "m"), (45, "M")], scale=[0, 2, 3, 7, 8], style="spooky"),
     "upbeat": dict(bpm=124, key=67, chords=[(55, "M"), (50, "M"), (52, "m"), (48, "M")], scale=[0, 2, 4, 7, 9], style="uke"),
+    # Historias Club: slow minor jazz (felt piano, walking upright bass, brushes) / drone + pulse + heartbeat swells
+    "noir": dict(bpm=70, key=62, chords=[(50, "m7"), (55, "m7"), (46, "M7"), (45, "7")], scale=[0, 3, 5, 7, 10], style="noir"),
+    "tension": dict(bpm=88, key=57, chords=[(45, "m"), (45, "m"), (46, "M"), (45, "m")], scale=[0, 1, 3, 7], style="tension"),
 }
+Q7 = {"m7": [0, 3, 7, 10], "M7": [0, 4, 7, 11], "7": [0, 4, 7, 10], "m": [0, 3, 7], "M": [0, 4, 7]}
 
 
 def mtof(m):
@@ -525,6 +530,31 @@ def i_pad(fs, d):
             x += 2 * (ph % 1) - 1
     x = lp(x, 900)
     return x * np.minimum(1, t / 0.5) * np.minimum(1, (d - t) / 0.6)
+
+
+def i_piano(f, d=1.2, vel=1.0):
+    """soft felt piano: slightly stretched partials, faster decay up high, a muted hammer thump"""
+    t = tt(d)
+    x = np.zeros(len(t))
+    for k in range(1, 8):
+        fk = f * k * np.sqrt(1 + 0.0004 * k * k)
+        if fk > 9000: break
+        x += (1 / k ** 1.5) * np.sin(2 * np.pi * fk * t + 0.2 * k) * np.exp(-t * (0.9 + 0.8 * k) * (f / 220) ** 0.3)
+    x += 0.06 * lp(rs.standard_normal(len(t)), 1200) * np.exp(-t / 0.012)
+    return lp(x, 3500) * vel * np.minimum(1, t / 0.004) * np.minimum(1, (d - t) / 0.1)
+
+
+def d_brush(d=0.32, acc=1.0):
+    """brushed snare swish (slow attack), quiet"""
+    t = tt(d)
+    return bp(rs.standard_normal(len(t)), 2500, 9000) * np.sin(np.pi * t / d) ** 1.5 * acc
+
+
+def i_drone(fs, d):
+    """dark drone: detuned sines with a slow breathing swell"""
+    t = tt(d)
+    x = sum(np.sin(2 * np.pi * f * (1 + det) * t + i) for i, f in enumerate(fs) for det in (-0.003, 0.0, 0.004))
+    return x * (0.75 + 0.25 * np.sin(2 * np.pi * 0.11 * t)) * np.minimum(1, t / 1.5) * np.minimum(1, (d - t) / 1.0)
 
 
 def i_theremin(f0, f1, d):
@@ -597,6 +627,22 @@ def music(mood="curious", dur=30.0, seed=5):
             for i, m in enumerate(pat): _add(bs, i_pluck(mtof(m), 0.3, 0.5), t0 + i * beat)
             _add(dr, d_kick() * 0.7, t0)
             if b % 4 == 3: _add(md, 0.35 * i_theremin(mtof(ct[2] + 12), mtof(ct[0] + 12), bar * 0.95), t0 + 0.1)
+        elif style == "noir":
+            iv = [root + v for v in Q7[q]]
+            voi = [m_ + 12 * ((60 - m_) // 12 + (1 if m_ < 57 else 0)) for m_ in iv[1:]]   # rootless voicing around middle C
+            for m_ in voi: _add(pz, i_piano(mtof(m_), beat * 1.9, 0.55), t0 + 0.01 * (m_ % 3))
+            for m_ in voi[:2]: _add(pz, i_piano(mtof(m_), beat * 0.8, 0.35), t0 + 2.5 * beat)
+            nxt = chords[(b + 1) % len(chords)][0]
+            walk = [root - 12, iv[1] - 12, iv[2] - 12, nxt - 12 + (1 if (b % 2) else -1)]
+            for i, m_ in enumerate(walk): _add(bs, i_pluck(mtof(m_), beat * 0.95, 0.25) * (1.0 if i == 0 else 0.8), t0 + i * beat)
+            for i in range(4): _add(dr, d_brush(0.34, 1.0 if i % 2 else 0.45), t0 + i * beat - 0.05)
+            for i in (1, 3): _add(dr, d_shaker(0.5), t0 + i * beat)
+        elif style == "tension":
+            if b % 4 == 0: _add(pd, i_drone([mtof(root - 24), mtof(root - 17), mtof(root - 23)], 4 * bar + 1.2), t0)
+            for i in range(8): _add(bs, i_pluck(mtof(root - 12), 0.18, 0.15) * (1.0 if i % 2 == 0 else 0.55), t0 + i * e8)
+            if b % 4 == 2:
+                sw = tt(bar); _add(dr, lp(rs.standard_normal(len(sw)), 900) * (sw / bar) ** 2.5 * 0.5, t0)
+                _add(dr, heartbeat(4, beat * 0.9) * 0.9, t0 + bar - 0.05)
         else:  # uke
             for pos in (0, 2, 3, 5, 6, 7):
                 up = pos in (3, 5, 7)
@@ -606,12 +652,19 @@ def music(mood="curious", dur=30.0, seed=5):
             _add(dr, d_kick(), t0); _add(dr, d_kick() * 0.8, t0 + 2 * beat)
             _add(dr, d_clap() * 0.6, t0 + beat); _add(dr, d_clap() * 0.6, t0 + 3 * beat)
             for i in range(16): _add(dr, d_shaker(0.5 if i % 2 else 0.25), t0 + i * e8 / 2)
-    dens = {"pizz": 0.32, "spooky": 0.18, "uke": 0.42}[style]
-    for bar_i, p8, m, ln in melody_plan(rng, M["scale"], M["key"] + (12 if style == "spooky" else 0), n_bars, chords, dens):
-        at = bar_i * bar + p8 * e8
-        if style == "spooky": _add(md, 0.8 * i_bell(mtof(m), 1.4), at)
-        else: _add(md, i_mallet(mtof(m), min(0.9, ln * e8 + 0.2)), at)
+    dens = {"pizz": 0.32, "spooky": 0.18, "uke": 0.42, "noir": 0.1, "tension": 0}[style]
+    if style == "noir":  # sparse low piano phrases every other 2 bars: never fights the narration
+        tri = [(r, "M" if q in ("M", "M7", "7") else "m") for r, q in chords]
+        for bar_i, p8, m, ln in melody_plan(rng, M["scale"], M["key"], n_bars, tri, dens):
+            if (bar_i // 2) % 2 == 1: _add(md, i_piano(mtof(m), min(1.6, ln * e8 + 0.6), 0.5), bar_i * bar + p8 * e8)
+    elif style != "tension":
+        for bar_i, p8, m, ln in melody_plan(rng, M["scale"], M["key"] + (12 if style == "spooky" else 0), n_bars, chords, dens):
+            at = bar_i * bar + p8 * e8
+            if style == "spooky": _add(md, 0.8 * i_bell(mtof(m), 1.4), at)
+            else: _add(md, i_mallet(mtof(m), min(0.9, ln * e8 + 0.2)), at)
     parts = {"pizz": (pz, 0.55), "bass": (bs, 0.75), "mel": (md, 0.5), "drums": (dr, 0.32 if style == "uke" else 0.14), "pad": (pd, 0.3)}
+    if style == "noir": parts = {"piano": (pz, 0.42), "bass": (bs, 0.72), "mel": (md, 0.3), "brush": (dr, 0.2)}
+    if style == "tension": parts = {"drone": (pd, 0.55), "pulse": (bs, 0.42), "swell": (dr, 0.5)}
     out = np.zeros(L)
     for x, g in parts.values():
         m_ = np.max(np.abs(x))
@@ -673,6 +726,14 @@ def main():
             bed *= duck_gain(vo, len(mix), float(opt.get("--vo-at", 0.1)))
         else:
             bed *= 0.12 / (np.sqrt(np.mean(bed ** 2)) + 1e-9)
+        if opt.get("--hush"):
+            g = np.ones(len(bed)); rmp = int(0.04 * SR)
+            for span in opt["--hush"].split(","):
+                a_, b_ = (int(float(v) * SR) for v in span.split(":"))
+                g[max(0, a_):max(0, b_)] = 0
+                if a_ - rmp > 0: g[a_ - rmp:a_] = np.minimum(g[a_ - rmp:a_], np.linspace(1, 0, rmp))
+                if b_ < len(g): g[b_:b_ + rmp] = np.minimum(g[b_:b_ + rmp], np.linspace(0, 1, len(g[b_:b_ + rmp])))
+            bed *= g
         mix += bed
     mix = mix[: int(T["END"] * SR)]
     fade = int(0.08 * SR); mix[-fade:] *= np.linspace(1, 0, fade)

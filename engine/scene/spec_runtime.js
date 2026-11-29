@@ -220,6 +220,7 @@ function rigGuy(it, t) {
     o.coatSwing = clamp(0.035 * vx + 0.6 * (B2.lean - R.lean), -30, 30);
     o.coatFlare = clamp(0.03 * vy, -6, 18);
   }
+  if (it.wear === 'host' || it.wear === 'hostNoPhone') hostWear(o, it.wear === 'host');
   return { R, o };
 }
 function guyXform(it, R, ent) {
@@ -258,10 +259,11 @@ function drawItem(it, t, T, sh) {
       // Historias Club: cast=(lx, ly, len[, lie]) throws the guy + his wear on the wall, away from the light
       if (it.cast && sh) { const ix = sh.items.indexOf(it), wr = sh.items.filter((a) => a.kind === 'art' && a.attach === ix).map((a) => drawItem(a, t, T, sh)).join(''); s = castShadow(gs + wr, it.cast[0], it.cast[1], it.cast[2] || 1.6, { lie: it.cast[3] }) + s; }
       s += gs;
+      if (it.wear === 'host') { const [px, py] = hostPhonePt(o); light(G.X + R.face * it.sc * px, G.Y + it.sc * py, 340 * it.sc, '#bfe9ff', { k: 0.8, glow: 0.3, soft: true }); }   // phone screen lights his face in dark shots
       if (FX) for (const tc of it._conf) if (t >= tc && t < tc + 1.8) s += confetti(G.X, R.Y - 380 * it.sc, t, tc, Math.max(1, it.sc * 0.9), 26, Math.round(tc * 10));
       return s;
     }
-    case 'label': return label(it.x, it.y, k, it.text, it.col, it.ink || INK, it.size);
+    case 'label': return (window.STYLE || {}).captions === 'historias' ? labelHC(it.x, it.y, k, it.text, it.col, it.size) : label(it.x, it.y, k, it.text, it.col, it.ink || INK, it.size);
     case 'stamp': return stamp(it.x, it.y, k, it.text, it.col, it.ang);
     case 'check': return check(it.x, it.y, k * it.sc, it.ok) + (FX && it.ok ? sparkleBurst(it.x, it.y, t, it.at, it.sc * 0.9, 7) : '');
     case 'pop': return popG(it.x, it.y, k, txt(0, 0, it.text, it.size, it.col, { stroke: INK, sw: Math.round(it.size / 11) }), it.ang);

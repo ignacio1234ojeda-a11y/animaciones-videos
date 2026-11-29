@@ -1169,6 +1169,7 @@ function shakeAt(t) {
 }
 const CAP_Y = 1796, CAP_SIZE = 76;
 function captions(t) {
+  if ((window.STYLE || {}).captions === 'historias') return captionsHC(t);
   for (const c of (window.CAPTIONS || [])) {
     if (t >= c.t0 && t < c.t1) {
       const str = c.text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -3017,6 +3018,7 @@ function bloodFlow(gx, gy, sc, t, belly = 1) {
 //     the spill centre (light bounced off the wall behind the subject), glow: 0..1 (0.3),
 //     cut: y below which the light does not reach (a lamp on a desk does not light the desk front), t}
 //   darkness(alpha = 0.82, col = '#05070f') sets the overlay (any light turns it on)   vignette(s = 0.7) corners (0 = off)
+//   Faster: STYLE = dict(..., vignette=0.8) bakes the vignette into the static grain overlay (then vignette() is not needed)
 //   castShadow(svg, lx, ly, len = 1.6, {lie, op, blur, col}) dark blurred copy of svg on the wall, away from the light
 //     (len = size on the wall). lie = taller and wrong-shaped (fear beats). guy(..., cast=(lx, ly, len[, lie])) does it
 //     for a rigged character + its wear; guy(..., rim=(col, lx, ly)) adds a rim light on the side facing the light.
@@ -3039,7 +3041,7 @@ function light(x, y, r, col = '#ffb347', o = {}) {
   }
   const f = flickerK(t, o.flicker || 0, x * 0.013 + y * 0.007);
   LX.lights.push({ x: x + dx, y, r: r * (1 + (f - 1) * 0.5), col, k: (o.k === undefined ? 1 : o.k) * f, cone: o.cone ? [ang, o.cone[1]] : null,
-    spill: o.spill === undefined ? 0.6 : o.spill, spillK: o.spillK === undefined ? 0.8 : o.spillK, spillAt: o.spillAt || [0, 0], glow: o.glow === undefined ? 0.3 : o.glow, cut: o.cut });
+    spill: o.spill === undefined ? 0.6 : o.spill, spillK: o.spillK === undefined ? 0.8 : o.spillK, spillAt: o.spillAt || [0, 0], glow: o.glow === undefined ? 0.3 : o.glow, cut: o.cut, soft: !!o.soft });
   return '';
 }
 function darkness(alpha = 0.82, col = '#05070f') { LX.dark = { alpha, col }; return ''; }
@@ -3054,47 +3056,85 @@ function coneD(x, y, r, ang, w) {
   const a0 = (ang - w / 2) * D2R, a1 = (ang + w / 2) * D2R;
   return `M${n(x + 30 * Math.cos(a0))},${n(y + 30 * Math.sin(a0))} L${n(x + r * Math.cos(a0))},${n(y + r * Math.sin(a0))} A${n(r)},${n(r)} 0 0 1 ${n(x + r * Math.cos(a1))},${n(y + r * Math.sin(a1))} L${n(x + 30 * Math.cos(a1))},${n(y + 30 * Math.sin(a1))} Z`;
 }
-// called by the runtime once per shot after its items are drawn; null = the shot uses no lighting (old specs)
-function lightPass() {
-  if (!LX.lights.length && !LX.dark && !LX.fx.length && LX.vig === null) return null;
-  const d = Object.assign({ alpha: 0.82, col: '#05070f' }, LX.dark || {});
-  const BX = -1500, BY = -1200, BW = 4080, BH = 4320, mk = uid('lmk'), bl = uid('lbl');
-  let defs = `<filter id="${bl}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="24"/></filter>`, hole = '', glow = '';
+// called by the runtime once per shot after its items are drawn; null = the shot uses no lighting (old specs).
+// The darkness is painted on a small canvas (1/6 res; it is a smooth gradient) and drawn scaled: ~5x cheaper than an SVG mask.
+const LCV = { c: null, x: null, c2: null, x2: null, sc: 1 / 6 };
+function lightGradC(x, cx, cy, r, k) {
+  const g = x.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, r));
+  for (const [o, a] of LSTOPS) g.addColorStop(o, `rgba(0,0,0,${n(clamp(a * k))})`);
+  return g;
+}
+function darkImage(d, BX, BY, BW, BH) {
+  const sc = LCV.sc, w = Math.round(BW * sc), h = Math.round(BH * sc);
+  if (!LCV.c) { LCV.c = document.createElement('canvas'); LCV.x = LCV.c.getContext('2d'); }
+  const c = LCV.c, x = LCV.x;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.filter = 'none'; x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1;
+  x.clearRect(0, 0, w, h); x.fillStyle = d.col; x.globalAlpha = clamp(d.alpha); x.fillRect(0, 0, w, h); x.globalAlpha = 1;
+  x.globalCompositeOperation = 'destination-out';
   for (const l of LX.lights) {
-    const k = clamp(l.k, 0, 1.2), g1 = uid('lg'), g2 = uid('lw');
-    let cp = '';
-    if (l.cut !== undefined) { const c = uid('lcut'); defs += `<clipPath id="${c}"><rect x="${BX}" y="${BY}" width="${BW}" height="${n(l.cut - BY)}"/></clipPath>`; cp = ` clip-path="url(#${c})"`; }
-    let h = '', g = '';
+    const k = clamp(l.k, 0, 1.2);
+    x.save(); x.setTransform(sc, 0, 0, sc, -BX * sc, -BY * sc);
+    if (l.cut !== undefined) { x.beginPath(); x.rect(BX, BY, BW, l.cut - BY); x.clip(); }
     if (l.cone) {
-      const D = coneD(l.x, l.y, l.r, l.cone[0], l.cone[1]);
-      defs += lightGrad(g1, l.x, l.y, l.r, '#000', k) + lightGrad(g2, l.x, l.y, l.r, l.col, l.glow * k);
-      h += `<path d="${D}" fill="url(#${g1})" filter="url(#${bl})"/>`; g += `<path d="${D}" fill="url(#${g2})" filter="url(#${bl})"/>`;
-      const rs = l.r * l.spill, sx = l.x + l.spillAt[0], sy = l.y + l.spillAt[1];
-      if (rs > 1) {
-        const g3 = uid('ls'), g4 = uid('lsw');
-        defs += lightGrad(g3, sx, sy, rs, '#000', k * l.spillK) + lightGrad(g4, sx, sy, rs, l.col, l.glow * 0.7 * k);
-        h += `<circle cx="${n(sx)}" cy="${n(sy)}" r="${n(rs)}" fill="url(#${g3})"/>`; g += `<circle cx="${n(sx)}" cy="${n(sy)}" r="${n(rs)}" fill="url(#${g4})"/>`;
-      }
-    } else {
-      defs += lightGrad(g1, l.x, l.y, l.r, '#000', k) + lightGrad(g2, l.x, l.y, l.r * 0.85, l.col, l.glow * k);
-      h += `<circle cx="${n(l.x)}" cy="${n(l.y)}" r="${n(l.r)}" fill="url(#${g1})"/>`;
-      if (l.glow > 0) g += `<circle cx="${n(l.x)}" cy="${n(l.y)}" r="${n(l.r * 0.85)}" fill="url(#${g2})"/>`;
-    }
-    hole += cp ? `<g${cp}>${h}</g>` : h; glow += cp && g ? `<g${cp}>${g}</g>` : g;
+      const a0 = (l.cone[0] - l.cone[1] / 2) * D2R, a1 = (l.cone[0] + l.cone[1] / 2) * D2R;
+      x.filter = 'blur(4px)'; x.fillStyle = lightGradC(x, l.x, l.y, l.r, k);
+      x.beginPath(); x.moveTo(l.x + 30 * Math.cos(a0), l.y + 30 * Math.sin(a0)); x.arc(l.x, l.y, l.r, a0, a1); x.lineTo(l.x + 30 * Math.cos(a1), l.y + 30 * Math.sin(a1)); x.closePath(); x.fill();
+      x.filter = 'none';
+      const rs = l.r * l.spill;
+      if (rs > 1) { const sx = l.x + l.spillAt[0], sy = l.y + l.spillAt[1]; x.fillStyle = lightGradC(x, sx, sy, rs, k * l.spillK); x.fillRect(sx - rs, sy - rs, 2 * rs, 2 * rs); }
+    } else { x.fillStyle = lightGradC(x, l.x, l.y, l.r, k); x.fillRect(l.x - l.r, l.y - l.r, 2 * l.r, 2 * l.r); }
+    x.restore();
   }
-  const world = `<defs>${defs}<mask id="${mk}" maskUnits="userSpaceOnUse" x="${BX}" y="${BY}" width="${BW}" height="${BH}"><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" fill="#fff"/>${hole}</mask></defs>` +
-    `<rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" fill="${d.col}" opacity="${n(d.alpha)}" mask="url(#${mk})"/>` +
-    (glow ? `<g style="mix-blend-mode:screen">${glow}</g>` : '') + LX.fx.join('');
-  const v = LX.vig === null ? 0.7 : LX.vig, vg = uid('lvg');
+  return c.toDataURL('image/png');
+}
+// additive glow of every light (warm colour), same small canvas trick, drawn with mix-blend-mode: screen
+function glowImage(BX, BY, BW, BH) {
+  const sc = LCV.sc, w = Math.round(BW * sc), h = Math.round(BH * sc);
+  if (!LCV.c2) { LCV.c2 = document.createElement('canvas'); LCV.x2 = LCV.c2.getContext('2d'); }
+  const c = LCV.c2, x = LCV.x2;
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  x.setTransform(1, 0, 0, 1, 0, 0); x.filter = 'none'; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h);
+  x.globalCompositeOperation = 'lighter';
+  const grad = (cx, cy, r, col, k) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, Math.max(1, r)), rgb = hex6(col).slice(1).match(/../g).map((q) => parseInt(q, 16)).join(',');
+    for (const [o, a] of LSTOPS) g.addColorStop(o, `rgba(${rgb},${n(clamp(a * k))})`); return g; };
+  let any = false;
+  for (const l of LX.lights) {
+    if (!(l.glow > 0)) continue;
+    any = true;
+    const k = clamp(l.k, 0, 1.2);
+    x.save(); x.setTransform(sc, 0, 0, sc, -BX * sc, -BY * sc);
+    if (l.cut !== undefined) { x.beginPath(); x.rect(BX, BY, BW, l.cut - BY); x.clip(); }
+    if (l.cone) {
+      const a0 = (l.cone[0] - l.cone[1] / 2) * D2R, a1 = (l.cone[0] + l.cone[1] / 2) * D2R;
+      x.filter = 'blur(4px)'; x.fillStyle = grad(l.x, l.y, l.r, l.col, l.glow * k);
+      x.beginPath(); x.moveTo(l.x + 30 * Math.cos(a0), l.y + 30 * Math.sin(a0)); x.arc(l.x, l.y, l.r, a0, a1); x.lineTo(l.x + 30 * Math.cos(a1), l.y + 30 * Math.sin(a1)); x.closePath(); x.fill();
+      x.filter = 'none';
+      const rs = l.r * l.spill;
+      if (rs > 1) { const sx = l.x + l.spillAt[0], sy = l.y + l.spillAt[1]; x.fillStyle = grad(sx, sy, rs, l.col, l.glow * 0.7 * k); x.fillRect(sx - rs, sy - rs, 2 * rs, 2 * rs); }
+    } else { const r = l.r * 0.85; x.fillStyle = grad(l.x, l.y, r, l.col, l.glow * k); x.fillRect(l.x - r, l.y - r, 2 * r, 2 * r); }
+    x.restore();
+  }
+  return any ? c.toDataURL('image/png') : null;
+}
+function lightPass() {
+  if (!LX.lights.some((l) => !l.soft) && !LX.dark && !LX.fx.length && LX.vig === null) return null;   // soft lights (host phone) never darken a shot alone
+  const d = Object.assign({ alpha: 0.82, col: '#05070f' }, LX.dark || {});
+  const BX = -420, BY = -420, BW = 1920, BH = 2760;   // visible area at any camera move (zoom >= 1, pans)
+  const gi = glowImage(BX, BY, BW, BH);
+  const world = `<image href="${darkImage(d, BX, BY, BW, BH)}" x="${BX}" y="${BY}" width="${BW}" height="${BH}" preserveAspectRatio="none"/>` +
+    (gi ? `<image href="${gi}" x="${BX}" y="${BY}" width="${BW}" height="${BH}" preserveAspectRatio="none" style="mix-blend-mode:screen"/>` : '') + LX.fx.join('');
+  const v = LX.vig === null ? ((window.STYLE || {}).vignette ? 0 : 0.7) : LX.vig, vg = uid('lvg');   // STYLE.vignette = baked into the grain overlay
   const screen = v > 0 ? `<defs><radialGradient id="${vg}" gradientUnits="userSpaceOnUse" cx="540" cy="900" r="1160"><stop offset="0.48" stop-color="${d.col}" stop-opacity="0"/>` +
     `<stop offset="0.78" stop-color="${d.col}" stop-opacity="${n(v * 0.42)}"/><stop offset="1" stop-color="${d.col}" stop-opacity="${n(v)}"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#${vg})"/>` : '';
   return { world, screen };
 }
 function castShadow(svg, lx, ly, len = 1.6, o = {}) {
-  const id = uid('csh'), op = o.op === undefined ? 0.8 : o.op, col = o.col || '#05060c', bl = o.blur === undefined ? 5 : o.blur;
+  const op = o.op === undefined ? 0.72 : o.op, col = o.col || '#05060c';
   const sx = o.lie ? len * 0.88 : len, sy = o.lie ? len * 1.35 : len, sk = o.lie ? -10 : (o.skew || 0);
-  return `<defs><filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="${col}" flood-opacity="${op}"/><feComposite in2="SourceAlpha" operator="in"/><feGaussianBlur stdDeviation="${bl}"/></filter></defs>` +
-    `<g filter="url(#${id})"><g transform="translate(${n(lx)} ${n(ly)}) skewX(${sk}) scale(${n(sx)} ${n(sy)}) translate(${n(-lx)} ${n(-ly)})">${svg}</g></g>`;
+  // silhouette = the same drawing with every fill/stroke in the shadow colour (no filter: cheap on every frame)
+  const sil = svg.replace(/ (fill|stroke)="(?!none)[^"]*"/g, ` $1="${col}"`).replace(/ (opacity|fill-opacity|stroke-opacity)="[^"]*"/g, '').replace(/<defs>[\s\S]*?<\/defs>/g, (d) => d);
+  return `<g opacity="${op}"><g transform="translate(${n(lx)} ${n(ly)}) skewX(${sk}) scale(${n(sx)} ${n(sy)}) translate(${n(-lx)} ${n(-ly)})">${sil}</g></g>`;
 }
 // rim light (guy()/guyHead() call these only when o.rim is set): a light-coloured band inside the edge facing the light
 function rimOf(it, R) {
@@ -3296,3 +3336,155 @@ BG4.office1940 = (t) => {
   f += `<line x1="${BGX0}" y1="1480" x2="${BGX1}" y2="1480" stroke="${INK}" stroke-width="6"/>`;
   return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.85, w], [1, f]];
 };
+
+// ---- Historias Club captions (phase 0.4): STYLE.captions = 'historias' (spec: CAPTIONS_STYLE = "historias").
+// Poppins 800 upright, cream fill, ink stroke + drop, the chunk's key word (c.key) in the signature red; calm pop-in.
+function captionsHC(t) {
+  for (const c of (window.CAPTIONS || [])) {
+    if (t < c.t0 || t >= c.t1) continue;
+    const ws = c.text.split(' ').map((w) => w.replace(/&/g, '&amp;').replace(/</g, '&lt;'));
+    const u = clamp((t - c.t0) / 0.18, 0, 1), s2 = u < 1 ? lerp(0.9, 1.04, Math.min(1, u / 0.6)) - (u > 0.6 ? 0.04 * (u - 0.6) / 0.4 : 0) : 1;
+    const size = ws.join(' ').length > 15 ? 70 : 78;
+    const base = `x="0" y="0" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="${size}" letter-spacing="1"`;
+    const span = (col) => ws.map((w, i) => `<tspan${col ? ` fill="${col(i)}"` : ''}>${i ? ' ' : ''}${w}</tspan>`).join('');
+    return `<g transform="translate(540 ${CAP_Y}) scale(${n(s2)})">` +
+      `<text ${base} transform="translate(3 6)" fill="#05070f" stroke="#05070f" stroke-width="9" stroke-linejoin="round" opacity="0.85">${span(null)}</text>` +
+      `<text ${base} stroke="${INK}" stroke-width="9" stroke-linejoin="round" paint-order="stroke">${span((i) => (i === c.key ? '#d7263d' : '#f2efe6'))}</text></g>`;
+  }
+  return '';
+}
+
+// ---- Historias Club host (phase 0.7): the narrator kid. Orange hoodie, jeans, red headphones, phone in his hand.
+// Spec: host(x, y, sc, expr, pose, ch=[...]) in make.py = a rigged guy with wear 'host' (talks, blinks, poses, walks like
+// captain()); in dark shots his phone screen is a soft light on his face. Static drawing for art(): host(x, y, sc, expr, o).
+const HOST = { hood: '#ff8a3d', jeans: '#2b3a67', phones: '#e8413a', screen: '#bfe9ff' };
+function hostPhones() {
+  const d = 'M-62,-300 Q-70,-380 0,-388 Q70,-380 62,-300';
+  return `<path d="${d}" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${HOST.phones}" stroke-width="7" stroke-linecap="round"/>` +
+    `<rect x="-80" y="-318" width="28" height="48" rx="10" fill="${HOST.phones}" stroke="${INK}" stroke-width="6"/><rect x="52" y="-318" width="28" height="48" rx="10" fill="${HOST.phones}" stroke="${INK}" stroke-width="6"/>`;
+}
+function hostPhone(x, y, s = 0.9) {
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(s)}) rotate(-8)"><rect x="-34" y="-58" width="68" height="116" rx="14" fill="#2b2b30" stroke="${INK}" stroke-width="7"/>` +
+    `<rect x="-26" y="-46" width="52" height="88" rx="6" fill="${HOST.screen}"/><rect x="-20" y="-38" width="40" height="8" rx="3" fill="#fff"/><rect x="-20" y="-24" width="32" height="6" rx="3" fill="#7fb8d8"/>` +
+    `<rect x="-20" y="-12" width="38" height="6" rx="3" fill="#7fb8d8"/><rect x="-20" y="0" width="26" height="6" rx="3" fill="#7fb8d8"/></g>`;
+}
+const hostPhonePt = (o) => { const R = o.armR || [64, -118]; return [R[0] + 14, R[1] - 16]; };
+// hostWear(o, phone) dresses a guy option object as the host (called by the runtime for wear 'host' / 'hostNoPhone')
+function hostWear(o, phone = true) {
+  o.headWear = (o.headWear || '') + hostPhones();
+  o.prop = (o.prop || '') + `<path d="M-30,-212 Q0,-196 30,-212" fill="none" stroke="#c96a26" stroke-width="7" stroke-linecap="round"/><path d="M-12,-204 L-14,-176 M12,-204 L14,-176" stroke="#f2efe6" stroke-width="5" stroke-linecap="round"/>`;
+  if (phone) { const [px, py] = hostPhonePt(o); o.propFront = (o.propFront || '') + hostPhone(px, py, 0.9); }
+  return o;
+}
+function host(x, y, sc = 1, expr = 'curious', o2 = {}) {
+  const o = Object.assign({ expr, body: HOST.hood, legs: HOST.jeans, armR: [120, -236], bendR: -30, armL: [-70, -130], lookX: 6, lookY: -2 }, o2);
+  return guy_at(x, y, sc, hostWear(o, o2.phone !== false));
+}
+
+// ---- more Historias Club backgrounds (phase 0.8). Mid-value colours: darkness() + one light() make them night.
+// Each bg's main light source position is in BG_LIGHT[name] = [x, y] (screen coords at camera 1), e.g.
+//   art("light(...BG_LIGHT.street, 1000, '#ffd27a', {cone: [90, 80], spill: 0.6})")
+const BG_LIGHT = { office1940: [790, 1175], nightRoom: [700, 520], forest: [760, 330], street: [790, 520], bar: [540, 330], bunker: [540, 300] };
+function bgFloor(y, base, line, step = 70) {
+  let f = `<rect x="${BGX0}" y="${y}" width="${BGX1 - BGX0}" height="${H + 300 - y}" fill="${base}"/>`;
+  for (let yy = y + 50; yy < H + 300; yy += step) f += `<line x1="${BGX0}" y1="${yy}" x2="${BGX1}" y2="${yy}" stroke="${line}" stroke-width="5"/>`;
+  return f + `<line x1="${BGX0}" y1="${y}" x2="${BGX1}" y2="${y}" stroke="${INK}" stroke-width="6"/>`;
+}
+function bgDoor(x, y, sc = 1, ajar = 0, col = '#7a5538') {   // (x, y) = bottom centre; ajar 0..1 shows a dark gap
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-130" y="-560" width="260" height="560" fill="#2a1d16" stroke="${INK}" stroke-width="8"/>`;
+  const w = 240 * (1 - 0.35 * ajar);
+  s += `<rect x="-120" y="-550" width="${n(w)}" height="550" fill="${col}" stroke="${INK}" stroke-width="7"/>`;
+  s += `<rect x="-96" y="-520" width="${n(w - 48)}" height="200" rx="6" fill="${mixHex(col, '#000000', 0.15)}"/><rect x="-96" y="-280" width="${n(w - 48)}" height="230" rx="6" fill="${mixHex(col, '#000000', 0.15)}"/>`;
+  return s + `<circle cx="${n(-120 + w - 26)}" cy="-280" r="11" fill="#c9a24a" stroke="${INK}" stroke-width="4"/></g>`;
+}
+BG4.nightRoom = (t) => {
+  const wall = '#5c6b8f', wall2 = '#56658a';
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2100" fill="${wall}"/>`;
+  for (let x = BGX0; x < BGX1; x += 120) w += `<rect x="${x}" y="-600" width="4" height="2080" fill="${wall2}"/>`;
+  w += `<rect x="${BGX0}" y="1420" width="${BGX1 - BGX0}" height="60" fill="#e9e1cf" stroke="${INK}" stroke-width="6"/>`;
+  // window with moon + curtains, door slightly ajar on the left, a picture frame, a dresser
+  w += `<g transform="translate(700 520)"><rect x="-170" y="-230" width="340" height="420" fill="#20305a" stroke="${INK}" stroke-width="9"/>` + glowRings(60, -110, 120, '#dfe9ff', 3, 0.12) +
+    `<circle cx="60" cy="-110" r="52" fill="#eef3ff" stroke="${INK}" stroke-width="5"/><path d="M0,-230 L0,190 M-170,-20 L170,-20" stroke="${INK}" stroke-width="9"/>` +
+    `<path d="M-200,-260 Q-150,-30 -210,220 L-150,220 Q-110,0 -140,-260 Z M200,-260 Q150,-30 210,220 L150,220 Q110,0 140,-260 Z" fill="#7a4a6a" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>` +
+    `<rect x="-230" y="-276" width="460" height="22" rx="10" fill="#4a3324" stroke="${INK}" stroke-width="6"/></g>`;
+  w += bgDoor(170, 1480, 1, 0.25) + `<g transform="translate(470 470)"><rect x="-80" y="-100" width="160" height="200" fill="#4a3324" stroke="${INK}" stroke-width="8"/><rect x="-62" y="-82" width="124" height="164" fill="#a8b4c8"/><circle cx="0" cy="-20" r="34" fill="#7d8aa0"/><path d="M-50,82 Q0,10 50,82 Z" fill="#7d8aa0"/></g>`;
+  const fur = `<g transform="translate(980 1480)"><rect x="-170" y="-330" width="340" height="330" rx="10" fill="#7a5538" stroke="${INK}" stroke-width="8"/>` +
+    [0, 1, 2].map((i) => `<rect x="-150" y="${-310 + i * 104}" width="300" height="88" rx="6" fill="#6a4630" stroke="${INK}" stroke-width="5"/><circle cx="0" cy="${-266 + i * 104}" r="9" fill="#c9a24a"/>`).join('') +
+    `<rect x="-90" y="-400" width="40" height="70" fill="#d9c9a8" stroke="${INK}" stroke-width="5"/><path d="M-110,-400 L-30,-400 L-50,-450 L-90,-450 Z" fill="#e9dcc0" stroke="${INK}" stroke-width="5"/></g>`;
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.85, w + fur], [1, bgFloor(1480, '#5a3e2c', '#4a3324')]];
+};
+function pineTree(x, y, sc, col, trunk = '#3a2a22') {
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-14" y="-80" width="28" height="84" fill="${trunk}"/>` +
+    `<path d="M0,-520 L-90,-330 L-50,-330 L-140,-170 L-80,-170 L-180,-60 L180,-60 L80,-170 L140,-170 L50,-330 L90,-330 Z" fill="${col}" stroke="${INK}" stroke-opacity="0.45" stroke-width="6" stroke-linejoin="round"/></g>`;
+}
+BG4.forest = (t) => {
+  const r = rng(61);
+  let sky = `<rect width="${W}" height="${H}" fill="#3d5470"/>` + glowRings(760, 330, 260, '#dfe9ff', 4, 0.08) + `<circle cx="760" cy="330" r="70" fill="#eef3ff" stroke="${INK}" stroke-width="5" stroke-opacity="0.4"/>`;
+  let far = '', mid = '', near = '';
+  for (let x = BGX0; x < BGX1; x += 150) far += pineTree(x + r() * 60, 1320 - r() * 40, 0.9 + r() * 0.3, '#3b5660');
+  for (let x = BGX0 + 60; x < BGX1; x += 230) mid += pineTree(x + r() * 80, 1430 - r() * 30, 1.3 + r() * 0.4, '#2f4a4e');
+  for (const [x, w] of [[-60, 120], [1080, 140], [-420, 110], [1500, 130]]) near += `<rect x="${x}" y="-500" width="${w}" height="2000" fill="#4a3a30" stroke="${INK}" stroke-width="8"/><path d="M${x + 20},200 q20,60 0,120 M${x + w - 30},700 q-16,50 0,110" stroke="#3a2c24" stroke-width="8" fill="none"/>`;
+  let g = `<rect x="${BGX0}" y="1480" width="${BGX1 - BGX0}" height="740" fill="#3e4a36"/><path d="M380,1480 Q520,1600 300,1920 L800,1920 Q640,1600 700,1480 Z" fill="#6b5a44"/>` +
+    `<line x1="${BGX0}" y1="1480" x2="${BGX1}" y2="1480" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 0; i < 40; i++) { const x = BGX0 + r() * (BGX1 - BGX0), y = 1500 + r() * 380; g += `<path d="M${n(x)},${n(y)} l-8,-18 M${n(x)},${n(y)} l0,-22 M${n(x)},${n(y)} l8,-18" stroke="#2f3a2a" stroke-width="5" stroke-linecap="round"/>`; }
+  return [[0, sky], [0.25, far], [0.55, mid], [1, g + near]];
+};
+function lampPost(x, y, sc = 1) {   // (x, y) = foot; lamp head ~(x + 70*sc, y - 960*sc)
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-26" y="-40" width="52" height="40" fill="#2d3238" stroke="${INK}" stroke-width="6"/><rect x="-12" y="-940" width="24" height="900" fill="#3a4048" stroke="${INK}" stroke-width="6"/>` +
+    `<path d="M0,-930 Q0,-990 70,-990" fill="none" stroke="#3a4048" stroke-width="18"/><path d="M40,-990 L100,-990 L116,-950 L24,-950 Z" fill="#2d3238" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><ellipse cx="70" cy="-948" rx="40" ry="8" fill="#fff2c4"/></g>`;
+}
+BG4.street = (t) => {
+  const r = rng(77);
+  let b = `<rect width="${W}" height="${H}" fill="#2a3550"/>`;
+  let far = '';
+  for (let x = BGX0; x < BGX1; x += 260) { const h = 700 + r() * 500; far += `<rect x="${x}" y="${n(1300 - h)}" width="250" height="${n(h + 200)}" fill="#3a4766"/>`; for (let wy = 1300 - h + 60; wy < 1250; wy += 110) for (let wx = x + 30; wx < x + 230; wx += 70) if (r() < 0.25) far += `<rect x="${wx}" y="${n(wy)}" width="34" height="46" fill="#e9c46a" opacity="0.5"/>`; }
+  let fac = `<rect x="${BGX0}" y="80" width="${1050 - BGX0}" height="1400" fill="#8a5a46"/>`;   // brick building on the left/centre
+  for (let y = 100; y < 1480; y += 34) fac += `<line x1="${BGX0}" y1="${y}" x2="1050" y2="${y}" stroke="#7a4c3a" stroke-width="4"/>`;
+  for (const [wx, wy, lit] of [[-500, 300, 0], [-220, 300, 1], [80, 300, 0], [380, 300, 0], [-500, 760, 0], [-220, 760, 0], [80, 760, 1], [380, 760, 0]]) fac += `<rect x="${wx}" y="${wy}" width="170" height="250" fill="${lit ? '#e2b85c' : '#26304a'}" stroke="${INK}" stroke-width="8"/><path d="M${wx + 85},${wy} L${wx + 85},${wy + 250} M${wx},${wy + 125} L${wx + 170},${wy + 125}" stroke="${INK}" stroke-width="6"/><rect x="${wx - 12}" y="${wy + 250}" width="194" height="18" fill="#6e6a64" stroke="${INK}" stroke-width="5"/>`;
+  fac += `<rect x="640" y="1120" width="240" height="360" fill="#3a2a22" stroke="${INK}" stroke-width="8"/><rect x="600" y="1090" width="320" height="34" fill="#6e6a64" stroke="${INK}" stroke-width="6"/>`;
+  fac += `<rect x="1050" y="80" width="${BGX1 - 1050}" height="1400" fill="#4a4f5e"/>` + lampPost(720 - 0, 1480, 1);
+  let g = `<rect x="${BGX0}" y="1480" width="${BGX1 - BGX0}" height="90" fill="#6e6a64" stroke="${INK}" stroke-width="6"/><rect x="${BGX0}" y="1570" width="${BGX1 - BGX0}" height="700" fill="#2f3440"/>`;
+  g += `<ellipse cx="790" cy="1700" rx="160" ry="34" fill="#ffd27a" opacity="0.28"/><rect x="760" y="1590" width="60" height="320" fill="#ffd27a" opacity="0.12"/>`;   // wet reflection of the lamp
+  for (let i = 0; i < 7; i++) g += `<ellipse cx="${n(-200 + r() * 1500)}" cy="${n(1620 + r() * 260)}" rx="${n(80 + r() * 120)}" ry="${n(10 + r() * 10)}" fill="#55607a" opacity="0.6"/>`;
+  return [[0, b], [0.3, far], [0.85, fac], [1, g]];
+};
+BG4.bar = (t) => {
+  const r = rng(88);
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2100" fill="#8a4f3a"/>`;
+  for (let y = -580; y < 1480; y += 34) { const off = (Math.round((y + 600) / 34) % 2) * 45; for (let x = BGX0 - 45 + off; x < BGX1; x += 90) w += `<rect x="${x}" y="${y}" width="86" height="30" fill="${r() < 0.5 ? '#94573f' : '#824835'}"/>`; }
+  w += `<rect x="-60" y="520" width="1200" height="560" fill="#3a2a22" stroke="${INK}" stroke-width="8"/><rect x="40" y="560" width="1000" height="240" fill="#56708a" opacity="0.55"/>`;   // back bar + mirror
+  for (const sy of [800, 960]) { w += `<rect x="-60" y="${sy + 70}" width="1200" height="22" fill="#6a4630" stroke="${INK}" stroke-width="5"/>`;
+    for (let x = -20; x < 1120; x += 58) { const h = 80 + r() * 50, col = ['#3f6b4a', '#8a5a2a', '#b8862f', '#4a3a6a'][Math.floor(r() * 4)]; w += `<rect x="${x}" y="${n(sy + 70 - h)}" width="34" height="${n(h)}" rx="8" fill="${col}" stroke="${INK}" stroke-width="4"/><rect x="${x + 11}" y="${n(sy + 50 - h)}" width="12" height="24" fill="${col}" stroke="${INK}" stroke-width="3"/>`; } }
+  w += `<path d="M540,-600 L540,250" stroke="${INK}" stroke-width="6"/><path d="M450,330 Q540,240 630,330 Z" fill="#b8862f" stroke="${INK}" stroke-width="7"/><ellipse cx="540" cy="332" rx="70" ry="9" fill="#fff2c4"/>`;
+  let c = `<rect x="${BGX0}" y="1180" width="${BGX1 - BGX0}" height="40" rx="10" fill="#7a5538" stroke="${INK}" stroke-width="8"/><rect x="${BGX0}" y="1220" width="${BGX1 - BGX0}" height="260" fill="#5a3b28" stroke="${INK}" stroke-width="7"/>`;
+  for (let x = BGX0 + 40; x < BGX1; x += 200) c += `<rect x="${x}" y="1250" width="160" height="200" rx="8" fill="#4e3322" stroke="${INK}" stroke-opacity="0.5" stroke-width="5"/>`;
+  c += `<rect x="${BGX0}" y="1450" width="${BGX1 - BGX0}" height="14" fill="#b8862f"/>`;
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.85, w], [1, c + bgFloor(1480, '#3e2a1e', '#33231a', 90)]];
+};
+BG4.bunker = (t) => {
+  const r = rng(99);
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2100" fill="#7d8378"/>`;
+  for (let x = BGX0; x < BGX1; x += 300) w += `<line x1="${x}" y1="-600" x2="${x}" y2="1480" stroke="#6b7166" stroke-width="6"/>`;
+  for (let y = 100; y < 1480; y += 300) w += `<line x1="${BGX0}" y1="${y}" x2="${BGX1}" y2="${y}" stroke="#6b7166" stroke-width="6"/>`;
+  for (let i = 0; i < 30; i++) w += `<circle cx="${n(BGX0 + r() * (BGX1 - BGX0))}" cy="${n(-200 + r() * 1600)}" r="${n(3 + r() * 6)}" fill="#6b7166"/>`;
+  w += `<rect x="${BGX0}" y="120" width="${BGX1 - BGX0}" height="34" fill="#5a5f57" stroke="${INK}" stroke-width="6"/><rect x="${BGX0}" y="170" width="${BGX1 - BGX0}" height="22" fill="#6a5040" stroke="${INK}" stroke-width="5"/>`;   // pipes
+  w += `<path d="M540,154 L540,250" stroke="${INK}" stroke-width="5"/><g transform="translate(540 300)"><path d="M-34,-50 L34,-50 L40,30 L-40,30 Z" fill="none" stroke="#3a3f38" stroke-width="7"/><path d="M-36,-10 L36,-10 M0,-50 L0,30" stroke="#3a3f38" stroke-width="5"/><circle cx="0" cy="0" r="22" fill="#fff2c4"/></g>`;
+  w += `<g transform="translate(560 720)"><rect x="-330" y="-230" width="660" height="460" fill="#4a3a2a" stroke="${INK}" stroke-width="8"/><rect x="-306" y="-206" width="612" height="412" fill="#c9b98e"/>` +
+    `<path d="M-306,-40 Q-200,-120 -80,-90 Q20,-160 140,-100 Q240,-140 306,-60 L306,206 L120,206 Q60,120 -20,140 Q-120,100 -200,160 L-306,160 Z" fill="#9c8a5e" stroke="#6e5c3c" stroke-width="3"/>` +
+    `<path d="M-200,40 L-40,0 L120,30" fill="none" stroke="#6e5c3c" stroke-width="6" stroke-dasharray="14 10"/>` + [[-200, 40], [-40, 0], [120, 30], [220, -40]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" fill="#3b3226" stroke="${INK}" stroke-width="3"/>`).join('') + `</g>`;
+  w += `<g transform="translate(-140 1480)"><rect x="-120" y="-640" width="240" height="640" fill="#5a5f57" stroke="${INK}" stroke-width="9"/><circle cx="0" cy="-330" r="60" fill="none" stroke="${INK}" stroke-width="12"/><path d="M-60,-330 L60,-330 M0,-390 L0,-270" stroke="${INK}" stroke-width="10"/></g>`;
+  let f = bgFloor(1480, '#5f645c', '#555a52', 120);
+  for (let x = BGX0; x < BGX1; x += 130) f += `<ellipse cx="${x + 65}" cy="1460" rx="72" ry="38" fill="#9c8a5e" stroke="${INK}" stroke-width="6"/><path d="M${x + 25},1460 L${x + 105},1460" stroke="#6e5c3c" stroke-width="4"/>`;
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.85, w], [1, f]];
+};
+
+// labelHC(x, y, k, str, col, size) Historias Club label (used for label() when CAPTIONS_STYLE = "historias"): dark night
+// tag with a thin cream border, upright Poppins 800 cream text. col keeps its colour as the tag fill unless it is the
+// default yellow (e.g. col="#d7263d" for the twist label = the one red item).
+function labelHC(x, y, sc, str, col, size = 64) {
+  const fill = !col || col === '#ffd23f' ? '#0d1326' : col, fg = '#f2efe6', w = str.length * size * 0.62 + 70, h = size * 1.5;
+  const e = String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return popG(x, y, sc, `<rect x="${n(-w / 2 + 5)}" y="${n(-h * 0.62 + 7)}" width="${n(w)}" height="${n(h)}" rx="12" fill="#05070f" opacity="0.6"/>` +
+    `<rect x="${n(-w / 2)}" y="${n(-h * 0.62)}" width="${n(w)}" height="${n(h)}" rx="12" fill="${fill}" opacity="0.94" stroke="${fg}" stroke-opacity="0.8" stroke-width="4"/>` +
+    `<text x="0" y="${n(size * 0.33)}" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="${size}" letter-spacing="2" fill="${fg}">${e}</text>`);
+}

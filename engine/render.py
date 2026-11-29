@@ -31,7 +31,9 @@ def open_page(p, scale=1):
 def grain_png(pg):
     """v4 paper grain (subtle, static). Built once with numpy, cached as scene/grain.png. Strength = STYLE.grain (0 = off)."""
     g = float(pg.evaluate("(window.STYLE && window.STYLE.grain !== undefined) ? +window.STYLE.grain : 0") or 0)
-    if g <= 0: return None
+    vg = float(pg.evaluate("(window.STYLE && window.STYLE.vignette) ? +window.STYLE.vignette : 0") or 0)   # Historias Club
+    if g <= 0 and vg <= 0: return None
+    if vg > 0: return grain_vig_png(g, vg)
     path = ROOT / "scene" / f"grain-{g:g}.png"
     if not path.exists():
         import numpy as np
@@ -52,6 +54,34 @@ def grain_png(pg):
         a[dk, 0:3] = [36, 24, 48]
         a[..., 3] = np.maximum(a[..., 3], vig).astype(np.uint8)
         Image.fromarray(a, "RGBA").resize((1080, 1920), Image.BILINEAR).save(path)
+    return path
+
+
+def grain_vig_png(g, vg):
+    """Historias Club: grain + a strong night vignette (corners ~vg dark, colour #05070f) baked into the static overlay
+    (STYLE.vignette = 0.8): free per frame, same shape as lib.js vignette()."""
+    path = ROOT / "scene" / f"grain-{g:g}-v{vg:g}.png"
+    if path.exists(): return path
+    import numpy as np
+    base = Image.open(grain_png_static(g)).convert("RGBA") if g > 0 else Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    a = np.asarray(base, dtype=np.float32) / 255
+    yy, xx = np.mgrid[0:1920, 0:1080]
+    u = np.sqrt((xx - 540.0) ** 2 + (yy - 900.0) ** 2) / 1160
+    v = np.interp(u, [0, 0.48, 0.78, 1.0, 2.0], [0, 0, 0.42 * vg, vg, vg])
+    col = np.array([5, 7, 15], np.float32) / 255
+    out_a = 1 - (1 - a[..., 3]) * (1 - v)
+    rgb = (a[..., :3] * a[..., 3:4] * (1 - v[..., None]) + col * v[..., None]) / np.maximum(out_a[..., None], 1e-6)
+    Image.fromarray(np.dstack([np.clip(rgb, 0, 1), out_a]).__mul__(255).astype(np.uint8), "RGBA").save(path)
+    return path
+
+
+def grain_png_static(g):
+    """the plain grain overlay for strength g (same file grain_png builds)"""
+    path = ROOT / "scene" / f"grain-{g:g}.png"
+    if not path.exists():
+        class _P:  # minimal stand-in so grain_png can build it
+            def evaluate(self, js): return g if "grain" in js else 0
+        grain_png(_P())
     return path
 
 
@@ -99,7 +129,9 @@ def main():
             for i, (im, t) in enumerate(zip(ims, ts)):
                 x = 8 + (i % cols) * (w + 8); y = 8 + (i // cols) * (h + 30)
                 sheet.paste(im.resize((w, h), Image.LANCZOS), (x, y))
-                d.text((x, y + h + 3), f"{t:.2f}s", fill="black", font=font)
+                lum = sum(im.convert("L").resize((108, 192)).getdata()) / (108 * 192 * 255)   # readability floor (Historias Club: 18%)
+                d.text((x, y + h + 3), f"{t:.2f}s" + (f"  DARK {lum:.0%}" if lum < 0.18 else ""), fill="black" if lum >= 0.18 else "#d7263d", font=font)
+                if lum < 0.18: print(f"WARN frame {t:.2f}s brightness {lum:.0%} < 18%: open the light")
             sheet.save(out)
         elif mode == "video":
             out = sys.argv[2]

@@ -16,27 +16,24 @@ Talk to the user in Spanish (Argentine). All video content (voice, captions, tit
   and appears small in 1-2 mid beats reacting. He never acts inside historical scenes.
 
 ---------------------------------------------------------------------------------------------------
-## 1. PHASE 0 — one-time engine work (do this before the first video, then delete this section's TODOs)
-The shared engine is built for Culture With Data (English, yellow captions, bright scenes). Add these as
-OPTIONS whose defaults keep Culture With Data renders byte-identical.
-
-| # | Task | Acceptance |
-|---|------|-----------|
-| 0.1 | Spanish voice: `tts.py` is English-only (misaki). Add a `--lang es` path: phonemes from espeak-ng `es-419` (`espeakng_loader` + `phonemizer-fork`), voice `em_alex` (`.bin` from huggingface onnx-community/Kokoro-82M-v1.0-ONNX/voices). | "¿Sabías que este hombre engañó a Hitler?" sounds natural, accents correct. |
-| 0.2 | Spec globals in `make.py`: `VOICE = "em_alex"`, `LANG = "es"`, `SPEED = 0.95` (default stays `am_puck` / en). | Old specs render unchanged. |
-| 0.3 | Visemes: map Spanish IPA (a e i o u, m b p, f, s, r, l) to the existing viseme mouth. | Mouth closes on m/b/p, rounds on o/u. |
-| 0.4 | Caption style option `CAPTIONS_STYLE = "historias"`: font Poppins 800 upright (not italic), fill `#f2efe6`, ink stroke, the KEY word of each chunk in red `#d7263d`, 2-3 words per chunk, same y `1796`. Keep `¿ ¡` and accents. | Readable on a dark frame at phone size. |
-| 0.5 | Music moods in `sfx.py` MOODS: `"noir"` (slow minor, low piano + brushed hi-hat, ~70 bpm) and `"tension"` (drone + pulse + heartbeat swells). | Ducks under voice, no melody fighting the narration. |
-| 0.6 | Lighting system in `lib.js` (see section 3). | One call lights a scene. |
-| 0.7 | Move `host()` into the END of `lib.js` as `host(x,y,sc,expr,pose,...)` built on `guy()` so he talks, blinks and poses like `captain()`. | `host()` works inside `shot()` with `ch=[...]`. |
-| 0.8 | New backgrounds via `bg=`: `"nightRoom"`, `"forest"`, `"street"` (rain-wet, streetlight), `"bar"`, `"bunker"`, `"office1940"`. Layered with parallax like the existing ones. | Each looks right with one light and the vignette. |
-
-Commit Phase 0 separately with message `historias-club: phase 0 engine options`.
-**Status 2026-11-29:** 0.6 done; 0.8 done for `"office1940"` only (other bgs pending); 0.1-0.5 and 0.7 pending.
-Also built for the style test: `spy(x,y,sc,expr,...)` helper in `make.py` (trench coat + fedora, attached wear),
-`guy(..., skin=, rim=(col,lx,ly), cast=(lx,ly,len[,lie]))`, props `desk1940 deskLamp telegram ashtray folderStack`,
-and `engine/still.py SPEC OUT.png [t]` = one frame without voice (spec with numeric anchors, see
-`historias-club/tests/test-office-1941.py`). Culture With Data renders verified byte-identical.
+## 1. Engine options (Phase 0 done 2026-11-29; Culture With Data renders verified byte-identical)
+Setup: `bash setup.sh` also installs the Spanish voice (`em_alex.bin`, `espeakng_loader`, `phonemizer-fork`, `onnx`) and
+Poppins ExtraBold. Spec globals (defaults keep Culture With Data unchanged):
+- `VOICE, LANG, SPEED = "em_alex", "es", 0.95` -> espeak-ng es-419 phonemes + the model's own phoneme durations:
+  exact word times (anchors, captions) and phoneme lip-sync (lips close on m/b/p, round on o/u, teeth on s).
+- `CAPTIONS_STYLE = "historias"` -> upright cream Poppins 800 captions, key word red (mark it `*así*` in SCRIPT, never
+  spoken; else auto: numbers > names > longest word). `label()` becomes a dark night tag with cream text.
+- `MUSIC = "noir"` (felt piano, walking bass, brushes, 70 bpm) | `"tension"` (drone, pulse, heartbeat swells).
+- `STYLE = dict(cel=1, grain=1, boil=1, vignette=0.8)` -> night vignette baked into the static grain overlay (free).
+Spec helpers (make.py): `spy(x,y,sc,expr, coat=, hat=, ...)` · `host(x,y,sc,expr,pose, ch=[...], phone=True)` (narrator;
+his phone lights his face in dark shots) · `hush("palabra", dur=0.6)` (music cut right before the twist word, then thud) ·
+`guy(..., skin=, rim=(col,lx,ly), cast=(lx,ly,len[,lie]))`.
+Backgrounds `bg=`: `office1940` `nightRoom` `forest` `street` `bar` `bunker`; their light sources: `BG_LIGHT[name]`
+in lib.js (office lamp 790,1175 · nightRoom moon 700,520 · forest moon 760,330 · street lamp 790,532 ·
+bar pendant 540,330 · bunker bulb 540,300).
+Props: `desk1940 deskLamp telegram ashtray folderStack trenchCoat fedora`. Test frames without voice:
+`cd engine && python3 still.py SPEC.py OUT.png [t]` (numeric anchors). Examples: `historias-club/tests/`.
+Anchor gotcha: a shot anchor must not match an earlier word ("Es" matches "este"): use a unique word ("1941").
 
 ---------------------------------------------------------------------------------------------------
 ## 2. Visual style — "Dark storytime cartoon"
@@ -90,11 +87,10 @@ Build once in `lib.js`, then every scene uses it:
 - `vignette(strength)` — corners ~70% dark, always on.
 - Helpers: `fogBand(y, speed)`, `rainStreaks(density)`, `dustMotes(x, y, r)`, `redClue(svg)` (adds a slow
   red pulse/glow), `eyesInDark(x, y)` (two blinking glints).
-- Built (2026-11-29): `light()` only registers; the runtime draws darkness + glow + vignette after the shot's items
-  (stamps/pops/counts stay above the dark, labels are never darkened). Extra light options: `spill`, `spillK`,
-  `spillAt:[dx,dy]` (move the soft spill onto the subject/wall), `cut: y` (light does not reach below y, e.g. desk front),
-  `glow`. Recipe for a desk scene: see `historias-club/tests/test-office-1941.py`.
-
+- Built (2026-11-29): `light()` only registers; the runtime draws darkness + glow after the shot's items (stamps/pops/
+  counts stay above the dark, labels are never darkened). Darkness and glow are painted on a small canvas (cheap).
+  Extra light options: `spill`, `spillK`, `spillAt:[dx,dy]` (move the soft spill onto the subject/wall), `cut: y` (light
+  does not reach below y, e.g. desk front), `glow`. Cost: ~+30 ms/frame over a plain shot.
 ---------------------------------------------------------------------------------------------------
 ## 4. Motion, camera, transitions
 - Slow and tense: `move="push"` on reveals, slow `("pan", ...)` across dark rooms, `"pull"` on the twist.
@@ -125,7 +121,7 @@ Build once in `lib.js`, then every scene uses it:
 
 ---------------------------------------------------------------------------------------------------
 ## 7. Script rules (Spanish, Latin American neutral, "tú")
-- ~2.4 words/s with `SPEED=0.95` -> **90 s ≈ 215 words, 120 s ≈ 290 words.** 22-35 lines.
+- ~2.25 words/s with `SPEED=0.95` incl. the pauses between lines (measured 2026-11-29) -> **90 s ≈ 200 words, 120 s ≈ 270 words.** 22-35 lines.
 - Short sentences (max ~14 words). One idea per line. Present tense for the action ("Es 1941. Un hombre entra...").
 - Beat sheet (seconds for a 100 s video):
   1. **0-3 Hook:** the most shocking fact as a question or claim, max 9 words.
@@ -150,23 +146,28 @@ Build once in `lib.js`, then every scene uses it:
 - **Shot 0** = the twist object or the main character in light + the hook question as `label(..., at=None)`,
   visible from frame 1.
 - Evidence inserts use `bg="paper"` tinted sepia, typewriter-style labels, the red object if relevant.
-- Template:
+- Template (tested: `historias-club/tests/test-clip-engine.py`):
 ```python
+SCRIPT = ["¿Sabías que este hombre engañó a *Hitler*?", "Es 1941, en Lisboa. ...", ...]
 VOICE, LANG, SPEED = "em_alex", "es", 0.95
 MUSIC, CAPTIONS_STYLE = "noir", "historias"
-STYLE = dict(cel=1, grain=1, boil=1)
+STYLE = dict(cel=1, grain=1, boil=1, vignette=0.8)
+LAMP = (790, 1175)
 SHOTS = [
-  shot(0, art("office1940(0,0,1)"), *spy(540,1450,1.1,"smug"), art("light(700,820,520,'#ffb347',{flicker:1})"),
-       art("redClue(telegram(560,1180,0.9))"), label("¿Engañó a Hitler?", None, 540, 300),
-       bg="office1940", move="push"),
-  # ...
+  shot(0, *spy(450, 1437, 1.9, "smug", flip=True, lookAt=(610, 1345), rim=("#ffd27a", *LAMP), cast=(*LAMP, 1.55)),
+       art("desk1940(1400, {depth: 130})"), art("redClue(telegram(610, 1345, 0.8, -8))"), art("deskLamp(790, 1335, 1.1)"),
+       art("light(790, 1175, 1100, '#ffb347', {cone: [95, 120], flicker: 1, spill: 0.7, spillK: 0.95, spillAt: [-220, -300], glow: 0.38, cut: 1415})"),
+       art("darkness(0.88)"), label("¿Engañó a Hitler?", None, 540, 300, size=70), bg="office1940", move="push"),
+  shot("1941", ..., label("LISBOA · 1941", None, 330, 250, size=52), bg="street", tr="wipe"),
+  shot("Y", ..., hush("alemanes"), shake("alemanes", amp=10), bg="bunker", tr="cut", move="pull"),
+  shot("Seguí", *host(540, 1650, 1.6, "smug", pose="wave"), art("light(700, 520, 900, '#9fc3ff', {cone: [115, 70]})"), bg="nightRoom"),
 ]
 ```
 
 ---------------------------------------------------------------------------------------------------
 ## 9. QA before rendering (read `qa/sheet.png` once)
 - [ ] Shot 0 readable at thumbnail size, hook text visible from frame 1.
-- [ ] No frame too dark; faces and key object always lit.
+- [ ] No frame too dark (the sheet prints `DARK nn%` in red under any frame below 18%); faces and key object lit.
 - [ ] Only one red item per shot; red appears on the twist.
 - [ ] Nothing important under the captions or the right-side Shorts buttons.
 - [ ] Captions in Spanish with ¿ ¡ and accents; key word red.
@@ -175,8 +176,8 @@ SHOTS = [
 
 ---------------------------------------------------------------------------------------------------
 ## 10. Render and publish
-- `python3 make.py spec.py` -> check sheet -> `python3 make.py spec.py --video NAME` (90 s ≈ 7 min render;
-  run in the background with timeout 600000).
+- `python3 make.py spec.py` -> check sheet -> `python3 make.py spec.py --video NAME` (lit scenes ~105 ms/frame on
+  2 CPUs: 90 s ≈ 9-10 min; run it in the background with timeout 900000).
 - Save: `historias-club/videos/NAME-1080p.mp4`, `historias-club/specs/NAME.py`; commit + push.
 - Publish ONLY to the Historias Club YouTube and TikTok accounts (never ClipsZone or Culture With Data).
   If they are not connected in vidIQ yet, stop and ask the user to connect them. Schedule: ask the user once,
@@ -209,5 +210,7 @@ aftermath: faked death, found years later · loop back to the hook.
 - v1 2026-11-29: style brief.
 - v2 2026-11-29: full recipe — Phase 0 engine tasks, lighting system, readability and safe zones, cast,
   script timings, shot plan, QA, publishing, worked example.
-- 2026-11-29: Phase 0.6 lighting + 0.8 office1940 built; style test frame `tests/test-office-1941.png` (23% brightness).
+- 2026-11-29: Phase 0.6 lighting + 0.8 office1940 built; style test frame `tests/test-office-1941.png` approved by the user.
+- 2026-11-29: Phase 0 complete (Spanish voice with exact word/phoneme timing, historias captions + labels, noir/tension,
+  host, 5 more bgs, hush). Lighting moved to a small canvas: 270 -> ~115 ms/frame. Sheet flags frames under 18%.
 - Improve one thing per video; note each improvement here in one line.
