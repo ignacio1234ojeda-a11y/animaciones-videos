@@ -3619,3 +3619,139 @@ function mapArrow(t, from, to, t0, t1, col = '#1c1c1e') {
   if (u >= 1) { const ang = Math.atan2(q[1] - my, q[0] - mx); s += `<path d="M${q[0]},${q[1]} l${n(-34 * Math.cos(ang - 0.45))},${n(-34 * Math.sin(ang - 0.45))} M${q[0]},${q[1]} l${n(-34 * Math.cos(ang + 0.45))},${n(-34 * Math.sin(ang + 0.45))}" stroke="${col}" stroke-width="9" stroke-linecap="round"/>`; }
   return s;
 }
+
+// ---- Historias Club: "la mujer del ropero" pieces (2026-11-29) ----
+// oshiire(x0, y0, w, h, open, o) Japanese closet with two levels of sliding paper doors (fusuma). open 0..1 slides the
+// upper-right door left. o: {peek: red cloth corner in the upper seam (clue), inside: svg drawn in the upper compartment,
+// lowOpen: 0..1 lower door}. Upper compartment = y0 .. y0 + 0.46 h.
+function oshiire(x0, y0, w = 440, h = 1070, open = 0, o = {}) {
+  const wood = '#6a4a32', paper = '#d9ccae', uh = h * 0.46, c = uid('osh');
+  let s = `<rect x="${x0 - 22}" y="${y0 - 22}" width="${w + 44}" height="${h + 22}" fill="${wood}" stroke="${INK}" stroke-width="7"/>`;
+  s += `<rect x="${x0}" y="${y0}" width="${w}" height="${uh}" fill="#17110d"/><rect x="${x0}" y="${y0 + uh + 26}" width="${w}" height="${h - uh - 26}" fill="#17110d"/>`;
+  if (o.inside) s += `<defs><clipPath id="${c}"><rect x="${x0}" y="${y0}" width="${w}" height="${uh}"/></clipPath></defs><g clip-path="url(#${c})">${o.inside}</g>`;
+  const door = (x, y, dw, dh) => `<rect x="${n(x)}" y="${n(y)}" width="${n(dw)}" height="${n(dh)}" fill="${paper}" stroke="${INK}" stroke-width="6"/>` +
+    `<rect x="${n(x + 14)}" y="${n(y + 14)}" width="${n(dw - 28)}" height="${n(dh - 28)}" fill="none" stroke="#b8a888" stroke-width="4"/>` +
+    `<path d="M${n(x + 30)},${n(y + dh * 0.62)} q${n(dw * 0.2)},-40 ${n(dw * 0.42)},-8 t${n(dw * 0.34)},-20" fill="none" stroke="#a89878" stroke-width="5"/>` +
+    `<ellipse cx="${n(x + (x < x0 + w / 2 ? dw - 34 : 34))}" cy="${n(y + dh / 2)}" rx="12" ry="20" fill="#2a2420"/>`;
+  const dw = w / 2, sl = open * dw * 0.95, lo = (o.lowOpen || 0) * dw * 0.95;
+  s += door(x0, y0, dw, uh) + door(x0 + dw - sl, y0, dw, uh);   // upper: left fixed, right slides over it
+  if (o.peek && open < 0.2) s += `<path d="M${x0 + dw - sl - 8},${y0 + uh - 120} l64,80 l-54,52 Z" fill="#d7263d" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<rect x="${x0 - 22}" y="${y0 + uh}" width="${w + 44}" height="26" fill="${wood}" stroke="${INK}" stroke-width="6"/>`;
+  s += door(x0, y0 + uh + 26, dw, h - uh - 26) + door(x0 + dw - lo, y0 + uh + 26, dw, h - uh - 26);
+  return s;
+}
+// closetNest(x, y, sc, o) what was in the upper shelf: a (red) mattress, bottles, a curled-up woman. o: {woman: 1, eyes: 0..1 open, look}
+function closetNest(x, y, sc = 1, o = {}) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-200" y="-40" width="400" height="56" rx="20" fill="#d7263d" stroke="${INK}" stroke-width="6"/><path d="M-180,-30 Q0,-44 180,-30" fill="none" stroke="#a81c2e" stroke-width="5"/>`;
+  for (const [bx, h] of [[150, 90], [176, 70], [200, 84]]) s += `<rect x="${bx}" y="${-40 - h}" width="22" height="${h}" rx="7" fill="#9fc3d8" fill-opacity="0.75" stroke="${INK}" stroke-width="4"/>`;
+  if (o.woman !== 0) s += womanCurled(-30, -30, 1, o);
+  return s + `</g>`;
+}
+// womanCurled(x, y, sc, o) a woman lying curled on her side (knees up), long dark hair, eyes wide. (x, y) = where she lies
+function womanCurled(x, y, sc = 1, o = {}) {
+  const eo2 = o.eyes === undefined ? 1 : o.eyes, lk = o.look || 0, skin = '#d9c3a6';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-40,0 Q-60,-80 10,-96 Q90,-104 120,-60 Q150,-30 140,0 Z" fill="#7a6a7a" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;   // body + knees
+  s += `<path d="M30,-70 Q70,-50 60,-12" fill="none" stroke="#5e505e" stroke-width="6" stroke-linecap="round"/>`;
+  s += `<path d="M-150,-10 Q-170,-110 -100,-130 Q-40,-136 -30,-70 Q-28,-20 -60,0 Z" fill="#241c18" stroke="${INK}" stroke-width="6"/>`;   // hair behind
+  s += `<circle cx="-88" cy="-62" r="50" fill="${skin}" stroke="${INK}" stroke-width="6"/>`;
+  s += `<path d="M-140,-70 Q-130,-122 -84,-118 Q-44,-114 -36,-80 Q-70,-100 -108,-86 Q-126,-80 -140,-70 Z" fill="#241c18"/>`;   // fringe
+  for (const ex of [-104, -70]) s += `<ellipse cx="${ex}" cy="-60" rx="10" ry="${n(12 * eo2 + 0.6)}" fill="#fff" stroke="${INK}" stroke-width="3"/>` + (eo2 > 0.2 ? `<circle cx="${ex + 3 * lk}" cy="-58" r="4" fill="${INK}"/>` : '');
+  s += `<path d="M-96,-30 Q-88,-34 -80,-30" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  s += `<path d="M-40,-40 Q-10,-30 0,-10" fill="none" stroke="${skin}" stroke-width="16" stroke-linecap="round"/>`;   // arm hugging knees
+  return s + `</g>`;
+}
+// longHair(gx, gy, sc, col) long straight hair framing the face, for a guy at (gx, gy, sc) (wear, attached by make.py)
+function longHair(gx, gy, sc, col = '#2a2420') {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-84,-292 Q-92,-386 -14,-382 Q70,-384 66,-292 L70,-214 L44,-214 L46,-300 Q30,-344 -14,-346 Q-62,-344 -66,-300 L-62,-212 L-90,-212 Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` +
+    `<path d="M-66,-332 Q-30,-356 10,-338" fill="none" stroke="#fff" stroke-opacity="0.18" stroke-width="7" stroke-linecap="round"/></g>`;
+}
+// fridge(x, y, sc, open, o) fridge standing on the floor at (x, y) (bottom centre). open 0..1 swings the door; o.missing 0..1
+// takes items away (food disappearing). Interior light: light(x - 10*sc, y - 560*sc, 650, '#dfefff', {k: open})
+function fridge(x, y, sc = 1, open = 0, o = {}) {
+  const miss = o.missing || 0;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-150" y="-880" width="300" height="880" rx="22" fill="#cfd6dc" stroke="${INK}" stroke-width="8"/>`;
+  s += `<line x1="-150" y1="-560" x2="150" y2="-560" stroke="${INK}" stroke-width="6"/>`;
+  if (open > 0.02) {
+    s += `<rect x="-132" y="-862" width="264" height="844" rx="12" fill="#eef4f8" stroke="${INK}" stroke-width="5"/>`;
+    for (const sy of [-700, -560, -420, -280]) s += `<rect x="-132" y="${sy}" width="264" height="12" fill="#b8c8d4" stroke="${INK}" stroke-width="3"/>`;
+    const items = [[-90, -700, 50, 90, '#e9c46a'], [-20, -700, 60, 60, '#f2efe6'], [60, -700, 44, 110, '#7fb069'], [-80, -560, 90, 50, '#e8915a'], [30, -560, 70, 80, '#f2efe6'],
+      [-90, -420, 60, 70, '#c9a86e'], [0, -420, 50, 100, '#9fc3d8'], [70, -420, 50, 60, '#e9c46a'], [-60, -280, 110, 60, '#7fb069'], [70, -280, 50, 90, '#e8915a']];
+    items.forEach(([ix, iy, iw, ih, col], i) => { if (i / items.length < 1 - miss) s += `<rect x="${ix - iw / 2}" y="${iy - ih}" width="${iw}" height="${ih}" rx="8" fill="${col}" stroke="${INK}" stroke-width="4"/>`; });
+    const dw = 300 * open;   // door swung toward the viewer, seen edge-on as it opens
+    s += `<path d="M150,-880 L${n(150 + dw * 0.55)},-${n(900 + 40 * open)} L${n(150 + dw * 0.55)},${n(20 + 40 * open)} L150,0 Z" fill="#dfe5ea" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  } else s += `<rect x="110" y="-760" width="16" height="140" rx="8" fill="#9aa6b0" stroke="${INK}" stroke-width="4"/><rect x="110" y="-500" width="16" height="200" rx="8" fill="#9aa6b0" stroke="${INK}" stroke-width="4"/>`;
+  return s + `</g>`;
+}
+// securityCam(x, y, sc, ang, t) small wall camera with a blinking green LED
+function securityCam(x, y, sc = 1, ang = 20, t = 0) {
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-14" y="-60" width="28" height="60" fill="#3a3f48" stroke="${INK}" stroke-width="5"/>` +
+    `<g transform="rotate(${n(ang)})"><rect x="-70" y="-10" width="150" height="70" rx="14" fill="#e6e8ea" stroke="${INK}" stroke-width="6"/><circle cx="70" cy="25" r="26" fill="#1c1c1e" stroke="${INK}" stroke-width="5"/><circle cx="76" cy="19" r="8" fill="#9fc3ff"/>` +
+    `<circle cx="-46" cy="12" r="7" fill="${Math.sin(t * 5) > 0 ? '#6ad36a' : '#2f5a2f'}"/></g></g>`;
+}
+// phoneFeed(x, y, sc, t, o) phone held up close showing the live security-camera feed (grainy B/W).
+// o: {ghost: 0..1 position of a dark figure walking across (null = empty room), alert: 0..1 notification banner, time: 'CAM 1 14:32'}
+function phoneFeed(x, y, sc = 1, t = 0, o = {}) {
+  const c = uid('pf'), r = rng(Math.floor(t * 12) + 3);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-300" y="-560" width="600" height="1120" rx="60" fill="#1f2126" stroke="${INK}" stroke-width="10"/>`;
+  s += `<defs><clipPath id="${c}"><rect x="-268" y="-500" width="536" height="1000" rx="20"/></clipPath></defs><g clip-path="url(#${c})">`;
+  s += `<rect x="-268" y="-500" width="536" height="1000" fill="#6e7278"/><rect x="-268" y="160" width="536" height="340" fill="#5a5e63"/>`;   // room: wall + floor
+  s += `<rect x="20" y="-330" width="230" height="500" fill="#7c8086" stroke="#3a3d42" stroke-width="6"/><line x1="135" y1="-330" x2="135" y2="170" stroke="#3a3d42" stroke-width="5"/><line x1="20" y1="-110" x2="250" y2="-110" stroke="#3a3d42" stroke-width="8"/>`;   // closet
+  s += `<rect x="-230" y="-330" width="160" height="240" fill="#8a8e94" stroke="#3a3d42" stroke-width="6"/>`;   // window
+  if (o.ghost !== undefined && o.ghost !== null) {
+    const gx = lerp(-240, 160, o.ghost), bob = 6 * Math.sin(t * 9);
+    s += `<g transform="translate(${n(gx)} ${n(180 + bob)})" opacity="0.92"><path d="M-40,0 L-46,-150 Q-46,-200 0,-206 Q46,-200 46,-150 L40,0 Z" fill="#1a1b1e"/><circle cx="0" cy="-246" r="40" fill="#1a1b1e"/><path d="M-44,-246 Q-40,-300 0,-296 Q40,-300 44,-246 L46,-190 L-46,-190 Z" fill="#111214"/></g>`;
+  }
+  for (let i = 0; i < 260; i++) s += `<rect x="${n(-268 + r() * 536)}" y="${n(-500 + r() * 1000)}" width="3" height="3" fill="${r() < 0.5 ? '#fff' : '#000'}" opacity="0.35"/>`;
+  for (let yy = -500; yy < 500; yy += 8) s += `<line x1="-268" y1="${yy}" x2="268" y2="${yy}" stroke="#000" stroke-opacity="0.08" stroke-width="2"/>`;
+  s += `<text x="-244" y="-456" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="34" fill="#f2efe6">${o.time || 'CAM 1  14:32'}</text>`;
+  s += `<circle cx="226" cy="-466" r="12" fill="#f2efe6" opacity="${n(0.4 + 0.6 * (Math.sin(t * 5) > 0))}"/>`;
+  const al = clamp(o.alert || 0);
+  if (al > 0) s += `<g transform="translate(0 ${n(-560 + 120 * eo(al))})"><rect x="-250" y="-20" width="500" height="110" rx="22" fill="#2a2d33" stroke="#f2efe6" stroke-width="4"/><circle cx="-196" cy="35" r="22" fill="#e9c46a"/><text x="-158" y="22" font-family="Poppins" font-weight="800" font-size="30" fill="#f2efe6">MOVIMIENTO</text><text x="-158" y="62" font-family="Poppins" font-weight="800" font-size="30" fill="#f2efe6">DETECTADO</text></g>`;
+  return s + `</g></g>`;
+}
+// futonSleeper(x, y, sc, t, o) a person asleep on a futon on the floor (x, y = futon centre). o: {glasses}
+function futonSleeper(x, y, sc = 1, t = 0, o = {}) {
+  const br = 1 + 0.03 * Math.sin(t * 1.6);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-300" y="-30" width="600" height="80" rx="24" fill="#e6e8ea" stroke="${INK}" stroke-width="7"/>`;
+  s += `<rect x="-280" y="-80" width="140" height="64" rx="28" fill="#f2efe6" stroke="${INK}" stroke-width="6"/>`;
+  s += `<circle cx="-200" cy="-96" r="56" fill="#e0c9ad" stroke="${INK}" stroke-width="6"/><path d="M-226,-100 Q-214,-92 -202,-100 M-188,-100 Q-176,-92 -164,-100" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  if (o.glasses) s += `<circle cx="-214" cy="-100" r="16" fill="none" stroke="${INK}" stroke-width="4"/><circle cx="-176" cy="-100" r="16" fill="none" stroke="${INK}" stroke-width="4"/>`;
+  s += `<g transform="translate(60 -20) scale(1 ${n(br)})"><path d="M-200,0 Q-180,-80 -40,-84 Q140,-92 230,-40 Q250,0 230,20 L-200,20 Z" fill="#5c7fa3" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M-120,-60 Q0,-40 140,-70" fill="none" stroke="#4a6a8c" stroke-width="6"/></g>`;
+  return s + `</g>`;
+}
+// bg "japanRoom": Japanese-style room at night (plaster, wood beams, shoji window with the moon, tatami). Put oshiire() in front.
+BG4.japanRoom = (t) => {
+  const plaster = '#b5a587', wood = '#6a4a32';
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2080" fill="${plaster}"/>`;
+  for (const px of [-300, 40, 1040, 1380]) w += `<rect x="${px}" y="-600" width="44" height="2080" fill="${wood}" stroke="${INK}" stroke-width="6"/>`;
+  w += `<rect x="${BGX0}" y="300" width="${BGX1 - BGX0}" height="34" fill="${wood}" stroke="${INK}" stroke-width="6"/><rect x="${BGX0}" y="1420" width="${BGX1 - BGX0}" height="40" fill="${wood}" stroke="${INK}" stroke-width="6"/>`;
+  w += `<g transform="translate(110 420)"><rect x="0" y="0" width="360" height="640" fill="#7a5538" stroke="${INK}" stroke-width="8"/><rect x="16" y="16" width="328" height="608" fill="#dcd3bc"/>` +
+    [1, 2, 3].map((i) => `<line x1="${16 + i * 82}" y1="16" x2="${16 + i * 82}" y2="624" stroke="#7a5538" stroke-width="7"/>`).join('') +
+    [1, 2, 3, 4, 5].map((i) => `<line x1="16" y1="${16 + i * 101}" x2="344" y2="${16 + i * 101}" stroke="#7a5538" stroke-width="7"/>`).join('') +
+    glowRings(190, 200, 90, '#eef3ff', 3, 0.1) + `</g>`;
+  let f = `<rect x="${BGX0}" y="1460" width="${BGX1 - BGX0}" height="800" fill="#a39a68"/>`;
+  for (const yy of [1460, 1640, 1860]) f += `<rect x="${BGX0}" y="${yy}" width="${BGX1 - BGX0}" height="16" fill="#3a3a2a"/>`;
+  for (const xx of [-200, 300, 800, 1300]) f += `<line x1="${xx}" y1="1460" x2="${xx + (xx - 540) * 0.4}" y2="2200" stroke="#8a8256" stroke-width="5"/>`;
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.88, w], [1, f]];
+};
+// bg "kitchen": small kitchen at night (tiles, cabinets, counter, window). Put fridge() at the right.
+BG4.kitchen = (t) => {
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2080" fill="#8fa3a8"/>`;
+  for (let y = 560; y < 1180; y += 60) w += `<line x1="${BGX0}" y1="${y}" x2="${BGX1}" y2="${y}" stroke="#7f9398" stroke-width="4"/>`;
+  for (let x = BGX0; x < BGX1; x += 60) w += `<line x1="${x}" y1="560" x2="${x}" y2="1180" stroke="#7f9398" stroke-width="4"/>`;
+  w += `<rect x="-200" y="200" width="820" height="320" fill="#c9b48a" stroke="${INK}" stroke-width="7"/>` + [0, 1, 2, 3].map((i) => `<rect x="${-180 + i * 200}" y="220" width="180" height="280" rx="6" fill="#bda57a" stroke="${INK}" stroke-width="5"/><rect x="${-40 + i * 200}" y="440" width="34" height="12" rx="6" fill="#6a5a4a"/>`).join('');
+  w += `<rect x="140" y="600" width="300" height="240" fill="#22304a" stroke="${INK}" stroke-width="8"/><path d="M290,600 L290,840 M140,720 L440,720" stroke="${INK}" stroke-width="7"/>` + glowRings(380, 650, 40, '#eef3ff', 2, 0.1);
+  let c = `<rect x="${BGX0}" y="1180" width="${620 - BGX0}" height="44" fill="#7a6a5a" stroke="${INK}" stroke-width="7"/><rect x="${BGX0}" y="1224" width="${620 - BGX0}" height="256" fill="#c9b48a" stroke="${INK}" stroke-width="7"/>`;
+  for (let x = -300; x < 600; x += 230) c += `<rect x="${x}" y="1250" width="200" height="200" rx="6" fill="#bda57a" stroke="${INK}" stroke-width="5"/>`;
+  c += `<path d="M260,1180 Q260,1100 320,1100" fill="none" stroke="#9aa6b0" stroke-width="12"/>`;
+  let f = `<rect x="${BGX0}" y="1480" width="${BGX1 - BGX0}" height="800" fill="#6e6a64"/>`;
+  for (let x = BGX0; x < BGX1; x += 120) f += `<line x1="${x}" y1="1480" x2="${x + (x - 540) * 0.3}" y2="2200" stroke="#5e5a54" stroke-width="5"/>`;
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.88, w], [1, c + f]];
+};
+BG_LIGHT.japanRoom = [290, 720]; BG_LIGHT.kitchen = [740, 900];
+// andon(x, y, sc, on) Japanese paper floor lamp (x, y = foot); its light source is at (x, y - 150*sc)
+function andon(x, y, sc = 1, on = 1) {
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-60,0 L-60,-40 M60,0 L60,-40" stroke="#4a3122" stroke-width="10"/><rect x="-66" y="-250" width="132" height="210" fill="${on ? '#ffe3a8' : '#d9ccae'}" stroke="${INK}" stroke-width="7"/>` +
+    `<path d="M-66,-180 L66,-180 M-66,-110 L66,-110 M0,-250 L0,-40" stroke="#6a4a32" stroke-width="6"/><rect x="-76" y="-262" width="152" height="18" fill="#4a3122" stroke="${INK}" stroke-width="5"/></g>`;
+}

@@ -20,10 +20,11 @@ El motor (engine/) es compartido; si se cambia algo para este canal, no romper l
 | # | Fecha | Historia | Título | Archivos | Vistas |
 |---|-------|----------|--------|----------|--------|
 | 1 | 2026-11-29 | Garbo / Joan Pujol García, el doble agente que engañó a Hitler | El espía que engañó a Hitler… y Hitler lo premió 🕵️ | videos/garbo-1080p.mp4, specs/garbo.py | pendiente de publicar |
+| 2 | 2026-11-29 | La mujer que vivió un año en el ropero de un desconocido (Fukuoka, Japón, 2008) | Alguien vivía en su casa… y él no lo sabía 😱 | videos/ropero-1080p.mp4, specs/ropero.py | pendiente de publicar |
 
 ## Ideas pendientes
 - Otras opciones propuestas: Whitey Bulger (mafioso informante del FBI), Kim Philby (MI6 / espía soviético),
-  médico de fertilidad de Indiana con 94 hijos, mujer que vivía en un ropero (Japón 2008).
+  médico de fertilidad de Indiana con 94 hijos.
 
 ## Animación
 Receta completa en historias-club/PROMPT.md (estilo aprobado: historias-club/tests/test-office-1941.png).
