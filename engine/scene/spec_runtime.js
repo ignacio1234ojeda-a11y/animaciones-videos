@@ -275,7 +275,7 @@ function drawItem(it, t, T, sh) {
     case 'sparkle': return sparkleBurst(it.x, it.y, t, it.at, it.sc, it.n || 9, it.col || '#fff6a8');
     case 'shake': return '';
     case 'art': {
-      let s = it.fn(t, k, T);
+      let s = it.fn(t, k, T, it.at);
       if (it.cel) s = cel(s, it.cel === true ? 10 : it.cel * 9);
       if (it.attach !== undefined && it.attach !== null && sh) { const g = sh.items[it.attach]; if (g && g.kind === 'guy') { if (!g._S) prepGuy(g); s = `<g transform="${attachXform(g, t)}">${s}</g>`; } }
       if (it.reveal && it.at !== null && it.at !== undefined && FX) s += sparkleBurst(it.reveal[0], it.reveal[1], t, it.at, it.reveal[2] || 1, 9);
@@ -326,7 +326,7 @@ function drawShot(i, t, extra) {
 }
 
 (function build() {
-  for (const sh of SPEC.shots) for (const it of sh.items) if (it.kind === 'art') it.fn = new Function('t', 'k', 'T', 'return ' + it.code + ';');
+  for (const sh of SPEC.shots) for (const it of sh.items) if (it.kind === 'art') it.fn = new Function('t', 'k', 'T', 'A', 'return ' + it.code + ';');   // A = the item's anchor time (null if none)
   const TRD = { whip: 0.2, slide: 0.22, wipe: 0.34, zoom: 0.34, match: 0.45, cut: 0 };
   const master = (t) => {
     let i = 0;

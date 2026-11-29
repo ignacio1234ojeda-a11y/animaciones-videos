@@ -220,4 +220,8 @@ aftermath: faked death, found years later · loop back to the hook.
 - 2026-11-29: Voice switched to Gemini "Orus" (user's choice after comparing Kokoro, Piper, Chatterbox and 5 Gemini voices).
 - 2026-11-29: Phase 0 complete (Spanish voice with exact word/phoneme timing, historias captions + labels, noir/tension,
   host, 5 more bgs, hush). Lighting moved to a small canvas: 270 -> ~115 ms/frame. Sheet flags frames under 18%.
+- 2026-11-29 video #1 Garbo (111 s, 34 shots): new pieces officer() archetype (generic uniform + cap), spy(moustache/beard/
+  glasses), medal, typewriter, mapInsert/mapArrow, spyGrid, coinRain, soldierRow, photoFrame, newsClip, bg "dossier";
+  art() code can use A (its anchor time). Lesson: anything anchored to a word that ends its line appears too late:
+  show the subject from the shot start and anchor only the change.
 - Improve one thing per video; note each improvement here in one line.

@@ -3488,3 +3488,134 @@ function labelHC(x, y, sc, str, col, size = 64) {
     `<rect x="${n(-w / 2)}" y="${n(-h * 0.62)}" width="${n(w)}" height="${n(h)}" rx="12" fill="${fill}" opacity="0.94" stroke="${fg}" stroke-opacity="0.8" stroke-width="4"/>` +
     `<text x="0" y="${n(size * 0.33)}" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="${size}" letter-spacing="2" fill="${fg}">${e}</text>`);
 }
+
+// ---- Historias Club: Garbo story pieces (2026-11-29). Generic insignia only (no real regime symbols). ----
+// moustache(gx,gy,sc,col) / glassesRound(gx,gy,sc) / officerCap(gx,gy,sc,col) / uniformTunic(gx,gy,sc,col) / helmet(gx,gy,sc,col):
+// wear drawn at a guy's own (x, y, sc); make.py attaches them (spy(..., moustache=True), officer(...)).
+function moustache(gx, gy, sc, col = '#2a1d16') {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-49,-271 Q-42,-290 -17,-282 Q8,-290 15,-271 Q0,-277 -17,-270 Q-34,-277 -49,-271 Z" fill="${col}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>`;
+}
+function glassesRound(gx, gy, sc) {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><circle cx="-36" cy="-306" r="21" fill="#dfe9ff" fill-opacity="0.18" stroke="${INK}" stroke-width="5"/><circle cx="4" cy="-306" r="21" fill="#dfe9ff" fill-opacity="0.18" stroke="${INK}" stroke-width="5"/><path d="M-15,-308 Q-16,-314 -17,-308 M-57,-310 L-72,-316 M25,-310 L60,-318" stroke="${INK}" stroke-width="5" fill="none"/></g>`;
+}
+function officerCap(gx, gy, sc, col = '#4a5044') {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-82,-372 Q-80,-418 -14,-424 Q56,-420 64,-376 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>` +
+    `<rect x="-76" y="-384" width="134" height="20" fill="${mixHex(col, '#000000', 0.35)}" stroke="${INK}" stroke-width="5"/><path d="M-62,-366 Q-14,-342 42,-366 L36,-356 Q-14,-334 -58,-356 Z" fill="#1a1a20" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` +
+    `<path d="M-24,-402 L-14,-410 L-4,-402 L-14,-394 Z" fill="#c9a24a" stroke="${INK}" stroke-width="3"/></g>`;
+}
+function uniformTunic(gx, gy, sc, col = '#5d6352') {
+  const dk = mixHex(col, '#000000', 0.3);
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-30,-228 L0,-200 L30,-228 L24,-238 L0,-214 L-24,-238 Z" fill="${dk}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="M-61,-124 Q0,-110 61,-124 L59,-106 Q0,-94 -59,-106 Z" fill="#2a2420" stroke="${INK}" stroke-width="5"/><rect x="-10" y="-122" width="20" height="16" rx="3" fill="#c9a24a" stroke="${INK}" stroke-width="3"/>`;
+  for (const by of [-190, -164, -140]) s += `<circle cx="0" cy="${by}" r="5" fill="#c9a24a" stroke="${INK}" stroke-width="2.5"/>`;
+  s += `<rect x="18" y="-198" width="30" height="10" fill="#8a4a3a" stroke="${INK}" stroke-width="2.5"/><rect x="18" y="-188" width="30" height="10" fill="#3e5a7a" stroke="${INK}" stroke-width="2.5"/>`;
+  s += `<rect x="-50" y="-176" width="28" height="18" rx="3" fill="${dk}" stroke="${INK}" stroke-width="3"/><rect x="22" y="-158" width="28" height="18" rx="3" fill="${dk}" stroke="${INK}" stroke-width="3"/>`;
+  return s + `</g>`;
+}
+function helmet(gx, gy, sc, col = '#4e5444') {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-92,-338 Q-90,-430 -14,-434 Q64,-430 66,-338 Q-14,-326 -92,-338 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M-70,-392 Q-50,-420 -14,-422" fill="none" stroke="#fff" stroke-opacity="0.25" stroke-width="7" stroke-linecap="round"/></g>`;
+}
+// medal(x, y, sc, o) generic medal on a ribbon, centre (x, y) = the disc. o: {col (disc), ribbon: [c1, c2], star: 1}
+function medal(x, y, sc = 1, o = {}) {
+  const col = o.col || '#b8bcc4', r1 = (o.ribbon || ['#3e5a7a', '#c9a24a'])[0], r2 = (o.ribbon || ['#3e5a7a', '#c9a24a'])[1];
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-46,-210 L46,-210 L30,-70 L-30,-70 Z" fill="${r1}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-12,-210 L12,-210 L6,-70 L-6,-70 Z" fill="${r2}"/>`;
+  s += celShape({ cx: 0, cy: 0, r: 78 }, col, { sw: 7 }) + `<circle cx="0" cy="0" r="58" fill="none" stroke="${mixHex(col, '#000000', 0.3)}" stroke-width="6"/>`;
+  let d = '';
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 18 : 44; d += (i ? 'L' : 'M') + n(rr * Math.cos(a)) + ',' + n(rr * Math.sin(a)); }
+  return s + `<path d="${d}Z" fill="${mixHex(col, '#000000', 0.22)}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>`;
+}
+// typewriter(x, y, sc, t, lines) 1940s typewriter on a desk (x, y = front bottom centre); paper shows `lines` (0..6) typed rows
+function typewriter(x, y, sc = 1, t = 0, lines = 3) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-120" y="-300" width="240" height="190" fill="#efe6cf" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 0; i < Math.floor(lines); i++) s += `<rect x="-96" y="${-276 + i * 26}" width="${150 + 40 * Math.sin(i * 2.1)}" height="9" fill="#5a5040"/>`;
+  const fr = lines % 1; if (fr > 0) s += `<rect x="-96" y="${-276 + Math.floor(lines) * 26}" width="${n(190 * fr)}" height="9" fill="#5a5040"/>`;
+  s += `<rect x="-170" y="-140" width="340" height="40" rx="18" fill="#2d2f36" stroke="${INK}" stroke-width="7"/><path d="M-180,-100 L180,-100 L210,0 L-210,0 Z" fill="#3a3d46" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  for (let r = 0; r < 3; r++) for (let k = 0; k < 9 - r; k++) { const kx = -140 + r * 16 + k * 34, ky = -80 + r * 24, down = Math.sin(t * 17 + k * 3 + r) > 0.8 ? 3 : 0; s += `<circle cx="${kx}" cy="${ky + down}" r="10" fill="#e9e1cf" stroke="${INK}" stroke-width="3"/>`; }
+  return s + `</g>`;
+}
+// coinRain(t, t0, x, y, w, cnt) coins fall from the top into a pile at (x, y) after t0
+function coinRain(t, t0, x, y, w = 400, cnt = 22) {
+  const r = rng(9); let s = '';
+  for (let i = 0; i < cnt; i++) {
+    const dl = i * 0.08, u = clamp((t - t0 - dl) / 0.7), cx = x - w / 2 + r() * w, fy = y - 20 - r() * 60;
+    if (u <= 0) continue;
+    s += coin(cx, lerp(-100, fy, eo(u)), 34, t * 8 + i);
+  }
+  return s;
+}
+// spyGrid(t, t0, cnt, ghost, x0, y0) cnt small spy silhouettes pop in one by one from t0 (2 s); ghost 0..1 = dashed, see-through
+function spyGrid(t, t0, cnt = 27, ghost = 0, x0 = 140, y0 = 640) {
+  let s = '';
+  for (let i = 0; i < cnt; i++) {
+    const col = i % 7, row = Math.floor(i / 7), x = x0 + col * 133 + (row % 2) * 30, y = y0 + row * 210, k = clamp((t - t0 - i * 0.07) / 0.18);
+    if (k <= 0) continue;
+    const op = 1 - 0.75 * ghost, dash = ghost > 0.05 ? ' stroke-dasharray="10 8"' : '';
+    s += `<g transform="translate(${n(x)} ${n(y)}) scale(${n(0.62 * Math.min(1.1, k))})" opacity="${n(op)}"><path d="M-48,0 L-56,-120 Q-58,-170 -30,-180 L30,-180 Q58,-170 56,-120 L48,0 Z" fill="${ghost > 0.5 ? 'none' : '#1b1e2a'}" stroke="#f2efe6" stroke-width="5"${dash}/>` +
+      `<circle cx="0" cy="-214" r="36" fill="${ghost > 0.5 ? 'none' : '#1b1e2a'}" stroke="#f2efe6" stroke-width="5"${dash}/><path d="M-62,-238 L62,-238 M-34,-238 Q-32,-282 0,-284 Q32,-282 34,-238" fill="none" stroke="#f2efe6" stroke-width="6"${dash}/></g>`;
+  }
+  return s;
+}
+// photoFrame(x, y, sc, ang, q) photo of nobody: an empty silhouette with a "?" (fake widow), sepia
+function photoFrame(x, y, sc = 1, ang = 4, q = 1) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><rect x="-150" y="-190" width="300" height="380" fill="#f2efe6" stroke="${INK}" stroke-width="7"/><rect x="-124" y="-164" width="248" height="290" fill="#b9a988"/>`;
+  s += `<circle cx="0" cy="-60" r="56" fill="none" stroke="#7a6a4e" stroke-width="7" stroke-dasharray="14 10"/><path d="M-92,126 Q-90,20 0,14 Q90,20 92,126" fill="none" stroke="#7a6a4e" stroke-width="7" stroke-dasharray="14 10"/>`;
+  if (q > 0.01) s += `<text x="0" y="-22" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="${n(120 * q)}" fill="#3a2f25">?</text>`;
+  return s + `</g>`;
+}
+// newsClip(x, y, sc, ang, head, sub) old newspaper page (sepia, no red)
+function newsClip(x, y, sc = 1, ang = -4, head = 'NOTICIAS', sub = '') {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><rect x="-230" y="-290" width="460" height="580" fill="#e8dcc0" stroke="${INK}" stroke-width="8"/><rect x="-200" y="-262" width="400" height="10" fill="#3a2f25"/>`;
+  s += `<text x="0" y="-180" text-anchor="middle" font-family="DejaVu Serif, serif" font-weight="700" font-size="74" fill="#2a2420">${head}</text>`;
+  if (sub) s += `<text x="0" y="-112" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="34" fill="#4a3f30">${sub}</text>`;
+  s += `<rect x="-200" y="-84" width="190" height="150" fill="#b9a988"/>`;
+  for (let i = 0; i < 9; i++) s += `<rect x="${i < 5 ? 10 : -200}" y="${-80 + i * 34 + (i >= 5 ? 0 : 0)}" width="${i < 5 ? 190 : 400}" height="12" rx="5" fill="#a89a7c"/>`;
+  return s + `</g>`;
+}
+// soldierRow(t, y, cnt, sc, seed) rows of small waiting soldiers (generic helmets), back rows smaller, idle sway
+function soldierRow(t, y, cnt = 12, sc = 0.55, seed = 4) {
+  const r = rng(seed), it = [];
+  for (let i = 0; i < cnt; i++) it.push({ x: 60 + (i % 7) * 160 + r() * 30, d: Math.floor(i / 7), p: r() * 6 });
+  it.sort((a, b) => a.d - b.d);
+  return it.map((o) => { const s2 = sc * (1 - 0.18 * (1 - o.d)), yy = y - (1 - o.d) * 150;
+    return guy_at(o.x, yy, s2, { expr: 'flat', t: t + o.p, body: '#5d6352', legs: '#3e4236', skin: '#d9c3a6', lookX: 6 * Math.sin(t * 0.7 + o.p), armL: [-60, -112], armR: [60, -112] }) + helmet(o.x, yy, s2); }).join('');
+}
+// mapInsert(t, o) stylised sepia map (England, France, Iberia: generic shapes) with places and animated dashed arrows.
+// o: {arrows: [[from, to, u0, u1]] (u = 0..1 drawing progress range in seconds), cross: [place, t0], trap: [place, t0], dday: t0}
+const MAPP = { LISBOA: [190, 1340], MADRID: [390, 1300], LONDRES: [610, 690], CALAIS: [720, 900], 'NORMANDÍA': [470, 980], BERLÍN: [930, 760] };
+function mapInsert(t, o = {}) {
+  let s = `<rect x="110" y="380" width="860" height="1060" rx="10" fill="#d8c8a0" stroke="${INK}" stroke-width="8"/>`;
+  s += `<path d="M110,380 L970,380 L970,1440 L110,1440 Z" fill="#a9c0c4" opacity="0.35"/>`;   // sea tint
+  const land = '#c8b585', edge = '#7a6a4e';
+  s += `<path d="M470,460 Q540,420 600,470 Q640,520 620,600 Q700,640 690,720 Q640,760 560,750 Q500,780 470,740 Q430,690 470,640 Q420,600 450,540 Q430,500 470,460 Z" fill="${land}" stroke="${edge}" stroke-width="5"/>`;   // england
+  s += `<path d="M970,800 L760,860 Q720,880 700,910 Q640,930 560,960 Q520,940 480,960 Q440,930 420,970 Q400,1010 330,1020 Q290,1080 320,1150 Q300,1210 330,1250 L970,1250 Z" fill="${land}" stroke="${edge}" stroke-width="5"/>`;   // france + europe
+  s += `<path d="M330,1250 Q260,1240 200,1270 Q150,1300 150,1360 L150,1440 L620,1440 Q600,1330 540,1270 Q440,1240 330,1250 Z" fill="${land}" stroke="${edge}" stroke-width="5"/>`;   // iberia
+  for (const [nm, [px, py]] of Object.entries(MAPP)) {
+    if (o.only && !o.only.includes(nm)) continue;
+    s += `<circle cx="${px}" cy="${py}" r="10" fill="#3a2f25"/><text x="${px + (px > 800 ? -18 : 18)}" y="${py - 14}" text-anchor="${px > 800 ? 'end' : 'start'}" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="30" fill="#2a2420">${nm}</text>`;
+  }
+  for (const a of o.arrows || []) s += mapArrow(t, ...a);
+  if (o.cross && t >= o.cross[1]) { const [px, py] = MAPP[o.cross[0]], k = clamp((t - o.cross[1]) / 0.2) * 46; s += `<path d="M${px - k},${py - k} L${px + k},${py + k} M${px + k},${py - k} L${px - k},${py + k}" stroke="#2a2420" stroke-width="12" stroke-linecap="round"/>`; }
+  if (o.trap && t >= o.trap[1]) { const [px, py] = MAPP[o.trap[0]]; s += `<g transform="translate(${px} ${py + 70}) rotate(-6)"><rect x="-110" y="-30" width="220" height="56" fill="none" stroke="#2a2420" stroke-width="6"/><text x="0" y="12" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="34" fill="#2a2420">¿TRAMPA?</text></g>`; }
+  return s;
+}
+// ---- bg "dossier": top-down dark desk with an open sepia folder (evidence inserts; light it with one light from above) ----
+BG4.dossier = (t) => {
+  const r = rng(52);
+  let s = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="3200" fill="#5a3b28"/>`;
+  for (let i = 0; i < 26; i++) { const y = -500 + r() * 2900; s += `<path d="M${BGX0},${n(y)} q900,${n(-20 + r() * 40)} ${BGX1 - BGX0},0" fill="none" stroke="#4a3122" stroke-width="${n(3 + r() * 5)}" opacity="0.7"/>`; }
+  s += `<rect x="70" y="300" width="940" height="1200" rx="14" fill="#c9a86e" stroke="${INK}" stroke-width="8"/><rect x="100" y="340" width="880" height="1130" rx="6" fill="#e6d8b8" stroke="${INK}" stroke-opacity="0.5" stroke-width="4"/>`;
+  for (let y = 420; y < 1450; y += 58) s += `<line x1="140" y1="${y}" x2="940" y2="${y}" stroke="#d6c6a2" stroke-width="3"/>`;
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [1, s]];
+};
+BG_LIGHT.dossier = [540, 600];
+
+// mapArrow(t, from, to, t0, t1, col) curved arrow between two MAPP places, drawn from t0 to t1 (use with mapInsert)
+function mapArrow(t, from, to, t0, t1, col = '#1c1c1e') {
+  const [p, q] = [MAPP[from], MAPP[to]], u = clamp((t - t0) / Math.max(0.05, t1 - t0));
+  if (u <= 0) return '';
+  const mx = (p[0] + q[0]) / 2 + (q[1] - p[1]) * 0.25, my = (p[1] + q[1]) / 2 - (q[0] - p[0]) * 0.25, L = Math.hypot(q[0] - p[0], q[1] - p[1]) * 1.15;
+  let s = `<path d="M${p[0]},${p[1]} Q${n(mx)},${n(my)} ${q[0]},${q[1]}" fill="none" stroke="${col}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${n(L * u)} ${n(L)}"/>`;
+  if (u >= 1) { const ang = Math.atan2(q[1] - my, q[0] - mx); s += `<path d="M${q[0]},${q[1]} l${n(-34 * Math.cos(ang - 0.45))},${n(-34 * Math.sin(ang - 0.45))} M${q[0]},${q[1]} l${n(-34 * Math.cos(ang + 0.45))},${n(-34 * Math.sin(ang + 0.45))}" stroke="${col}" stroke-width="9" stroke-linecap="round"/>`; }
+  return s;
+}

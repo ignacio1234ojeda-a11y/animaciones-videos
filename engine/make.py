@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent
 OFF = 0.1
 V = "aeiouæɑɐəɛɜɪʊʌɔAIOWYᵻi"
 VOICE = "am_puck"
-HELPERS = ("shot", "guy", "captain", "spy", "host", "label", "stamp", "check", "pop", "count", "art", "sparkle", "shake", "hush")
+HELPERS = ("shot", "guy", "captain", "spy", "officer", "host", "label", "stamp", "check", "pop", "count", "art", "sparkle", "shake", "hush")
 
 
 # ------------------------------------------------------------------ spec helpers
@@ -46,10 +46,23 @@ def captain(x=540, y=1480, sc=2.0, expr="curious", pose="rest", glass=False, ch=
     """Captain Curious (channel host): navy coat with tails, captain cap, optional spyglass - all ride on his body."""
     return [guy(x=x, y=y, sc=sc, expr=expr, pose=pose, ch=list(ch), body="#1f3a68", legs="#fbfbf7", wear="captain", glass=glass, **kw)]
 
-def spy(x=540, y=1480, sc=2.0, expr="smug", pose="rest", coat="#8c7a5a", hat="#2c2c36", skin="#dcc3a6", ch=(), **kw):
-    """Historias Club archetype: trench coat (popped collar, belt) + fedora with the brim over the eyes (returns a list)."""
-    return [guy(x=x, y=y, sc=sc, expr=expr, pose=pose, ch=list(ch), body=coat, legs="#2a2a33", skin=skin, **kw),
-            art(f"trenchCoat({x}, {y}, {sc}, '{coat}')"), art(f"fedora({x}, {y}, {sc}, '{hat}')")]
+def spy(x=540, y=1480, sc=2.0, expr="smug", pose="rest", coat="#8c7a5a", hat="#2c2c36", skin="#dcc3a6", ch=(),
+        moustache=False, beard=False, glasses=False, nohat=False, **kw):
+    """Historias Club archetype: trench coat (popped collar, belt) + fedora with the brim over the eyes (returns a list).
+    One recognisable trait per real person: moustache=True / beard=True (white) / glasses=True."""
+    it = [guy(x=x, y=y, sc=sc, expr=expr, pose=pose, ch=list(ch), body=coat, legs="#2a2a33", skin=skin, **kw),
+          art(f"trenchCoat({x}, {y}, {sc}, '{coat}')")]
+    if beard: it.append(art(f"elderBeard({x}, {y}, {sc})"))
+    if moustache: it.append(art(f"moustache({x}, {y}, {sc})"))
+    if glasses: it.append(art(f"glassesRound({x}, {y}, {sc})"))
+    if not nohat: it.append(art(f"fedora({x}, {y}, {sc}, '{hat}')"))
+    return it
+
+def officer(x=540, y=1480, sc=2.0, expr="flat", pose="rest", uniform="#5d6352", cap="#4a5044", skin="#e0c9ad", ch=(), **kw):
+    """Historias Club archetype: stiff officer, peaked cap, tunic with belt and generic ribbons (no real insignia).
+    Recolour per side: e.g. grey-green "#5d6352" / khaki "#8a7a55" (cap "#6e6244")."""
+    return [guy(x=x, y=y, sc=sc, expr=expr, pose=pose, ch=list(ch), body=uniform, legs=uniform, skin=skin, **kw),
+            art(f"uniformTunic({x}, {y}, {sc}, '{uniform}')"), art(f"officerCap({x}, {y}, {sc}, '{cap}')")]
 
 def host(x=200, y=1700, sc=0.9, expr="curious", pose="rest", ch=(), phone=True, **kw):
     """Historias Club narrator kid: orange hoodie, jeans, red headphones, phone in his hand (in dark shots its screen
@@ -149,7 +162,8 @@ TRSFX = {"whip": ("whip()", -25), "slide": ("whoosh(0.3, 600, 5000)", -30), "wip
 CAP_RE = re.compile(r"^\s*captainCoat\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)\s*\+\s*captainCap\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)\s*$")
 GLASS_RE = re.compile(r"^\s*spyglass\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*-10\s*\)\s*$")
 WEAR = ("captainCap", "captainCoat", "spyglass", "hornHelmet", "ironHelmet", "eyePatch", "bandana", "rangerHat", "bicorne",
-        "crown", "elderBeard", "cane", "stubble", "slouchHat", "trenchCoat", "fedora")
+        "crown", "elderBeard", "cane", "stubble", "slouchHat", "trenchCoat", "fedora", "moustache", "glassesRound",
+        "officerCap", "uniformTunic", "helmet")
 CALL_RE = re.compile(r"(\w+)\(([^()]*)\)")
 
 def _num(s):
