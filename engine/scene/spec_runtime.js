@@ -191,6 +191,8 @@ function lookVec(it, s, R, t) {
 function rigGuy(it, t) {
   const R = rigCore(it, t), P = R.P, st = R.st, E = R.E;
   const o = { expr: st.expr, t, body: it.body, legs: it.legs, wear: it.wear, glass: st.glass };
+  if (it.skin) { o.skin = it.skin; o.shade = mixHex(it.skin, '#2a1f3a', 0.22); }
+  if (it.rim) o.rim = rimOf(it, R);
   for (const k of ['armL', 'armR', 'bendL', 'bendR', 'pointL', 'pointR', 'legL', 'legR', 'kneeL', 'kneeR', 'footRotL', 'footRotR']) if (P[k] !== undefined && P[k] !== null) o[k] = P[k];
   o.sx = R.sx; o.sy = R.sy; o.lean = R.lean;
   if (P.sweat > 0.5) o.sweat = 1;
@@ -252,7 +254,10 @@ function drawItem(it, t, T, sh) {
         for (const td of it._dust) if (t >= td && t < td + 0.5) s += dust(rigCore(it, td).X, R.Y, t, td, it.sc * 0.9);
         if (R.mv && R.mv[6] === 'run') s += speedStreaks(G.X, R.Y, t, it.sc * 0.8, R.X > R.mv[2] ? 1 : -1);
       }
-      s += `<g transform="${G.tf}">${guy(o)}</g>`;
+      const gs = `<g transform="${G.tf}">${guy(o)}</g>`;
+      // Historias Club: cast=(lx, ly, len[, lie]) throws the guy + his wear on the wall, away from the light
+      if (it.cast && sh) { const ix = sh.items.indexOf(it), wr = sh.items.filter((a) => a.kind === 'art' && a.attach === ix).map((a) => drawItem(a, t, T, sh)).join(''); s = castShadow(gs + wr, it.cast[0], it.cast[1], it.cast[2] || 1.6, { lie: it.cast[3] }) + s; }
+      s += gs;
       if (FX) for (const tc of it._conf) if (t >= tc && t < tc + 1.8) s += confetti(G.X, R.Y - 380 * it.sc, t, tc, Math.max(1, it.sc * 0.9), 26, Math.round(tc * 10));
       return s;
     }
@@ -302,14 +307,19 @@ function camState(i, t) {
 const camT = (C, f) => `translate(${C.fx} ${C.fy}) scale(${n(1 + (C.z - 1) * f)}) translate(${n(-C.fx - C.px * f)} ${n(-C.fy - C.py * f)})`;
 function drawShot(i, t, extra) {
   const sh = SPEC.shots[i], C = camState(i, t);
+  if (window.lightReset) lightReset(t);
   let s = '';
   for (const [f, svg] of bgLayers(sh.bg, t)) s += f === 0 ? svg : `<g transform="${camT(C, f)}">${svg}</g>`;
   // headline labels are screen graphics: they ride only 30% of the camera move so they never leave the frame
-  let body = '', ui = '';
-  for (const it of sh.items) { const d = drawItem(it, t, T, sh); if (it.kind === 'label') ui += d; else body += d; }
+  let body = '', ui = '', top = '';
+  const parts = [];
+  for (const it of sh.items) { const d = drawItem(it, t, T, sh); if (it.kind === 'label') ui += d; else parts.push([it.kind, d]); }
+  // Historias Club lighting: null when the shot registers no light (old specs compose exactly as before)
+  const LP = window.lightPass ? lightPass() : null;
+  for (const [kd, d] of parts) if (LP && LIGHT_TOP[kd]) top += d; else body += d;
   const bo = +(window.STYLE.boil || 0);
-  if (bo > 0) body = boilSvg(body, Math.floor(t * 8) % 3, 1.1 * bo);   // only characters + props boil; the painted bg stays still
-  s += `<g transform="${camT(C, 1)}">${body}</g>` + (ui ? `<g transform="${camT(C, 0.3)}">${ui}</g>` : '');
+  if (bo > 0) { body = boilSvg(body, Math.floor(t * 8) % 3, 1.1 * bo); if (top) top = boilSvg(top, Math.floor(t * 8) % 3, 1.1 * bo); }   // only characters + props boil; the painted bg stays still
+  s += `<g transform="${camT(C, 1)}">${body}${LP ? LP.world + top : ''}</g>` + (LP ? LP.screen : '') + (ui ? `<g transform="${camT(C, 0.3)}">${ui}</g>` : '');
   return extra ? `<g transform="${extra}">${s}</g>` : s;
 }
 

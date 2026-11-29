@@ -101,7 +101,7 @@ function guyHead(o) {
   let s = `<defs><clipPath id="${c}"><circle cx="0" cy="-300" r="72"/></clipPath></defs>
     <circle cx="0" cy="-300" r="72" fill="${skin}"/>
     <g clip-path="url(#${c})"><circle cx="38" cy="-282" r="62" fill="${shade}"/><circle cx="-6" cy="-310" r="70" fill="${skin}"/></g>
-    <circle cx="0" cy="-300" r="72" fill="none" stroke="${INK}" stroke-width="${OUT}"/>`;
+    ${o.rim ? rimHead(c, o.rim) : ''}<circle cx="0" cy="-300" r="72" fill="none" stroke="${INK}" stroke-width="${OUT}"/>`;
   if (o.tuft) s += `<path d="M-6,-370 C-2,-400 22,-404 26,-384 C14,-392 6,-386 4,-371" fill="${INK}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
   return s + guyFace(o);
 }
@@ -144,7 +144,7 @@ function guy(o) {
     // one-tone cel shadow (crescent, light from upper-left) + thin rim light on the lit edge
     s += `<path d="${bd}" fill="${body}"/><g clip-path="url(#${bc})"><rect x="-80" y="-250" width="160" height="200" fill="${bshade}"/>` +
       `<path d="${bd}" fill="${body}" transform="translate(-17 -10)"/>` +
-      `<path d="${bd}" fill="none" stroke="#fff" stroke-opacity="${o.body ? 0.32 : 0}" stroke-width="10" transform="translate(7 6)"/></g>`;
+      `<path d="${bd}" fill="none" stroke="#fff" stroke-opacity="${o.body ? 0.32 : 0}" stroke-width="10" transform="translate(7 6)"/>${o.rim ? rimPath(bd, o.rim) : ''}</g>`;
   } else s += `<path d="${bd}" fill="${body}"/><g clip-path="url(#${bc})"><ellipse cx="54" cy="-150" rx="30" ry="90" fill="${bshade}"/></g>`;
   s += `<path d="${bd}" fill="none" stroke="${INK}" stroke-width="${OUT}" stroke-linejoin="round"/>`;
   if (capt) s += captainCoat(0, 0, 1);
@@ -3006,3 +3006,293 @@ function bloodFlow(gx, gy, sc, t, belly = 1) {
   s += `<path d="M-14,-200 C-14,-214 0,-214 0,-202 C0,-214 14,-214 14,-200 C14,-188 0,-180 0,-172 C0,-180 -14,-188 -14,-200 Z" fill="#e8413a" stroke="${INK}" stroke-width="3"/>`;
   return s + `</g>`;
 }
+
+// ==== Historias Club (2026-11-29): phase 0.6 lighting, 0.8 bg "office1940", spy wear. =============================
+// Nothing below draws unless a spec calls it, so Culture With Data renders stay byte-identical.
+// LIGHTING. light() registers a light for the current frame (returns ''); the runtime then lays a darkness overlay over the
+// shot with a soft hole per light + an additive glow, and a screen vignette. Stamps/pops/counts/checks go above the dark.
+//   light(x, y, r, col, o)  o: {k: strength 0..1, flicker: 0..1 (candle/bulb noise), sway: px | {amp, t0, decay, hz, deg}
+//     (swinging lamp; with t0 it starts at t0 and dies out), cone: [angleDeg (90 = down), widthDeg] (lamp/flashlight beam),
+//     spill: 0..1 radius of the soft round spill around a cone (0.6), spillK: its strength (0.8), spillAt: [dx, dy] shift of
+//     the spill centre (light bounced off the wall behind the subject), glow: 0..1 (0.3),
+//     cut: y below which the light does not reach (a lamp on a desk does not light the desk front), t}
+//   darkness(alpha = 0.82, col = '#05070f') sets the overlay (any light turns it on)   vignette(s = 0.7) corners (0 = off)
+//   castShadow(svg, lx, ly, len = 1.6, {lie, op, blur, col}) dark blurred copy of svg on the wall, away from the light
+//     (len = size on the wall). lie = taller and wrong-shaped (fear beats). guy(..., cast=(lx, ly, len[, lie])) does it
+//     for a rigged character + its wear; guy(..., rim=(col, lx, ly)) adds a rim light on the side facing the light.
+//   fx above the darkness: redClue(svg) slow red pulse + glow, eyesInDark(x, y), dustMotes(x, y, r), rainStreaks(density)
+//   atmosphere (normal layer): fogBand(y, speed)
+const LX = { lights: [], fx: [], dark: null, vig: null, t: 0 };
+const LIGHT_TOP = { stamp: 1, pop: 1, count: 1, check: 1, sparkle: 1 };
+function lightReset(t) { LX.lights.length = 0; LX.fx.length = 0; LX.dark = null; LX.vig = null; LX.t = t; }
+function flickerK(t, amt, seed = 0) {
+  if (!amt) return 1;
+  const w = 0.05 * Math.sin(t * 23.7 + seed) + 0.035 * Math.sin(t * 41.3 + 1.3 + seed) + 0.03 * Math.sin(t * 7.3 + 2 * seed);
+  return 1 + amt * (w - 0.25 * Math.pow(Math.max(0, Math.sin(t * 1.3 + seed)), 60));   // rare short dips (bad bulb)
+}
+function light(x, y, r, col = '#ffb347', o = {}) {
+  const t = o.t === undefined ? LX.t : o.t;
+  let dx = 0, ang = o.cone ? o.cone[0] : 90;
+  if (o.sway) {
+    const s = typeof o.sway === 'number' ? { amp: o.sway } : o.sway, u = t - (s.t0 || 0);
+    if (u >= 0) { const e = s.t0 === undefined ? 1 : Math.exp(-(s.decay || 0.7) * u), w = Math.sin(u * 2 * Math.PI * (s.hz || 0.55)) * e; dx = s.amp * w; ang -= w * (s.deg || 12); }
+  }
+  const f = flickerK(t, o.flicker || 0, x * 0.013 + y * 0.007);
+  LX.lights.push({ x: x + dx, y, r: r * (1 + (f - 1) * 0.5), col, k: (o.k === undefined ? 1 : o.k) * f, cone: o.cone ? [ang, o.cone[1]] : null,
+    spill: o.spill === undefined ? 0.6 : o.spill, spillK: o.spillK === undefined ? 0.8 : o.spillK, spillAt: o.spillAt || [0, 0], glow: o.glow === undefined ? 0.3 : o.glow, cut: o.cut });
+  return '';
+}
+function darkness(alpha = 0.82, col = '#05070f') { LX.dark = { alpha, col }; return ''; }
+function vignette(s = 0.7) { LX.vig = s; return ''; }
+function lightFx(svg) { LX.fx.push(svg); return ''; }
+const LSTOPS = [[0, 1], [0.3, 0.95], [0.55, 0.74], [0.8, 0.34], [1, 0]];
+function lightGrad(id, x, y, r, col, k) {
+  return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${n(x)}" cy="${n(y)}" r="${n(Math.max(1, r))}">` +
+    LSTOPS.map(([o, a]) => `<stop offset="${o}" stop-color="${col}" stop-opacity="${n(clamp(a * k))}"/>`).join('') + `</radialGradient>`;
+}
+function coneD(x, y, r, ang, w) {
+  const a0 = (ang - w / 2) * D2R, a1 = (ang + w / 2) * D2R;
+  return `M${n(x + 30 * Math.cos(a0))},${n(y + 30 * Math.sin(a0))} L${n(x + r * Math.cos(a0))},${n(y + r * Math.sin(a0))} A${n(r)},${n(r)} 0 0 1 ${n(x + r * Math.cos(a1))},${n(y + r * Math.sin(a1))} L${n(x + 30 * Math.cos(a1))},${n(y + 30 * Math.sin(a1))} Z`;
+}
+// called by the runtime once per shot after its items are drawn; null = the shot uses no lighting (old specs)
+function lightPass() {
+  if (!LX.lights.length && !LX.dark && !LX.fx.length && LX.vig === null) return null;
+  const d = Object.assign({ alpha: 0.82, col: '#05070f' }, LX.dark || {});
+  const BX = -1500, BY = -1200, BW = 4080, BH = 4320, mk = uid('lmk'), bl = uid('lbl');
+  let defs = `<filter id="${bl}" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="24"/></filter>`, hole = '', glow = '';
+  for (const l of LX.lights) {
+    const k = clamp(l.k, 0, 1.2), g1 = uid('lg'), g2 = uid('lw');
+    let cp = '';
+    if (l.cut !== undefined) { const c = uid('lcut'); defs += `<clipPath id="${c}"><rect x="${BX}" y="${BY}" width="${BW}" height="${n(l.cut - BY)}"/></clipPath>`; cp = ` clip-path="url(#${c})"`; }
+    let h = '', g = '';
+    if (l.cone) {
+      const D = coneD(l.x, l.y, l.r, l.cone[0], l.cone[1]);
+      defs += lightGrad(g1, l.x, l.y, l.r, '#000', k) + lightGrad(g2, l.x, l.y, l.r, l.col, l.glow * k);
+      h += `<path d="${D}" fill="url(#${g1})" filter="url(#${bl})"/>`; g += `<path d="${D}" fill="url(#${g2})" filter="url(#${bl})"/>`;
+      const rs = l.r * l.spill, sx = l.x + l.spillAt[0], sy = l.y + l.spillAt[1];
+      if (rs > 1) {
+        const g3 = uid('ls'), g4 = uid('lsw');
+        defs += lightGrad(g3, sx, sy, rs, '#000', k * l.spillK) + lightGrad(g4, sx, sy, rs, l.col, l.glow * 0.7 * k);
+        h += `<circle cx="${n(sx)}" cy="${n(sy)}" r="${n(rs)}" fill="url(#${g3})"/>`; g += `<circle cx="${n(sx)}" cy="${n(sy)}" r="${n(rs)}" fill="url(#${g4})"/>`;
+      }
+    } else {
+      defs += lightGrad(g1, l.x, l.y, l.r, '#000', k) + lightGrad(g2, l.x, l.y, l.r * 0.85, l.col, l.glow * k);
+      h += `<circle cx="${n(l.x)}" cy="${n(l.y)}" r="${n(l.r)}" fill="url(#${g1})"/>`;
+      if (l.glow > 0) g += `<circle cx="${n(l.x)}" cy="${n(l.y)}" r="${n(l.r * 0.85)}" fill="url(#${g2})"/>`;
+    }
+    hole += cp ? `<g${cp}>${h}</g>` : h; glow += cp && g ? `<g${cp}>${g}</g>` : g;
+  }
+  const world = `<defs>${defs}<mask id="${mk}" maskUnits="userSpaceOnUse" x="${BX}" y="${BY}" width="${BW}" height="${BH}"><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" fill="#fff"/>${hole}</mask></defs>` +
+    `<rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" fill="${d.col}" opacity="${n(d.alpha)}" mask="url(#${mk})"/>` +
+    (glow ? `<g style="mix-blend-mode:screen">${glow}</g>` : '') + LX.fx.join('');
+  const v = LX.vig === null ? 0.7 : LX.vig, vg = uid('lvg');
+  const screen = v > 0 ? `<defs><radialGradient id="${vg}" gradientUnits="userSpaceOnUse" cx="540" cy="900" r="1160"><stop offset="0.48" stop-color="${d.col}" stop-opacity="0"/>` +
+    `<stop offset="0.78" stop-color="${d.col}" stop-opacity="${n(v * 0.42)}"/><stop offset="1" stop-color="${d.col}" stop-opacity="${n(v)}"/></radialGradient></defs><rect width="${W}" height="${H}" fill="url(#${vg})"/>` : '';
+  return { world, screen };
+}
+function castShadow(svg, lx, ly, len = 1.6, o = {}) {
+  const id = uid('csh'), op = o.op === undefined ? 0.8 : o.op, col = o.col || '#05060c', bl = o.blur === undefined ? 5 : o.blur;
+  const sx = o.lie ? len * 0.88 : len, sy = o.lie ? len * 1.35 : len, sk = o.lie ? -10 : (o.skew || 0);
+  return `<defs><filter id="${id}" x="-30%" y="-30%" width="160%" height="160%"><feFlood flood-color="${col}" flood-opacity="${op}"/><feComposite in2="SourceAlpha" operator="in"/><feGaussianBlur stdDeviation="${bl}"/></filter></defs>` +
+    `<g filter="url(#${id})"><g transform="translate(${n(lx)} ${n(ly)}) skewX(${sk}) scale(${n(sx)} ${n(sy)}) translate(${n(-lx)} ${n(-ly)})">${svg}</g></g>`;
+}
+// rim light (guy()/guyHead() call these only when o.rim is set): a light-coloured band inside the edge facing the light
+function rimOf(it, R) {
+  const r = it.rim, hx = R.X, hy = R.Y - 300 * it.sc; let ux = r[1] - hx, uy = r[2] - hy; const L = Math.hypot(ux, uy) || 1;
+  return { col: r[0], op: r[3] === undefined ? 0.9 : r[3], ux: (ux / L) * R.face, uy: uy / L };
+}
+function rimPath(d, rim) { return `<path d="${d}" fill="none" stroke="${rim.col}" stroke-opacity="${rim.op}" stroke-width="11" transform="translate(${n(-rim.ux * 10)} ${n(-rim.uy * 10)})"/>`; }
+function rimHead(clipId, rim) { return `<g clip-path="url(#${clipId})"><circle cx="0" cy="-300" r="72" fill="none" stroke="${rim.col}" stroke-opacity="${rim.op}" stroke-width="11" transform="translate(${n(-rim.ux * 10)} ${n(-rim.uy * 10)})"/></g>`; }
+// redClue(svg, {x, y, r}) the story's key object: slow red pulse + glow above the dark; centre read from its first translate()
+function redClue(svg, o = {}) {
+  const m = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(svg), sm = /scale\(([-\d.]+)/.exec(svg);
+  const x = o.x !== undefined ? o.x : m ? +m[1] : 540, y = o.y !== undefined ? o.y : m ? +m[2] : 960, r = o.r || 190 * (sm ? +sm[1] : 1);
+  const p = 0.5 + 0.5 * Math.sin(LX.t * 2.2), id = uid('rc');
+  LX.lights.push({ x, y, r: r * 1.1, col: '#d7263d', k: 0.5, cone: null, spill: 0, spillK: 0, spillAt: [0, 0], glow: 0 });
+  lightFx(`<defs><radialGradient id="${id}"><stop offset="0" stop-color="#ff3b52" stop-opacity="0.55"/><stop offset="0.55" stop-color="#d7263d" stop-opacity="0.22"/><stop offset="1" stop-color="#d7263d" stop-opacity="0"/></radialGradient></defs>` +
+    `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r * (1 + 0.08 * p))}" ry="${n(r * 0.62 * (1 + 0.08 * p))}" fill="url(#${id})" opacity="${n(0.45 + 0.35 * p)}" style="mix-blend-mode:screen"/>`);
+  return svg;
+}
+// eyesInDark(x, y, sc, {gap, col, seed}) two glints in the dark that blink now and then
+function eyesInDark(x, y, sc = 1, o = {}) {
+  const g = (o.gap || 46) * sc, col = o.col || '#fff3c4', t = LX.t, ph = ((t + (o.seed || 0) * 1.7) % 3.4) / 3.4, b = ph > 0.93 ? Math.abs(Math.cos((ph - 0.93) / 0.07 * Math.PI)) : 1;
+  return lightFx([-1, 1].map((s) => `<ellipse cx="${n(x + s * g / 2)}" cy="${n(y)}" rx="${n(9 * sc)}" ry="${n(6 * sc * b + 0.5)}" fill="${col}"/>` + glowRings(x + s * g / 2, y, 26 * sc, col, 3, 0.08)).join(''));
+}
+// dustMotes(x, y, r, {cnt, seed, col}) specks drifting inside a light pool / cone (drawn lit)
+function dustMotes(x, y, r, o = {}) {
+  const rr = rng(o.seed || 17), t = LX.t, col = o.col || '#ffe7b0';
+  let s = '';
+  for (let i = 0; i < (o.cnt || 26); i++) {
+    const a = rr() * 6.283, d = Math.sqrt(rr()) * r, px = x + Math.cos(a) * d + 18 * Math.sin(t * 0.4 + i), py = y + Math.sin(a) * d - ((t * (8 + 10 * rr()) + i * 40) % 80) + 40;
+    s += `<circle cx="${n(px)}" cy="${n(py)}" r="${n(1.6 + 2.2 * rr())}" fill="${col}" opacity="${n(0.25 + 0.45 * Math.abs(Math.sin(t * 1.1 + i * 2.3)))}"/>`;
+  }
+  return lightFx(s);
+}
+// rainStreaks(density, {col, ang, speed}) slanted rain over the whole frame (mafia nights), above the dark, faint
+function rainStreaks(density = 1, o = {}) {
+  const rr = rng(23), t = LX.t, col = o.col || '#9fc3ff', ang = (o.ang || 12) * D2R, sp = o.speed || 1900;
+  let d = '';
+  for (let i = 0; i < 90 * density; i++) {
+    const x0 = -200 + rr() * 1500, y0 = ((rr() * 2400 + t * sp * (0.8 + 0.4 * rr())) % 2400) - 300, L = 40 + 50 * rr();
+    d += `M${n(x0 - Math.sin(ang) * y0 * 0.3)},${n(y0)} l${n(-Math.sin(ang) * L)},${n(Math.cos(ang) * L)} `;
+  }
+  return lightFx(`<path d="${d}" stroke="${col}" stroke-width="3" stroke-linecap="round" opacity="0.28"/>`);
+}
+// fogBand(y, speed, {h, op, col}) slow drifting fog band (normal layer: it shows where the light is)
+function fogBand(y, speed = 20, o = {}) {
+  const h = o.h || 220, op = o.op || 0.16, col = o.col || '#a9bccf', t = LX.t;
+  let s = '';
+  for (let i = 0; i < 7; i++) { const x = ((i * 430 + t * speed * (0.7 + 0.1 * i)) % 3000) - 1100; s += `<ellipse cx="${n(x)}" cy="${n(y + 30 * Math.sin(i * 1.9))}" rx="${n(420 + 60 * (i % 3))}" ry="${n(h / 2)}" fill="${col}" opacity="${n(op * (0.6 + 0.4 * (i % 2)))}"/>`; }
+  return s;
+}
+
+// ---- spy archetype wear (make.py spy() attaches these to the guy, so they ride his hops, leans and flips) ----
+// trenchCoat(gx, gy, sc, col) popped collar, lapels, double buttons, belt + long skirt on a guy whose body is col
+function trenchCoat(gx, gy, sc, col = '#8c7a5a') {
+  const dk = mixHex(col, '#000000', 0.3), lt = mixHex(col, '#ffffff', 0.14);
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  s += `<path d="M-54,-98 L-72,-32 Q0,-20 72,-32 L54,-98 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M4,-94 L8,-26" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-61,-124 Q0,-110 61,-124 L59,-104 Q0,-92 -59,-104 Z" fill="${dk}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><rect x="-12" y="-121" width="26" height="22" rx="4" fill="none" stroke="#c9a24a" stroke-width="5"/>`;
+  s += `<path d="M-34,-226 L-4,-148 L-42,-188 Z M30,-226 L4,-148 L40,-188 Z" fill="${lt}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  for (const [bx, by] of [[-18, -170], [18, -170], [-18, -140], [18, -140]]) s += `<circle cx="${bx}" cy="${by}" r="5.5" fill="${dk}" stroke="${INK}" stroke-width="3"/>`;
+  s += `<path d="M-44,-216 Q-70,-230 -72,-260 Q-52,-250 -26,-234 Z M44,-216 Q70,-230 72,-260 Q52,-250 26,-234 Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<path d="M-42,-224 Q-60,-236 -64,-252 M42,-224 Q60,-236 64,-252" fill="none" stroke="${dk}" stroke-width="5" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
+// fedora(gx, gy, sc, col) fedora with a pinched crown; the brim sits low and throws a shadow over the eyes
+function fedora(gx, gy, sc, col = '#2c2c36') {
+  const lt = mixHex(col, '#ffffff', 0.2), c = uid('fd');
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  s += `<defs><clipPath id="${c}"><circle cx="0" cy="-300" r="72"/></clipPath></defs><g clip-path="url(#${c})"><path d="M-80,-372 L80,-372 L80,-316 Q0,-298 -80,-316 Z" fill="#0b0d18" opacity="0.5"/></g>`;
+  s += `<ellipse cx="-10" cy="-350" rx="100" ry="19" fill="${col}" stroke="${INK}" stroke-width="7" transform="rotate(-5 -10 -350)"/>`;
+  s += `<path d="M-64,-356 Q-70,-404 -50,-424 Q-30,-432 -10,-422 Q10,-432 30,-424 Q48,-404 42,-358 Q-10,-346 -64,-356 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<path d="M-10,-421 Q-12,-404 -10,-392" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<path d="M-66,-374 Q-10,-362 44,-376 L42,-358 Q-10,-346 -64,-356 Z" fill="#141420"/>`;
+  s += `<path d="M-52,-390 Q-52,-410 -38,-418" fill="none" stroke="${lt}" stroke-width="6" stroke-linecap="round" opacity="0.7"/>`;
+  return s + `</g>`;
+}
+
+// ---- 1940s office props ----
+// desk1940(y, o) big wooden desk seen from the front; y = front edge of the top, o.depth = top depth (120).
+// Draw it AFTER the character standing behind it. o: {top, wood, x0, x1, depth}
+function desk1940(y = 1330, o = {}) {
+  const x0 = o.x0 === undefined ? -140 : o.x0, x1 = o.x1 === undefined ? W + 140 : o.x1, dp = o.depth || 120;
+  const top = o.top || '#7a5538', wood = o.wood || '#5a3b28', dk = mixHex(wood, '#000000', 0.3), r = rng(41);
+  let s = `<path d="M${x0 + 70},${y - dp} L${x1 - 70},${y - dp} L${x1},${y} L${x0},${y} Z" fill="${top}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 10; i++) {
+    const yy = y - dp + 10 + r() * (dp - 18), xa = x0 + 120 + r() * (x1 - x0 - 500);
+    s += `<path d="M${n(xa)},${n(yy)} q${n(120 + r() * 160)},${n(-4 + r() * 8)} ${n(260 + r() * 220)},0" fill="none" stroke="${mixHex(top, '#000000', 0.2)}" stroke-width="3" stroke-linecap="round" opacity="0.75"/>`;
+  }
+  s += `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="30" fill="${mixHex(top, '#000000', 0.24)}" stroke="${INK}" stroke-width="7"/>`;
+  s += `<rect x="${x0}" y="${y + 30}" width="${x1 - x0}" height="${H + 300 - y}" fill="${wood}" stroke="${INK}" stroke-width="7"/>`;
+  const pw = 300;
+  for (const px of [x0 + 170, x1 - 170 - pw]) for (let i = 0; i < 3; i++) {
+    const py = y + 64 + i * 150;
+    s += `<rect x="${px}" y="${py}" width="${pw}" height="124" rx="6" fill="${mixHex(wood, '#ffffff', 0.07)}" stroke="${dk}" stroke-width="6"/>`;
+    s += `<rect x="${px + pw / 2 - 36}" y="${py + 54}" width="72" height="16" rx="8" fill="#b8862f" stroke="${INK}" stroke-width="4"/>`;
+  }
+  s += `<rect x="${x0 + 170 + pw + 40}" y="${y + 64}" width="${x1 - x0 - 2 * (170 + pw + 40)}" height="420" rx="6" fill="${dk}" opacity="0.6"/>`;
+  return s;
+}
+// deskLamp(x, y, sc, o) banker's lamp standing on a desk at (x, y) (base centre). Its bulb is at (x, y - 146*sc):
+// light it with light(x, y - 146*sc, r, '#ffb347', {cone: [90, 110], cut: deskFrontY}). o: {shade, on}
+function deskLamp(x, y, sc = 1, o = {}) {
+  const sh = o.shade || '#2f6b52', on = o.on === undefined ? 1 : o.on;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<ellipse cx="0" cy="-6" rx="74" ry="16" fill="#7a5a22" stroke="${INK}" stroke-width="6"/><path d="M-62,-8 Q-62,-36 0,-38 Q62,-36 62,-8 Z" fill="#b8862f" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<rect x="-9" y="-150" width="18" height="116" fill="#c9973a" stroke="${INK}" stroke-width="5"/><path d="M46,-146 L46,-100" stroke="#c9973a" stroke-width="3"/><circle cx="46" cy="-96" r="6" fill="#c9973a" stroke="${INK}" stroke-width="2"/>`;
+  s += `<path d="M-124,-150 Q-122,-216 0,-226 Q122,-216 124,-150 Z" fill="${sh}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<path d="M-92,-172 Q-62,-206 12,-212" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="9" stroke-linecap="round"/>`;
+  s += `<path d="M-126,-150 L126,-150" stroke="#c9973a" stroke-width="11" stroke-linecap="round"/>`;
+  if (on) s += `<ellipse cx="0" cy="-143" rx="100" ry="9" fill="#fff4cf" opacity="${n(0.95 * on)}"/>`;
+  return s + `</g>`;
+}
+// telegram(x, y, sc, ang, o) telegram form lying flat on a desk (low angle), centre (x, y). o: {col (red = key clue), flat, head}
+function telegram(x, y, sc = 1, ang = -6, o = {}) {
+  const col = o.col || '#d7263d', fl = o.flat === undefined ? 0.48 : o.flat, tape = '#f2efe6', ns = 'vector-effect="non-scaling-stroke"';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)} ${n(sc * fl)}) rotate(${n(ang)})">`;
+  s += `<rect x="-170" y="-115" width="340" height="230" rx="8" fill="${col}" stroke="${INK}" stroke-width="6" ${ns}/>`;
+  s += `<rect x="-150" y="-98" width="300" height="46" rx="4" fill="${mixHex(col, '#000000', 0.25)}"/>`;
+  s += `<text x="0" y="-62" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="34" fill="${tape}" letter-spacing="4">${o.head || 'TELEGRAMA'}</text>`;
+  const r = rng(5);
+  for (let i = 0; i < 3; i++) {
+    const yy = -30 + i * 44, w = 250 - i * 50;
+    s += `<rect x="-140" y="${yy}" width="${w}" height="30" fill="${tape}"/>`;
+    let d = ''; for (let xx = -130; xx < -140 + w - 14;) { const L = 10 + r() * 30; d += `M${n(xx)},${yy + 15} h${n(L)} `; xx += L + 10; }
+    s += `<path d="${d}" stroke="${INK}" stroke-width="9"/>`;
+  }
+  s += `<circle cx="112" cy="58" r="34" fill="none" stroke="${mixHex(col, '#000000', 0.45)}" stroke-width="6" ${ns}/>`;
+  return s + `</g>`;
+}
+// ashtray(x, y, sc, t) glass ashtray with a burning cigarette and a curling smoke wisp (atmosphere)
+function ashtray(x, y, sc = 1, t = 0) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<ellipse cx="0" cy="0" rx="62" ry="18" fill="#3b4652" stroke="${INK}" stroke-width="6"/><ellipse cx="0" cy="-4" rx="44" ry="10" fill="#222a33"/>`;
+  s += `<path d="M10,-8 L74,-26" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M10,-8 L74,-26" stroke="#f2efe6" stroke-width="7" stroke-linecap="round"/><circle cx="76" cy="-27" r="5" fill="#ff8a3d"/>`;
+  let d = `M76,-30`;
+  for (let i = 1; i <= 6; i++) d += ` q${n(18 * Math.sin(t * 1.2 + i))},-30 ${n(10 * Math.sin(t * 0.9 + i * 1.7))},-60`;
+  s += `<path d="${d}" fill="none" stroke="#c9d3dd" stroke-width="10" stroke-linecap="round" opacity="0.28"/><path d="${d}" fill="none" stroke="#e6edf3" stroke-width="4" stroke-linecap="round" opacity="0.4"/>`;
+  return s + `</g>`;
+}
+// folderStack(x, y, sc, cnt) manila folders lying on a desk (low angle), centre (x, y)
+function folderStack(x, y, sc = 1, cnt = 3) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  for (let i = 0; i < cnt; i++) {
+    const yy = -i * 12, a = (i % 2 ? 3 : -2);
+    s += `<g transform="rotate(${a})"><path d="M-130,${yy} L-118,${yy - 40} L120,${yy - 40} L132,${yy} Z" fill="${i % 2 ? '#c4a66e' : '#b8995e'}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><rect x="-130" y="${yy}" width="262" height="10" fill="#8f7444" stroke="${INK}" stroke-width="4"/></g>`;
+  }
+  return s + `</g>`;
+}
+
+// ---- bg "office1940": 1940s office at night (wallpaper, wainscot, blinds window, framed map, wall calendar, cabinet).
+// Mid-value colours on purpose: the darkness overlay turns them into the night palette; the light pool shows them warm.
+function officeWindow(x, y, sc = 1, t = 0) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-150" y="-230" width="300" height="460" fill="#5b3d2b" stroke="${INK}" stroke-width="8"/><rect x="-130" y="-210" width="260" height="420" fill="#1b2a44"/>`;
+  s += `<path d="M-130,120 L-90,120 L-90,60 L-40,60 L-40,140 L10,140 L10,90 L60,90 L60,40 L100,40 L100,110 L130,110 L130,210 L-130,210 Z" fill="#0f1828"/>`;
+  for (const [wx, wy] of [[-70, 90], [30, 112], [80, 70], [-20, 160]]) s += `<rect x="${wx}" y="${wy}" width="10" height="12" fill="#e9c46a" opacity="0.55"/>`;
+  for (let yy = -206; yy < 30; yy += 22) s += `<rect x="-130" y="${yy}" width="260" height="14" fill="#8f846e" stroke="${INK}" stroke-opacity="0.35" stroke-width="2"/>`;
+  s += `<rect x="-138" y="28" width="276" height="16" fill="#7d725e" stroke="${INK}" stroke-width="4"/><path d="M0,-210 L0,210 M-130,40 L130,40" stroke="#5b3d2b" stroke-width="10"/>`;
+  s += `<rect x="-166" y="226" width="332" height="22" fill="#6b4a33" stroke="${INK}" stroke-width="6"/>`;
+  return s + `</g>`;
+}
+function framedMap(x, y, sc = 1) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-170" y="-125" width="340" height="250" fill="#4a3122" stroke="${INK}" stroke-width="8"/><rect x="-150" y="-105" width="300" height="210" fill="#cdb98e"/>`;
+  s += `<path d="M-150,-20 Q-120,-60 -80,-50 Q-60,-90 -10,-80 Q20,-100 50,-70 Q90,-80 100,-40 Q140,-30 150,-50 L150,105 L60,105 Q40,60 0,70 Q-30,40 -60,60 Q-100,40 -110,80 L-150,80 Z" fill="#a8946a" stroke="#6e5c3c" stroke-width="3"/>`;
+  s += `<path d="M-90,10 Q-40,-20 10,0 Q60,20 90,-10" fill="none" stroke="#6e5c3c" stroke-width="4" stroke-dasharray="10 8"/>`;
+  for (const [px, py] of [[-90, 10], [10, 0], [90, -10]]) s += `<circle cx="${px}" cy="${py}" r="6" fill="#3b3226"/>`;
+  return s + `</g>`;
+}
+function wallCalendar(x, y, sc = 1, mon = 'DIC', year = '1941') {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M0,-96 L0,-80" stroke="${INK}" stroke-width="4"/><circle cx="0" cy="-98" r="5" fill="${INK}"/>`;
+  s += `<rect x="-62" y="-80" width="124" height="160" rx="4" fill="#e9e1cf" stroke="${INK}" stroke-width="6"/><rect x="-62" y="-80" width="124" height="38" fill="#3e4a5c" stroke="${INK}" stroke-width="6"/>`;
+  s += `<text x="0" y="-52" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="24" fill="#e9e1cf">${mon}</text>`;
+  s += `<text x="0" y="0" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="34" fill="${INK}">${year}</text>`;
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 5; j++) s += `<rect x="${-48 + j * 20}" y="${16 + i * 15}" width="12" height="8" fill="#8a8272"/>`;
+  return s + `</g>`;
+}
+function fileCabinet(x, y, sc = 1) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-110" y="-500" width="220" height="500" rx="6" fill="#59626c" stroke="${INK}" stroke-width="8"/>`;
+  for (let i = 0; i < 4; i++) s += `<rect x="-94" y="${-484 + i * 120}" width="188" height="106" rx="4" fill="#66707b" stroke="${INK}" stroke-width="5"/><rect x="-30" y="${-450 + i * 120}" width="60" height="14" rx="6" fill="#b9c0c8" stroke="${INK}" stroke-width="3"/><rect x="-22" y="${-474 + i * 120}" width="44" height="18" fill="#e9e1cf" stroke="${INK}" stroke-width="3"/>`;
+  return s + `</g>`;
+}
+BG4.office1940 = (t) => {
+  const wall = '#4d7183', wall2 = '#456878', wood = '#6a4630', wood2 = '#5a3b28', rail = '#7a5538';
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2100" fill="${wall}"/>`;
+  for (let x = BGX0; x < BGX1; x += 76) w += `<rect x="${x}" y="-600" width="30" height="1730" fill="${wall2}"/>`;
+  let dots = '';
+  for (let x = BGX0 + 53; x < BGX1; x += 76) for (let y = 240; y < 1100; y += 96) dots += `M${x},${y + ((x / 76) % 2 ? 48 : 0)} l8,10 l-8,10 l-8,-10 Z `;
+  w += `<path d="${dots}" fill="#58808f" opacity="0.6"/>`;
+  w += `<rect x="${BGX0}" y="196" width="${BGX1 - BGX0}" height="22" fill="${rail}" stroke="${INK}" stroke-width="5"/>`;
+  w += `<rect x="${BGX0}" y="1120" width="${BGX1 - BGX0}" height="380" fill="${wood}"/>`;
+  for (let x = BGX0 + 30; x < BGX1; x += 260) w += `<rect x="${x}" y="1172" width="210" height="276" rx="6" fill="${wood2}" stroke="${INK}" stroke-opacity="0.45" stroke-width="5"/>`;
+  w += `<rect x="${BGX0}" y="1104" width="${BGX1 - BGX0}" height="30" fill="${rail}" stroke="${INK}" stroke-width="6"/>`;
+  w += officeWindow(790, 560, 0.95, t) + framedMap(250, 600, 1) + wallCalendar(520, 400, 0.85) + fileCabinet(-260, 1480, 1) + fileCabinet(1340, 1480, 1);
+  let f = `<rect x="${BGX0}" y="1480" width="${BGX1 - BGX0}" height="740" fill="#4a3324"/>`;
+  for (let y = 1530; y < 2200; y += 70) f += `<line x1="${BGX0}" y1="${y}" x2="${BGX1}" y2="${y}" stroke="#3a281c" stroke-width="5"/>`;
+  f += `<line x1="${BGX0}" y1="1480" x2="${BGX1}" y2="1480" stroke="${INK}" stroke-width="6"/>`;
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.85, w], [1, f]];
+};

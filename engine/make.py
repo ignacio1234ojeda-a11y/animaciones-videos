@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent
 OFF = 0.1
 V = "aeiouæɑɐəɛɜɪʊʌɔAIOWYᵻi"
 VOICE = "am_puck"
+HELPERS = ("shot", "guy", "captain", "spy", "label", "stamp", "check", "pop", "count", "art", "sparkle", "shake")
 
 
 # ------------------------------------------------------------------ spec helpers
@@ -28,16 +29,25 @@ def shot(at, *items, bg="studio", cam=(1.0, 1.05), focus=(540, 1000), sfx="auto"
                 move=list(move) if isinstance(move, tuple) else move, tr=tr)
 
 def guy(x=540, y=1480, sc=2.2, expr="curious", talk=True, look=None, pose="rest", at=None, ch=(), body=None, legs=None,
-        wear=None, glass=False, lookAt=None, flip=False):
+        wear=None, glass=False, lookAt=None, flip=False, skin=None, rim=None, cast=None):
     """poses: rest point pointL pointR ears shrug think wave cheer hips + walk run jump celebrate scared.
     ch=[(anchor, dict(expr=.., pose=.., x=.., y=.., gait='walk'|'run'|'jump', dur=.., lookAt=(x,y), look=(lx,ly), flip=..))]
-    x/y in ch = walk there (run if pose='run', leap if pose='jump'). lookAt=(x,y) eyes+head follow a screen point."""
-    return dict(kind="guy", x=x, y=y, sc=sc, expr=expr, talk=talk, look=list(look) if look else None, pose=pose, at=at, ch=list(ch),
-                body=body, legs=legs, wear=wear, glass=glass, lookAt=list(lookAt) if lookAt else None, flip=flip)
+    x/y in ch = walk there (run if pose='run', leap if pose='jump'). lookAt=(x,y) eyes+head follow a screen point.
+    Historias Club: skin='#hex', rim=(col, lightX, lightY) rim light, cast=(lightX, lightY, len[, lie]) shadow on the wall."""
+    d = dict(kind="guy", x=x, y=y, sc=sc, expr=expr, talk=talk, look=list(look) if look else None, pose=pose, at=at, ch=list(ch),
+             body=body, legs=legs, wear=wear, glass=glass, lookAt=list(lookAt) if lookAt else None, flip=flip)
+    for k, v in (("skin", skin), ("rim", rim), ("cast", cast)):
+        if v is not None: d[k] = list(v) if isinstance(v, tuple) else v
+    return d
 
 def captain(x=540, y=1480, sc=2.0, expr="curious", pose="rest", glass=False, ch=(), **kw):
     """Captain Curious (channel host): navy coat with tails, captain cap, optional spyglass - all ride on his body."""
     return [guy(x=x, y=y, sc=sc, expr=expr, pose=pose, ch=list(ch), body="#1f3a68", legs="#fbfbf7", wear="captain", glass=glass, **kw)]
+
+def spy(x=540, y=1480, sc=2.0, expr="smug", pose="rest", coat="#8c7a5a", hat="#2c2c36", skin="#dcc3a6", ch=(), **kw):
+    """Historias Club archetype: trench coat (popped collar, belt) + fedora with the brim over the eyes (returns a list)."""
+    return [guy(x=x, y=y, sc=sc, expr=expr, pose=pose, ch=list(ch), body=coat, legs="#2a2a33", skin=skin, **kw),
+            art(f"trenchCoat({x}, {y}, {sc}, '{coat}')"), art(f"fedora({x}, {y}, {sc}, '{hat}')")]
 
 def label(text, at, x=540, y=260, col="#ffd23f", size=64, out=None, sfx="pop"):
     return dict(kind="label", text=text, at=at, x=x, y=y, col=col, size=size, out=out, sfx=sfx)
@@ -120,7 +130,7 @@ TRSFX = {"whip": ("whip()", -25), "slide": ("whoosh(0.3, 600, 5000)", -30), "wip
 CAP_RE = re.compile(r"^\s*captainCoat\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)\s*\+\s*captainCap\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)\s*$")
 GLASS_RE = re.compile(r"^\s*spyglass\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*-10\s*\)\s*$")
 WEAR = ("captainCap", "captainCoat", "spyglass", "hornHelmet", "ironHelmet", "eyePatch", "bandana", "rangerHat", "bicorne",
-        "crown", "elderBeard", "cane", "stubble", "slouchHat")
+        "crown", "elderBeard", "cane", "stubble", "slouchHat", "trenchCoat", "fedora")
 CALL_RE = re.compile(r"(\w+)\(([^()]*)\)")
 
 def _num(s):
@@ -233,7 +243,7 @@ def mouth_track(a, sr):
 
 def main():
     spec_path = Path(sys.argv[1]); opt = sys.argv[2:]
-    ns = {k: v for k, v in globals().items() if k in ("shot", "guy", "captain", "label", "stamp", "check", "pop", "count", "art", "sparkle", "shake")}
+    ns = {k: v for k, v in globals().items() if k in HELPERS}
     exec(spec_path.read_text(), ns)
     script = ns["SCRIPT"]
     music = ns.get("MUSIC", "curious")

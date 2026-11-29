@@ -32,6 +32,11 @@ OPTIONS whose defaults keep Culture With Data renders byte-identical.
 | 0.8 | New backgrounds via `bg=`: `"nightRoom"`, `"forest"`, `"street"` (rain-wet, streetlight), `"bar"`, `"bunker"`, `"office1940"`. Layered with parallax like the existing ones. | Each looks right with one light and the vignette. |
 
 Commit Phase 0 separately with message `historias-club: phase 0 engine options`.
+**Status 2026-11-29:** 0.6 done; 0.8 done for `"office1940"` only (other bgs pending); 0.1-0.5 and 0.7 pending.
+Also built for the style test: `spy(x,y,sc,expr,...)` helper in `make.py` (trench coat + fedora, attached wear),
+`guy(..., skin=, rim=(col,lx,ly), cast=(lx,ly,len[,lie]))`, props `desk1940 deskLamp telegram ashtray folderStack`,
+and `engine/still.py SPEC OUT.png [t]` = one frame without voice (spec with numeric anchors, see
+`historias-club/tests/test-office-1941.py`). Culture With Data renders verified byte-identical.
 
 ---------------------------------------------------------------------------------------------------
 ## 2. Visual style — "Dark storytime cartoon"
@@ -85,6 +90,10 @@ Build once in `lib.js`, then every scene uses it:
 - `vignette(strength)` — corners ~70% dark, always on.
 - Helpers: `fogBand(y, speed)`, `rainStreaks(density)`, `dustMotes(x, y, r)`, `redClue(svg)` (adds a slow
   red pulse/glow), `eyesInDark(x, y)` (two blinking glints).
+- Built (2026-11-29): `light()` only registers; the runtime draws darkness + glow + vignette after the shot's items
+  (stamps/pops/counts stay above the dark, labels are never darkened). Extra light options: `spill`, `spillK`,
+  `spillAt:[dx,dy]` (move the soft spill onto the subject/wall), `cut: y` (light does not reach below y, e.g. desk front),
+  `glow`. Recipe for a desk scene: see `historias-club/tests/test-office-1941.py`.
 
 ---------------------------------------------------------------------------------------------------
 ## 4. Motion, camera, transitions
@@ -200,4 +209,5 @@ aftermath: faked death, found years later · loop back to the hook.
 - v1 2026-11-29: style brief.
 - v2 2026-11-29: full recipe — Phase 0 engine tasks, lighting system, readability and safe zones, cast,
   script timings, shot plan, QA, publishing, worked example.
+- 2026-11-29: Phase 0.6 lighting + 0.8 office1940 built; style test frame `tests/test-office-1941.png` (23% brightness).
 - Improve one thing per video; note each improvement here in one line.
