@@ -1,7 +1,9 @@
 # Historias Club (canal de YouTube en español)
 
 Segundo canal del proyecto. Comparte este repo con Culture With Data (engine/, specs/, videos/ en la raíz),
-pero todo lo propio del canal vive en historias-club/.
+pero todo lo propio del canal vive en historias-club/ (repo) y en historias-club/ (docs del proyecto de claude.ai).
+Los docs de Culture With Data quedan donde estaban (raíz del proyecto y cartoon-engine/publishing.md): no mezclar.
+El motor (engine/) es compartido; si se cambia algo para este canal, no romper los specs de Culture With Data.
 
 - Nombre: **Historias Club** · banner: "¡No vas a creer el final!" (branding/banner.png 2560x1440, avatar.png 800x800,
   generados con `node branding/brand.js ../../engine/scene/lib.js` + captura con Playwright).
