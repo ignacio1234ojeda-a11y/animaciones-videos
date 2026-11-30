@@ -198,10 +198,11 @@ SHOTS = [
 - `python3 make.py spec.py` -> check sheet -> `python3 make.py spec.py --video NAME` (lit scenes ~105 ms/frame on
   2 CPUs: 90 s ≈ 9-10 min; run it in the background with timeout 900000).
 - Save: `historias-club/videos/NAME-1080p.mp4`, `historias-club/specs/NAME.py`; commit + push.
-- Publish ONLY to the Historias Club YouTube and TikTok accounts (never ClipsZone or Culture With Data).
-  If they are not connected in vidIQ yet, leave the video ready ("pendiente de publicar" in README) and tell the user.
+- **The user uploads the videos HIMSELF (2026-11-30): never publish or schedule through vidIQ.** Each run makes the
+  video, pushes it and reminds him (SendUserFile with the mp4 + SendUserMessage + PushNotification) with the slot time,
+  the download link and copy-paste blocks: YouTube title, description, tags and the TikTok caption.
   **Schedule (user, 2026-11-30): one story every 12 h, published at 08:15 and 20:15 Argentina time** by a scheduled
-  task that starts ~1 h 45 min earlier; it publishes the oldest ready video first, otherwise makes a new one.
+  task that starts ~1 h 45 min earlier; it makes a new video and sends the reminder.
   YouTube: public, category 24 (Entertainment). TikTok: PUBLIC_TO_EVERYONE, comments on, isAiGenerated true.
 - **Title:** ≤ 60 chars, curiosity + real name/event, Spanish, 1 emoji max.
   e.g. "El español que engañó a Hitler 🕵️".
