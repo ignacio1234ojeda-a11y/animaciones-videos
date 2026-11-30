@@ -3755,3 +3755,39 @@ function andon(x, y, sc = 1, on = 1) {
   return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-60,0 L-60,-40 M60,0 L60,-40" stroke="#4a3122" stroke-width="10"/><rect x="-66" y="-250" width="132" height="210" fill="${on ? '#ffe3a8' : '#d9ccae'}" stroke="${INK}" stroke-width="7"/>` +
     `<path d="M-66,-180 L66,-180 M-66,-110 L66,-110 M0,-250 L0,-40" stroke="#6a4a32" stroke-width="6"/><rect x="-76" y="-262" width="152" height="18" fill="#4a3122" stroke="${INK}" stroke-width="5"/></g>`;
 }
+
+// ---- coffee myth pieces (2026-11-29) ----
+// coffeeMug(x,y,sc,t,steamOn) big mug, (x,y) = bottom centre, handle on the right
+function coffeeMug(x, y, sc, t = 0, st = 1, col = '#e8413a') {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M70,-170 Q150,-170 150,-110 Q150,-50 70,-50" fill="none" stroke="${INK}" stroke-width="34"/><path d="M70,-170 Q150,-170 150,-110 Q150,-50 70,-50" fill="none" stroke="${col}" stroke-width="18"/>`;
+  s += celShape({ d: 'M-90,-220 L90,-220 L80,-12 Q78,0 64,0 L-64,0 Q-78,0 -80,-12 Z', size: 80 }, col, { sw: 9 });
+  s += `<ellipse cx="0" cy="-220" rx="90" ry="20" fill="#6b3e1f" stroke="${INK}" stroke-width="8"/><ellipse cx="-20" cy="-224" rx="30" ry="6" fill="#9a6a3c"/>`;
+  if (st) for (let i = 0; i < 3; i++) { const u = (t * 0.6 + i / 3) % 1, xx = -40 + i * 40 + 14 * Math.sin(t * 3 + i * 2); s += `<path d="M${n(xx)},${n(-250 - u * 160)} q-18,-30 0,-60 q18,-30 0,-60" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity="${n(0.8 * (1 - u))}"/>`; }
+  return s + `</g>`;
+}
+// milkCarton(x,y,sc,ang,pour) (x,y) = bottom centre; pour 0..1 tips it and draws a stream to the left
+function milkCarton(x, y, sc, ang = 0, pour = 0) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang - 70 * pour)}) scale(${n(sc)})">`;
+  s += celShape({ x: -60, y: -200, w: 120, h: 200, rx: 6 }, '#fbfbf7', { sw: 8 });
+  s += `<path d="M-60,-200 L0,-260 L60,-200 Z" fill="#e8f2ff" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><rect x="-14" y="-286" width="28" height="30" fill="#5fb8ec" stroke="${INK}" stroke-width="6"/>`;
+  s += `<rect x="-60" y="-150" width="120" height="70" fill="#5fb8ec"/><text x="0" y="-102" text-anchor="middle" font-family="Poppins, Arial Black, sans-serif" font-weight="900" font-size="34" fill="#fff">MILK</text>`;
+  if (pour > 0.3) s += `<path d="M0,-280 Q-60,-300 -90,-340" fill="none" stroke="#fff" stroke-width="18" stroke-linecap="round" opacity="${n(clamp((pour - 0.3) / 0.3))}"/>`;
+  return s + `</g>`;
+}
+// cerealBox(x,y,sc,label,col) (x,y) = bottom centre
+function cerealBox(x, y, sc, lab = 'FLAKES', col = '#ffd23f') {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += celShape({ x: -110, y: -320, w: 220, h: 320, rx: 8 }, col, { sw: 9 });
+  s += `<rect x="-90" y="-296" width="180" height="70" rx="10" fill="#e8413a" stroke="${INK}" stroke-width="6"/><text x="0" y="-248" text-anchor="middle" font-family="Poppins, Arial Black, sans-serif" font-weight="900" font-size="${lab.length > 6 ? 30 : 40}" fill="#fff">${lab}</text>`;
+  s += `<ellipse cx="0" cy="-110" rx="80" ry="40" fill="#fff" stroke="${INK}" stroke-width="6"/>`;
+  for (const [fx, fy] of [[-40, -125], [0, -135], [35, -120], [-15, -110], [20, -105]]) s += `<ellipse cx="${fx}" cy="${fy}" rx="16" ry="10" fill="#e8a64a" stroke="${INK}" stroke-width="4"/>`;
+  return s + `</g>`;
+}
+// bone(x,y,sc,ang,glow) a cartoon bone
+function bone(x, y, sc, ang = 0, glow = 0) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  if (glow) s += `<ellipse cx="0" cy="0" rx="260" ry="110" fill="#fff6a8" opacity="${n(0.35 * glow)}"/>`;
+  s += `<path d="M-150,-24 L150,-24 Q170,-70 200,-50 Q230,-30 205,0 Q230,30 200,50 Q170,70 150,24 L-150,24 Q-170,70 -200,50 Q-230,30 -205,0 Q-230,-30 -200,-50 Q-170,-70 -150,-24 Z" fill="#fbf4e2" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>`;
+  return s + `</g>`;
+}
