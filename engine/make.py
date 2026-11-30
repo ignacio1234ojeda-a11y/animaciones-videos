@@ -163,7 +163,8 @@ CAP_RE = re.compile(r"^\s*captainCoat\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.
 GLASS_RE = re.compile(r"^\s*spyglass\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*-10\s*\)\s*$")
 WEAR = ("captainCap", "captainCoat", "spyglass", "hornHelmet", "ironHelmet", "eyePatch", "bandana", "rangerHat", "bicorne",
         "crown", "elderBeard", "cane", "stubble", "slouchHat", "trenchCoat", "fedora", "moustache", "glassesRound",
-        "officerCap", "uniformTunic", "helmet", "longHair")
+        "officerCap", "uniformTunic", "helmet", "longHair",
+        "sunglasses", "slickHair", "suitTie", "monkRobe", "prayerBeads", "scrubCap")
 CALL_RE = re.compile(r"(\w+)\(([^()]*)\)")
 
 def _num(s):

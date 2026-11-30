@@ -3791,3 +3791,194 @@ function bone(x, y, sc, ang = 0, glow = 0) {
   s += `<path d="M-150,-24 L150,-24 Q170,-70 200,-50 Q230,-30 205,0 Q230,30 200,50 Q170,70 150,24 L-150,24 Q-170,70 -200,50 Q-230,30 -205,0 Q-230,-30 -200,-50 Q-170,-70 -150,-24 Z" fill="#fbf4e2" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>`;
   return s + `</g>`;
 }
+
+// ---- Historias Club #3: "el yakuza del hígado" pieces (2026-11-30) ----
+// Wear (make.py attaches them to the guy drawn at the same x, y, sc): sunglasses, slickHair, suitTie, monkRobe,
+// prayerBeads, scrubCap. Guy space: feet (0,0), head circle (0,-300) r72, eyes ~(-36,-306)/(4,-306), neck ~-236.
+function sunglasses(gx, gy, sc) {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-62,-326 L-18,-326 Q-20,-292 -40,-289 Q-60,-293 -62,-326 Z M-11,-326 L32,-326 Q30,-292 10,-289 Q-9,-293 -11,-326 Z" fill="#0d0f16" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>` +
+    `<path d="M-18,-321 L-11,-321 M-62,-323 L-72,-328 M32,-323 L62,-330" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M-52,-318 L-42,-300 M-1,-318 L9,-300" stroke="#fff" stroke-opacity="0.4" stroke-width="4" stroke-linecap="round"/></g>`;
+}
+// slickHair(gx, gy, sc, col) slicked-back hair (one trait for a boss)
+function slickHair(gx, gy, sc, col = '#16161c') {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-73,-318 Q-74,-382 -4,-382 Q66,-380 76,-304 L71,-272 Q62,-330 24,-348 Q-30,-360 -66,-312 Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` +
+    `<path d="M-42,-362 Q8,-372 50,-336 M-30,-348 Q18,-358 58,-318" fill="none" stroke="#fff" stroke-opacity="0.22" stroke-width="5" stroke-linecap="round"/></g>`;
+}
+// suitTie(gx, gy, sc, col, tie) jacket lapels + white shirt + thin tie on a guy whose body is col
+function suitTie(gx, gy, sc, col = '#1c1d24', tie = '#2a2a33') {
+  const lt = mixHex(col, '#ffffff', 0.18), dk = mixHex(col, '#000000', 0.45);
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-27,-234 L0,-150 L27,-234 Z" fill="#eeeae0" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="M-7,-228 L7,-228 L10,-166 L0,-150 L-10,-166 Z" fill="${tie}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<path d="M-31,-238 L-3,-146 L-42,-192 L-32,-204 Z M31,-238 L3,-146 L42,-192 L32,-204 Z" fill="${lt}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  for (const by of [-122, -94]) s += `<circle cx="0" cy="${by}" r="5" fill="${dk}" stroke="${INK}" stroke-width="2.5"/>`;
+  return s + `</g>`;
+}
+// monkRobe(gx, gy, sc, col, sash) long robe skirt + white collar + patchwork kesa sash (body/legs = col)
+function monkRobe(gx, gy, sc, col = '#5f5a66', sash = '#8a6a3a') {
+  const dk = mixHex(sash, '#000000', 0.3);
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-56,-104 L-74,-6 Q0,6 74,-6 L56,-104 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M-20,-96 L-26,-12 M24,-96 L30,-12" stroke="${mixHex(col, '#000000', 0.25)}" stroke-width="5"/>`;
+  s += `<path d="M-30,-236 L2,-168 L32,-236" fill="none" stroke="#eeeae0" stroke-width="11" stroke-linejoin="round"/>`;
+  s += `<path d="M-60,-214 L-38,-238 L70,-58 L52,-30 Z" fill="${sash}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M-30,-190 L-14,-206 M-6,-150 L10,-166 M18,-110 L34,-126 M40,-72 L56,-88" stroke="${dk}" stroke-width="5"/>`;
+  return s + `</g>`;
+}
+// prayerBeads(gx, gy, sc, col) loop of beads hanging on the chest (the twist object: red)
+function prayerBeads(gx, gy, sc, col = '#d7263d') {
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; s += `<circle cx="${n(4 + 30 * Math.sin(a))}" cy="${n(-170 + 56 * Math.cos(a))}" r="7.5" fill="${col}" stroke="${INK}" stroke-width="3"/>`; }
+  s += `<path d="M4,-114 L4,-96" stroke="${col}" stroke-width="6"/><circle cx="4" cy="-92" r="9" fill="${col}" stroke="${INK}" stroke-width="3"/>`;
+  return s + `</g>`;
+}
+// scrubCap(gx, gy, sc, col) surgeon cap + face mask
+function scrubCap(gx, gy, sc, col = '#3f8f8a') {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-76,-318 Q-78,-392 -2,-392 Q74,-390 78,-314 Q-2,-334 -76,-318 Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M74,-330 Q96,-334 100,-318 M74,-322 Q92,-312 98,-298" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M-66,-290 Q-16,-300 38,-290 L34,-254 Q-16,-232 -62,-254 Z" fill="#cfe3e6" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M-54,-276 Q-16,-284 26,-276 M-54,-262 Q-16,-270 26,-262" fill="none" stroke="#9fbfc4" stroke-width="3"/><path d="M38,-286 L68,-300 M34,-258 L66,-270" stroke="#e8eef0" stroke-width="3"/></g>`;
+}
+// hospitalBed(x, y, sc, t, o) patient lying in a hospital bed, side view, (x, y) = floor centre. o: {awake: 0|1 (eyes open,
+// smug), hair: 1 (slicked hair), skin, blanket}
+function hospitalBed(x, y, sc = 1, t = 0, o = {}) {
+  const skin = o.skin || '#e0c9ad', bl = o.blanket || '#9fb8c8', br = 1 + 0.035 * Math.sin(t * 1.5);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-300,-150 L-300,-30 M300,-150 L300,-30" stroke="#8a929c" stroke-width="16"/><circle cx="-300" cy="-16" r="16" fill="#2a2a33" stroke="${INK}" stroke-width="5"/><circle cx="300" cy="-16" r="16" fill="#2a2a33" stroke="${INK}" stroke-width="5"/>`;
+  s += `<rect x="-330" y="-170" width="660" height="34" rx="8" fill="#b8c0c8" stroke="${INK}" stroke-width="6"/><rect x="-350" y="-400" width="34" height="270" rx="10" fill="#b8c0c8" stroke="${INK}" stroke-width="6"/><rect x="310" y="-300" width="30" height="170" rx="10" fill="#b8c0c8" stroke="${INK}" stroke-width="6"/>`;
+  s += `<rect x="-318" y="-232" width="636" height="66" rx="20" fill="#eef0f0" stroke="${INK}" stroke-width="6"/><rect x="-300" y="-292" width="150" height="66" rx="28" fill="#f7f7f2" stroke="${INK}" stroke-width="6"/>`;
+  s += `<circle cx="-214" cy="-308" r="58" fill="${skin}" stroke="${INK}" stroke-width="6"/>`;
+  if (o.hair) s += `<path d="M-272,-300 Q-282,-360 -230,-370 Q-180,-372 -160,-330 Q-200,-346 -236,-336 Q-262,-326 -272,-300 Z" fill="#16161c" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  if (o.awake) s += `<circle cx="-226" cy="-306" r="7" fill="${INK}"/><circle cx="-192" cy="-306" r="7" fill="${INK}"/><path d="M-230,-282 Q-210,-272 -190,-284" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  else s += `<path d="M-238,-306 Q-228,-298 -218,-306 M-202,-306 Q-192,-298 -182,-306" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<g transform="translate(70 -232) scale(1 ${n(br)})"><path d="M-230,0 Q-214,-86 -60,-90 Q140,-96 250,-50 Q268,-6 250,14 L-230,14 Z" fill="${bl}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M-150,-66 Q0,-46 160,-72" fill="none" stroke="${mixHex(bl, '#000000', 0.15)}" stroke-width="6"/></g>`;
+  return s + `</g>`;
+}
+// ivPole(x, y, sc, t) IV stand with a drip bag (x, y) = foot
+function ivPole(x, y, sc = 1, t = 0) {
+  const dy = ((t * 1.3) % 1) * 40;
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-50,0 L50,0 M0,0 L0,-720 M-44,-720 L44,-720" stroke="#8a929c" stroke-width="10" stroke-linecap="round"/>` +
+    `<rect x="-46" y="-700" width="70" height="120" rx="16" fill="#dfeff2" fill-opacity="0.85" stroke="${INK}" stroke-width="5"/><rect x="-38" y="-650" width="54" height="62" rx="10" fill="#bfe0e6"/><rect x="-18" y="-578" width="16" height="50" rx="4" fill="#eef6f8" stroke="${INK}" stroke-width="3"/>` +
+    `<circle cx="-10" cy="${n(-570 + dy)}" r="4" fill="#9fd0da"/><path d="M-10,-528 Q-12,-300 -160,-260" fill="none" stroke="#cfe3e6" stroke-width="5"/></g>`;
+}
+// heartMonitor(x, y, sc, t, o) bedside ECG monitor on a stand, (x, y) = foot. o: {flat: 1 flatline, bpm}
+function heartMonitor(x, y, sc = 1, t = 0, o = {}) {
+  const bpm = o.bpm || 72, col = '#5dffa0';
+  let d = '';
+  for (let i = 0; i <= 60; i++) {
+    const u = i / 60, ph = (((t - (1 - u) * 2.2) * bpm / 60) % 1 + 1) % 1;
+    let v = 0;
+    if (!o.flat) v = ph < 0.04 ? -ph * 300 : ph < 0.08 ? -12 + (ph - 0.04) * 1600 : ph < 0.12 ? 52 - (ph - 0.08) * 1300 : 0;
+    d += `${i ? 'L' : 'M'}${n(-96 + u * 192)},${n(-410 + v * 0.9)} `;
+  }
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M0,0 L0,-330 M-50,0 L50,0" stroke="#8a929c" stroke-width="10" stroke-linecap="round"/><rect x="-120" y="-500" width="240" height="180" rx="16" fill="#2e2e35" stroke="${INK}" stroke-width="6"/>` +
+    `<rect x="-104" y="-484" width="208" height="148" rx="8" fill="#08140e"/><path d="${d}" fill="none" stroke="${col}" stroke-width="5" stroke-linejoin="round"/><text x="92" y="-350" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="26" fill="${col}">${o.flat ? '0' : bpm}</text></g>`;
+}
+// organCooler(x, y, sc, o) transplant cooler (the red signature object), (x, y) = bottom centre. o: {col, text}
+function organCooler(x, y, sc = 1, o = {}) {
+  const col = o.col || '#d7263d', dk = mixHex(col, '#000000', 0.3);
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-150" y="-200" width="300" height="200" rx="18" fill="${col}" stroke="${INK}" stroke-width="7"/><rect x="-150" y="-60" width="300" height="20" fill="${dk}"/>` +
+    `<rect x="-160" y="-236" width="320" height="52" rx="14" fill="#f2efe6" stroke="${INK}" stroke-width="7"/><path d="M-50,-236 L-50,-262 Q-50,-276 -36,-276 L36,-276 Q50,-276 50,-262 L50,-236" fill="none" stroke="${INK}" stroke-width="12"/>` +
+    `<path d="M-14,-176 h28 v28 h28 v28 h-28 v28 h-28 v-28 h-28 v-28 h28 Z" fill="#f2efe6" stroke="${INK}" stroke-width="4"/>` +
+    `<text x="0" y="-12" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="24" fill="#f2efe6">${o.text || 'ÓRGANO'}</text></g>`;
+}
+// liverOrgan(x, y, sc, o) textbook-style liver (two lobes), centre (x, y). o: {col, sick: 0..1 (dark spots + cracks)}
+function liverOrgan(x, y, sc = 1, o = {}) {
+  const col = o.col || '#d7263d', dk = mixHex(col, '#000000', 0.35), sick = o.sick || 0;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-250,-40 Q-260,-150 -120,-160 Q40,-170 200,-120 Q270,-96 250,-40 Q220,40 120,70 Q-20,110 -120,90 Q-240,60 -250,-40 Z" fill="${col}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
+  s += `<path d="M-30,-150 Q-10,-40 -50,96" fill="none" stroke="${dk}" stroke-width="7"/><path d="M-200,-110 Q-150,-140 -80,-136" fill="none" stroke="#fff" stroke-opacity="0.3" stroke-width="10" stroke-linecap="round"/>`;
+  if (sick > 0) {
+    const r = rng(17); let sp = '';
+    for (let i = 0; i < 9; i++) sp += `<ellipse cx="${n(-200 + r() * 400)}" cy="${n(-100 + r() * 150)}" rx="${n(12 + r() * 20)}" ry="${n(8 + r() * 14)}" fill="#3a1418"/>`;
+    s += `<g opacity="${n(sick)}">${sp}<path d="M-160,-60 l30,20 l-10,30 l30,24 M110,-90 l-20,30 l26,16 l-14,34" fill="none" stroke="#2a0e10" stroke-width="6" stroke-linecap="round"/></g>`;
+  }
+  return s + `</g>`;
+}
+// passport(x, y, sc, ang, o) open passport, centre (x, y). o: {name: text under the photo}
+function passport(x, y, sc = 1, ang = -4, o = {}) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><rect x="-330" y="-230" width="660" height="460" rx="20" fill="#2f4a3a" stroke="${INK}" stroke-width="8"/>`;
+  s += `<rect x="-310" y="-210" width="300" height="420" rx="6" fill="#ece3cc" stroke="${INK}" stroke-width="4"/><rect x="10" y="-210" width="300" height="420" rx="6" fill="#efe7d2" stroke="${INK}" stroke-width="4"/>`;
+  s += `<rect x="-280" y="-170" width="130" height="170" fill="#b9a988" stroke="${INK}" stroke-width="4"/><circle cx="-215" cy="-110" r="34" fill="#7a6a4e"/><path d="M-270,0 Q-266,-52 -215,-56 Q-164,-52 -160,0 Z" fill="#7a6a4e"/>`;
+  for (let i = 0; i < 4; i++) s += `<rect x="-130" y="${-160 + i * 44}" width="${100 - i * 10}" height="14" fill="#c9bb98"/>`;
+  for (let i = 0; i < 5; i++) s += `<rect x="-280" y="${40 + i * 34}" width="${230 - (i % 2) * 60}" height="12" fill="#c9bb98"/>`;
+  s += `<text x="160" y="-150" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="34" fill="#4a3f30">PASAPORTE</text>`;
+  if (o.name) s += `<text x="-215" y="30" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="26" fill="#3a2f25">${o.name}</text>`;
+  return s + `</g>`;
+}
+// pacificMap(t, o) sepia map of the Pacific (Japan left, US west coast right) for bg "dossier". o: {arrow: [t0, t1] dashed
+// arc Tokyo -> Los Angeles with a small plane, cross: t0 (an X over the US), only: ['TOKIO'] places to show}
+const PACP = { 'TOKIO': [290, 820], 'LOS ÁNGELES': [830, 1060] };
+function pacificMap(t, o = {}) {
+  let s = `<rect x="110" y="380" width="860" height="1060" rx="10" fill="#a9c0c4" stroke="${INK}" stroke-width="8"/>`;
+  const land = '#c8b585', edge = '#7a6a4e';
+  s += `<path d="M110,560 Q170,600 190,660 Q230,700 250,760 Q300,790 320,830 Q300,880 250,900 Q220,960 170,1000 Q140,1050 110,1060 Z" fill="${land}" stroke="${edge}" stroke-width="5"/>`;   // asia edge
+  s += `<path d="M240,600 Q270,620 262,680 Q300,720 300,790 Q330,820 312,856 Q270,880 250,940 Q226,960 214,930 Q240,880 262,840 Q250,780 230,730 Q216,660 240,600 Z" fill="#d6c494" stroke="${edge}" stroke-width="5"/>`;   // japan
+  s += `<path d="M970,520 L860,540 Q820,600 830,680 Q800,760 812,860 Q800,950 830,1040 Q860,1120 900,1180 Q930,1240 970,1260 Z" fill="${land}" stroke="${edge}" stroke-width="5"/>`;   // north america
+  for (const [nm, [px, py]] of Object.entries(PACP)) {
+    if (o.only && !o.only.includes(nm)) continue;
+    const r = px > 600; s += `<circle cx="${px}" cy="${py}" r="11" fill="#3a2f25"/><text x="${px + (r ? -20 : 20)}" y="${py + (r ? 52 : -18)}" text-anchor="${r ? 'end' : 'start'}" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="32" fill="#2a2420">${nm}</text>`;
+  }
+  s += `<text x="540" y="560" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="30" fill="#5a7478" letter-spacing="6">OCÉANO PACÍFICO</text>`;
+  if (o.arrow) {
+    const [p, q] = [PACP['TOKIO'], PACP['LOS ÁNGELES']], u = clamp((t - o.arrow[0]) / Math.max(0.05, o.arrow[1] - o.arrow[0]));
+    const mx = (p[0] + q[0]) / 2, my = Math.min(p[1], q[1]) - 260;
+    const bz = (v) => [(1 - v) * (1 - v) * p[0] + 2 * (1 - v) * v * mx + v * v * q[0], (1 - v) * (1 - v) * p[1] + 2 * (1 - v) * v * my + v * v * q[1]];
+    if (u > 0) { let d = ''; for (let i = 0; i <= 40; i++) { const [bx, by] = bz(u * i / 40); d += `${i ? 'L' : 'M'}${n(bx)},${n(by)} `; } s += `<path d="${d}" fill="none" stroke="#1c1c1e" stroke-width="8" stroke-dasharray="18 14" stroke-linecap="round"/>`; }
+    if (u > 0 && u < 1.0) {
+      const bx = (1 - u) * (1 - u) * p[0] + 2 * (1 - u) * u * mx + u * u * q[0], by = (1 - u) * (1 - u) * p[1] + 2 * (1 - u) * u * my + u * u * q[1];
+      const ang = Math.atan2(2 * (1 - u) * (my - p[1]) + 2 * u * (q[1] - my), 2 * (1 - u) * (mx - p[0]) + 2 * u * (q[0] - mx)) * 180 / Math.PI;
+      s += `<g transform="translate(${n(bx)} ${n(by)}) rotate(${n(ang)}) scale(1.3)"><path d="M-34,0 L30,0 Q40,0 40,4 Q40,8 30,8 L-34,8 Z M-6,4 L-24,-30 L-12,-30 L14,4 Z M-6,6 L-24,40 L-12,40 L14,6 Z M-30,4 L-40,-14 L-32,-14 L-20,4 Z" fill="#f2efe6" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/></g>`;
+    }
+  }
+  if (o.cross !== undefined && t >= o.cross) { const k = clamp((t - o.cross) / 0.2) * 90, [px, py] = [880, 860]; s += `<path d="M${px - k},${py - k} L${px + k},${py + k} M${px + k},${py - k} L${px - k},${py + k}" stroke="#2a2420" stroke-width="16" stroke-linecap="round"/>`; }
+  return s;
+}
+// peopleGrid(t, t0, cnt, o) grid of small person icons; each one darkens (dies) one after another from t0 to o.t1
+function peopleGrid(t, t0, cnt = 186, o = {}) {
+  const cols = o.cols || 12, t1 = o.t1 || t0 + 3, x0 = o.x0 || 150, y0 = o.y0 || 560, dx = o.dx || 71, dy = o.dy || 64;
+  let s = '';
+  for (let i = 0; i < cnt; i++) {
+    const c = i % cols, r = Math.floor(i / cols), x = x0 + c * dx, y = y0 + r * dy, gone = t >= t0 + (t1 - t0) * (i / cnt);
+    const f = gone ? 'none' : '#f2efe6', op = gone ? 0.45 : 0.95;
+    s += `<g transform="translate(${x} ${y})" opacity="${op}"><circle cx="0" cy="-34" r="11" fill="${f}" stroke="#f2efe6" stroke-width="3"/><path d="M-16,0 Q-16,-20 0,-20 Q16,-20 16,0 Z" fill="${f}" stroke="#f2efe6" stroke-width="3"/></g>`;
+  }
+  return s;
+}
+// fileFolder(x, y, sc, ang, o) manila case file. o: {title, open: 0..1 (opens to show EMPTY pages), stampCol}
+function fileFolder(x, y, sc = 1, ang = -3, o = {}) {
+  const op = clamp(o.open || 0), title = o.title || 'CONFIDENCIAL';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  if (op < 1) s += `<g opacity="${n(1 - op)}"><path d="M-240,-170 L-240,-200 Q-240,-210 -230,-210 L-90,-210 L-70,-180 L240,-180 L240,180 L-240,180 Z" fill="#c9a86e" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>` +
+    `<rect x="-200" y="-90" width="400" height="70" fill="none" stroke="#2a2420" stroke-width="5"/><text x="0" y="-42" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="36" fill="#2a2420">${title}</text>` +
+    [0, 1, 2].map((i) => `<rect x="-180" y="${30 + i * 40}" width="${300 - i * 60}" height="12" fill="#a8895a"/>`).join('') + `</g>`;
+  if (op > 0) s += `<g opacity="${n(op)}"><rect x="-300" y="-200" width="600" height="400" rx="8" fill="#c9a86e" stroke="${INK}" stroke-width="7"/><line x1="0" y1="-200" x2="0" y2="200" stroke="#a8895a" stroke-width="6"/>` +
+    `<rect x="-280" y="-182" width="262" height="364" fill="#f4efe2" stroke="${INK}" stroke-width="4"/><rect x="18" y="-182" width="262" height="364" fill="#f4efe2" stroke="${INK}" stroke-width="4"/>` +
+    `<text x="-149" y="-140" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="24" fill="#4a3f30">${title}</text></g>`;
+  return s + `</g>`;
+}
+// doorSign(x, y, sc, text) small brass plate (put it on bgDoor)
+function doorSign(x, y, sc = 1, text = 'FBI') {
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-90" y="-34" width="180" height="68" rx="8" fill="#c9a24a" stroke="${INK}" stroke-width="5"/><text x="0" y="14" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="40" fill="#2a2420">${text}</text></g>`;
+}
+// incense(x, y, sc, t) bowl with three sticks and slow smoke, (x, y) = bowl bottom
+function incense(x, y, sc = 1, t = 0) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-60,-40 Q-60,0 0,0 Q60,0 60,-40 Z" fill="#6a4a32" stroke="${INK}" stroke-width="6"/><rect x="-66" y="-48" width="132" height="12" rx="6" fill="#4a3122" stroke="${INK}" stroke-width="4"/>`;
+  for (const [dx, a] of [[-20, -10], [0, 0], [20, 10]]) {
+    s += `<g transform="translate(${dx} -46) rotate(${a})"><path d="M0,0 L0,-120" stroke="#8a5a3a" stroke-width="5"/><circle cx="0" cy="-122" r="5" fill="#ff9a3d"/>`;
+    let d = 'M0,-126'; for (let k = 1; k <= 10; k++) d += ` L${n(14 * Math.sin(t * 1.2 + k * 0.7 + dx) * (k / 10) * 2)},${-126 - k * 34}`;
+    s += `<path d="${d}" fill="none" stroke="#e8e4da" stroke-opacity="0.45" stroke-width="5" stroke-linecap="round"/></g>`;
+  }
+  return s + `</g>`;
+}
+// memoirBook(x, y, sc, ang, title) hardcover book lying on the desk (dossier inserts)
+function memoirBook(x, y, sc = 1, ang = -6, title = 'MEMORIAS') {
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><rect x="-190" y="-260" width="380" height="520" rx="10" fill="#23232e" stroke="${INK}" stroke-width="8"/><rect x="-190" y="-260" width="34" height="520" fill="#15151c"/>` +
+    `<rect x="-130" y="-170" width="290" height="4" fill="#c9a24a"/><text x="15" y="-100" text-anchor="middle" font-family="DejaVu Serif, serif" font-weight="700" font-size="50" fill="#f2efe6">${title}</text><rect x="-130" y="-70" width="290" height="4" fill="#c9a24a"/>` +
+    `<circle cx="15" cy="80" r="70" fill="none" stroke="#c9a24a" stroke-width="5"/><path d="M-25,80 Q15,20 55,80 Q15,140 -25,80 Z" fill="none" stroke="#c9a24a" stroke-width="5"/></g>`;
+}
+// bg "hospital": hospital room at night (pale walls, blinds with moonlight, curtain rail, tiled floor). Light: ceiling lamp 540,250
+BG4.hospital = (t) => {
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2080" fill="#8fa8a4"/><rect x="${BGX0}" y="1150" width="${BGX1 - BGX0}" height="330" fill="#7a9490"/><rect x="${BGX0}" y="1140" width="${BGX1 - BGX0}" height="18" fill="#6a8480" stroke="${INK}" stroke-width="5"/>`;
+  w += `<g transform="translate(620 380)"><rect x="0" y="0" width="380" height="520" fill="#22304a" stroke="${INK}" stroke-width="8"/>` + [...Array(13)].map((_, i) => `<rect x="10" y="${12 + i * 39}" width="360" height="20" fill="#c9d3d8" opacity="0.85"/>`).join('') + glowRings(260, 140, 50, '#eef3ff', 2, 0.08) + `</g>`;
+  w += `<rect x="${BGX0}" y="200" width="${BGX1 - BGX0}" height="12" fill="#5a6a70"/><path d="M-300,212 Q-240,700 -280,1440 L60,1440 Q30,800 80,212 Z" fill="#b9c9c2" stroke="${INK}" stroke-width="7"/><path d="M-160,212 Q-120,800 -150,1440 M-30,212 Q0,800 -20,1440" stroke="#a3b5ad" stroke-width="8" fill="none"/>`;
+  w += `<rect x="1180" y="560" width="140" height="70" rx="10" fill="#cfd8da" stroke="${INK}" stroke-width="5"/><path d="M1250,560 L1250,520" stroke="#5a6a70" stroke-width="8"/>`;
+  let f = `<rect x="${BGX0}" y="1480" width="${BGX1 - BGX0}" height="800" fill="#7d8a94"/>`;
+  for (let x = BGX0; x < BGX1; x += 140) f += `<line x1="${x}" y1="1480" x2="${x + (x - 540) * 0.35}" y2="2200" stroke="#6d7a84" stroke-width="5"/>`;
+  for (const yy of [1560, 1680, 1840]) f += `<line x1="${BGX0}" y1="${yy}" x2="${BGX1}" y2="${yy}" stroke="#6d7a84" stroke-width="5"/>`;
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.88, w], [1, `<rect x="${BGX0}" y="1460" width="${BGX1 - BGX0}" height="24" fill="#5a6a70"/>` + f]];
+};
+BG_LIGHT.hospital = [540, 250];

@@ -21,6 +21,19 @@ El motor (engine/) es compartido; si se cambia algo para este canal, no romper l
 |---|-------|----------|--------|----------|--------|
 | 1 | 2026-11-29 | Garbo / Joan Pujol García, el doble agente que engañó a Hitler | El espía que engañó a Hitler… y Hitler lo premió 🕵️ | videos/garbo-1080p.mp4 (106 s), specs/garbo.py | subido por el usuario (2026-11-30) |
 | 2 | 2026-11-29 | La mujer que vivió un año en el ropero de un desconocido (Fukuoka, Japón, 2008) | Alguien vivía en su casa… y él no lo sabía 😱 | videos/ropero-1080p.mp4 (100 s), specs/ropero.py | subido por el usuario (2026-11-30) |
+| 3 | 2026-11-30 | Tadamasa Goto, el jefe de la yakuza que cambió secretos por un hígado (FBI, UCLA 2001) y terminó monje budista | El jefe yakuza que cambió secretos por un hígado 🕵️ | videos/goto-1080p.mp4 (102 s), specs/goto.py | pendiente de publicar (Historias Club no conectado en vidIQ, 2026-11-30 20:15) |
+
+Demanda (chequeo de outliers antes de elegir):
+- #3 Goto: "El jefe yakuza que consiguió un hígado nuevo gracias al FBI" (Conspiraciones Ocultas, 2,3K subs) 26,3K vistas, 2502x (vidIQ outliers, Shorts, es, 2026-11-30).
+  Whitey Bulger y Kim Philby: sin outliers en español (solo en inglés) -> descartados por ahora.
+
+Datos para publicar #3 (cuando se conecte el canal):
+- Título YouTube: "El jefe yakuza que cambió secretos por un hígado 🕵️ #shorts" · categoría 24 · público.
+- Descripción: "Un jefe de la yakuza le ofreció secretos al FBI a cambio de una visa… para salvar su hígado.
+  Lo que pasó después nadie se lo esperaba. Historia real. Seguí a Historias Club para más.
+  #historias #misterio #historiareal #shorts #yakuza"
+- Tags: historias, historia real, yakuza, mafia japonesa, Tadamasa Goto, FBI, misterio, shorts
+- TikTok: "Un jefe de la yakuza cambió secretos por un hígado 🕵️ #historias #historiareal #misterio #fyp #yakuza"
 
 ## Ideas pendientes
 - Otras opciones propuestas: Whitey Bulger (mafioso informante del FBI), Kim Philby (MI6 / espía soviético),

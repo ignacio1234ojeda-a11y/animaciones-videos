@@ -246,4 +246,10 @@ aftermath: faked death, found years later · loop back to the hook.
   glasses), medal, typewriter, mapInsert/mapArrow, spyGrid, coinRain, soldierRow, photoFrame, newsClip, bg "dossier";
   art() code can use A (its anchor time). Lesson: anything anchored to a word that ends its line appears too late:
   show the subject from the shot start and anchor only the change.
+- 2026-11-30 video #3 Goto (102 s, 42 shots, first one with no intro/outro): new lib.js pieces sunglasses, slickHair,
+  suitTie, monkRobe, prayerBeads, scrubCap (all registered as wear in make.py WEAR), hospitalBed, ivPole, heartMonitor,
+  organCooler, liverOrgan, passport, pacificMap (Tokyo -> Los Angeles flight), peopleGrid (icons that go dark one by one),
+  fileFolder (opens to empty pages), doorSign, incense, memoirBook, bg "hospital". Improvement: the spec writes
+  `T.cut[anchor]` instead of `T.cutN` and resolves it at the end (see specs/goto.py), so inserting shots never breaks timings;
+  every shot ≤ ~4.5 s (split long lines into two shots). `art("''", at=..., sfx="knock(0.9)")` = a sound with no picture.
 - Improve one thing per video; note each improvement here in one line.
