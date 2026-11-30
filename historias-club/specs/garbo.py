@@ -4,7 +4,6 @@
 # Render: cd engine && python3 make.py ../historias-club/specs/garbo.py --video garbo
 SCRIPT = [
     "Este hombre engañó a *Hitler*… y Hitler le dio una medalla.",
-    "Esta historia es real, y el final te va a volar la cabeza.",
     "España, 1941. Joan Pujol García odia a los *nazis*.",
     "Quiere espiar para los británicos, así que se ofrece.",
     "Le dicen que no. Insiste. Y otra vez: *no*.",
@@ -79,9 +78,6 @@ SHOTS = [
     # 1 the medal, close (evidence insert)
     shot("medalla", *dossier(art(f"redClue(medal(540, 980, 1.6*k, {RED_MEDAL}))", at="medalla", reveal=(540, 980))),
          bg="dossier", tr="cut", move="push", focus=(540, 980)),
-    # 2 host intro
-    shot("Esta", *host(540, 1650, 1.6, "surprised", pose="point", lookAt=(540, 900), ch=[("final", dict(expr="smug", pose="rest"))]),
-         art("light(700, 520, 900, '#9fc3ff', {cone: [115, 70], k: 0.8, spill: 0.4})"), bg="nightRoom", tr="whip"),
     # 3 Spain 1941, Pujol walks under the street lamp
     shot("España", *pujol(300, 1640, 1.6, "curious", light=(790, 532), cast=1.1, flip=True,
                           ch=[("Pujol", dict(x=560, pose="walk")), ("nazis", dict(expr="determined", lookAt=(540, 900)))]),
@@ -105,34 +101,34 @@ SHOTS = [
     # 7 offers himself to the Germans (bunker two-shot)
     shot("alemanes", *officer(740, 1560, 1.7, "flat", uniform=GER, cap=GER_CAP, flip=False, lookAt=(320, 1000)),
          *pujol(320, 1600, 1.7, "curious", light=(540, 300), cast=1.2, flip=True, lookAt=(740, 900)),
-         bunker_light("T.cut7"), bg="bunker", tr="cut", move="push"),
+         bunker_light("T.cut6"), bg="bunker", tr="cut", move="push"),
     # 8 "...to betray them from inside": close on Pujol's smirk
     shot("traicionarlos", *officer(740, 1560, 1.7, "flat", uniform=GER, cap=GER_CAP, flip=False, lookAt=(320, 1000)),
          *pujol(320, 1600, 1.7, "smug", light=(540, 300), cast=1.2, flip=True, lookAt=(60, 900)),
-         bunker_light("T.cut7"), art("darkness(0.9)"), bg="bunker", tr="cut", cam=(1.4, 1.5), focus=(320, 1000)),
+         bunker_light("T.cut6"), art("darkness(0.9)"), bg="bunker", tr="cut", cam=(1.4, 1.5), focus=(320, 1000)),
     # 9 accepted, mission London
     shot("aceptan", *officer(740, 1560, 1.7, "smug", uniform=GER, cap=GER_CAP, flip=False, lookAt=(320, 1000)),
          *pujol(320, 1600, 1.7, "smug", light=(540, 300), cast=1.2, flip=True, lookAt=(740, 900)),
-         bunker_light("T.cut7"), stamp("SÍ", "aceptan+0.1", x=540, y=560, col=CREAM),
+         bunker_light("T.cut6"), stamp("SÍ", "aceptan+0.1", x=540, y=560, col=CREAM),
          label("MISIÓN: LONDRES", "misión", 540, 330, size=56), bg="bunker", tr="cut"),
     # 10 map: he never goes to London, he goes to Lisbon
-    shot("Pero", *dossier(art("mapInsert(t, {arrows: [['MADRID', 'LISBOA', T.cut10 + 0.2, T.cut10 + 1.0]], cross: ['LONDRES', T.cut10 + 1.3]})")),
+    shot("Pero", *dossier(art("mapInsert(t, {arrows: [['MADRID', 'LISBOA', T.cut9 + 0.2, T.cut9 + 1.0]], cross: ['LONDRES', T.cut9 + 1.3]})")),
          bg="dossier", tr="wipe"),
     # 11 the tourist guide, maps and old magazines
     shot("Lisboa", *dossier(art("book(540, 760, 0.95*k, '#3e5a7a', 'globe')", at="guía"), art("framedMap(300, 1180, 0.9*k)", at="mapas"),
                             art("newsClip(760, 1230, 0.62*k, 6, 'REVISTA', '1941')", at="revistas")),
          label("LISBOA · 1941", None, 330, 250, size=52), bg="dossier", tr="cut", move="push"),
     # 12 he invents reports that sound real (typewriter)
-    shot("inventa", *office(*pujol(expr="smug", lookAt=(600, 1300)), desk_prop="typewriter", cut=12), bg="office1940", tr="cut", move="push"),
+    shot("inventa", *office(*pujol(expr="smug", lookAt=(600, 1300)), desk_prop="typewriter", cut=11), bg="office1940", tr="cut", move="push"),
     # 13 re-hook: host reacts, small, bottom-left, lit by his phone
-    shot("Pero", *office(*pujol(expr="smug", lookAt=(600, 1300)), desk_prop="typewriter", lamp=0.7, cut=12),
+    shot("Pero", *office(*pujol(expr="smug", lookAt=(600, 1300)), desk_prop="typewriter", lamp=0.7, cut=11),
          *host(200, 1720, 0.95, "surprised", lookAt=(450, 900)), bg="office1940", tr="cut"),
     # 14 27 fake spies
-    shot("Inventa", art("light(540, 880, 1150, '#ffd27a', {k: 0.95})"), art("darkness(0.85)"), art("spyGrid(t, T.cut14 + 0.1, 27, 0)"),
+    shot("Inventa", art("light(540, 880, 1150, '#ffd27a', {k: 0.95})"), art("darkness(0.85)"), art("spyGrid(t, T.cut13 + 0.1, 27, 0)"),
          count("veintisiete", 27, "espías", x=540, y=470, size=150, col=CREAM), bg="#3a4a66", tr="zoom", focus=(540, 900)),
     # 15 none exists, and Germany pays them all
     shot("Ninguno", art("light(540, 880, 1150, '#ffd27a', {k: 0.95})"), art("darkness(0.85)"),
-         art("spyGrid(t, T.cut15 - 5, 27, 0.55 * clamp((t - T.cut15) / 0.6))"), art("coinRain(t, A, 540, 1460, 760, 40)", at="pagan"),
+         art("spyGrid(t, T.cut14 - 5, 27, 0.55 * clamp((t - T.cut14) / 0.6))"), art("coinRain(t, A, 540, 1460, 760, 40)", at="pagan"),
          label("NO EXISTEN", None, 540, 300, size=60), bg="#3a4a66", tr="cut"),
     # 16 one of the fake spies "dies"
     shot("Cuando", art("tombstone(540, 1480, 1.25, 'RIP', -3)"), shake("muere", amp=6),
@@ -140,7 +136,7 @@ SHOTS = [
     # 17 Germany pays a pension to his widow
     shot("Alemania", *officer(540, 1560, 1.8, "flat", uniform=GER, cap=GER_CAP, lookAt=(540, 1350)),
          art("telegram(540, 1420, 0.9*k, 4, {col: '#e9dcc0', head: 'PENSIÓN'})", at="pensión"),
-         bunker_light("T.cut17"), label("PENSIÓN PARA LA VIUDA", "pensión", 540, 300, size=46), bg="bunker", tr="cut"),
+         bunker_light("T.cut16"), label("PENSIÓN PARA LA VIUDA", "pensión", 540, 300, size=46), bg="bunker", tr="cut"),
     # 18 a widow that doesn't exist either
     shot("viuda#2", *dossier(art("photoFrame(540, 930, 1.5, 4, 0)"), art("photoFrame(540, 930, 1.5, 4, k)", at="tampoco")), stamp("FALSA", "existe", x=560, y=1330, col="#2a2420", ang=-10),
          bg="dossier", tr="cut", move="push", focus=(540, 930)),
@@ -156,21 +152,21 @@ SHOTS = [
          art("light(540, 330, 1300, '#ffb347', {cone: [90, 60], spill: 0.5, spillK: 0.7})"), art("dustMotes(540, 700, 220)"),
          label("AGENTE GARBO", "Garbo", 540, 300, size=64), bg="bar", tr="zoom", focus=(540, 900), move="push"),
     # 21 D-Day
-    shot("entonces", *dossier(art("mapInsert(t, {arrows: [['LONDRES', 'NORMANDÍA', T.cut21 + 0.5, T.cut21 + 1.6]]})")),
+    shot("entonces", *dossier(art("mapInsert(t, {arrows: [['LONDRES', 'NORMANDÍA', T.cut20 + 0.5, T.cut20 + 1.6]]})")),
          label("DÍA D · 6 JUNIO 1944", "Día", 540, 300, size=50), shake("Día+0.4", amp=8), bg="dossier", tr="zoom", focus=(540, 900)),
     # 22 June 1944: Garbo swears Normandy is a trap (radio at night)
     shot("Junio", *office(*pujol(expr="determined", lookAt=(600, 1300), ch=[("Normandía", dict(expr="smug", lookAt=(940, 640)))]), desk_prop="telegram"), art("radioWaves(600, 1290, t, 1, '#f2efe6')"),
          label("JUNIO 1944", None, 330, 250, size=52), bg="office1940", tr="cut", move="push"),
     # 23 the real attack will be at Calais
-    shot("ataque", *dossier(art("mapInsert(t, {trap: ['NORMANDÍA', T.cut23 + 0.1]})"), art("mapArrow(t, 'LONDRES', 'CALAIS', A, A + 0.8)", at="Calais")),
+    shot("ataque", *dossier(art("mapInsert(t, {trap: ['NORMANDÍA', T.cut22 + 0.1]})"), art("mapArrow(t, 'LONDRES', 'CALAIS', A, A + 0.8)", at="Calais")),
          bg="dossier", tr="cut", move="push"),
     # 24 and the Germans believe him
     shot("creen", *officer(540, 1560, 1.8, "smug", uniform=GER, cap=GER_CAP, lookAt=(540, 1350)),
-         art("telegram(540, 1420, 0.9, -4, {col: '#e9dcc0'})"), bunker_light("T.cut24"), bg="bunker", tr="cut", move="push"),
+         art("telegram(540, 1420, 0.9, -4, {col: '#e9dcc0'})"), bunker_light("T.cut23"), bg="bunker", tr="cut", move="push"),
     # 25 thousands of soldiers wait at Calais for an attack that never comes
     shot("Miles", art("soldierRow(t, 1500, 14, 0.78, 4)"), art("light(760, 330, 1350, '#9fc3ff', {k: 0.9})"),
          art("light(540, 1250, 800, '#9fc3ff', {k: 0.75, glow: 0.15})"), art("fogBand(1380, 30)"),
-         art("wallClock(860, 520, 90, -(t - T.cut25) * 400, 0, 1)"), label("CALAIS", None, 300, 250, size=56),
+         art("wallClock(860, 520, 90, -(t - T.cut24) * 400, 0, 1)"), label("CALAIS", None, 300, 250, size=56),
          bg="forest", tr="wipe", move=("pan", 160)),
     # 26 host: "and here comes the incredible part" (the music cuts right after)
     shot("acá", *host(540, 1650, 1.5, "worried", lookAt=(540, 900), ch=[("increíble", dict(expr="surprised"))]),
@@ -187,7 +183,7 @@ SHOTS = [
          art("light(540, 330, 1350, '#ffb347', {cone: [90, 70], spill: 0.6, spillK: 0.8})"), art("dustMotes(540, 760, 220)"),
          label("LOS DOS BANDOS", None, 540, 300, size=60), bg="bar", tr="cut", move="pull"),
     # 30 faked his death in Africa and disappeared (the light dies)
-    shot("Después", *dossier(art("newsClip(540, 950, 1.3*k, -4, 'MUERTO', 'ÁFRICA · 1949')", at="muerte"), k="0.95 - 0.55 * prog(t, T.cut31 - 1.0, T.cut31)"),
+    shot("Después", *dossier(art("newsClip(540, 950, 1.3*k, -4, 'MUERTO', 'ÁFRICA · 1949')", at="muerte"), k="0.95 - 0.55 * prog(t, T.cut30 - 1.0, T.cut30)"),
          bg="dossier", tr="wipe", move="push"),
     # 31 found alive in Venezuela, 35 years later
     shot("Treinta", *pujol(560, 1640, 1.7, "curious", light=(790, 532), cast=1.1, flip=False, beard=True, glasses=True, nohat=True,

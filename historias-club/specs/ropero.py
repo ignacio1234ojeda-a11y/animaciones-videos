@@ -7,7 +7,6 @@
 # Render: cd engine && python3 make.py ../historias-club/specs/ropero.py --video ropero
 SCRIPT = [
     "Alguien vivía dentro de su casa… y él no lo *sabía*.",
-    "Esta historia es real… y esta noche vas a revisar tu ropero.",
     "Fukuoka, Japón, 2008.",
     "Un hombre de cincuenta y siete años vive *solo* en su casa.",
     "O eso cree.",
@@ -25,8 +24,10 @@ SCRIPT = [
     "Hasta que abren el ropero de un cuarto.",
     "Y adentro, en el estante de arriba…",
     "hay una *mujer* acurrucada.",
+    "Una *desconocida* de cincuenta y ocho años.",
     "Vivía ahí. Desde hacía un *año*.",
     "Había metido un colchón en ese espacio diminuto.",
+    "Todo ese tiempo, él durmió a pocos metros de ella… sin *saberlo*.",
     "Comía de su heladera… y hasta se *bañaba* en su casa.",
     "Le dijo a la policía que no tenía dónde vivir.",
     "Un día, él había dejado la puerta sin llave… y ella entró.",
@@ -79,9 +80,6 @@ SHOTS = [
     shot(0, closet("0.05"), art("eyesInDark(770, 600, 1.3)"), art("futonSleeper(560, 1570, 1.15, t, {glasses: 1})"),
          art("andon(140, 1510, 1, 1)"), art(MOON), art(ANDON), art("darkness(0.86)"),
          label("¿VIVES SOLO?", None, 540, 260, size=70), bg="japanRoom", move="push"),
-    # 1 host intro
-    shot("Esta", *host(540, 1650, 1.6, "worried", lookAt=(540, 900), ch=[("ropero", dict(expr="surprised", lookAt=(170, 1100)))]),
-         art("light(700, 520, 900, '#9fc3ff', {cone: [115, 70], k: 0.8, spill: 0.4})"), bg="nightRoom", tr="whip"),
     # 2 Fukuoka 2008: the man at home, evening
     shot("Fukuoka", closet("0"), *man(330, 1640, 1.6, "flat", lookAt=(540, 900), ch=[("solo", dict(expr="smug"))]),
          art("andon(140, 1510, 1, 1)"), art(MOON), art(ANDON), art("darkness(0.82)"),
@@ -91,11 +89,11 @@ SHOTS = [
          bg="japanRoom", tr="cut", cam=(1.4, 1.55), focus=(790, 640)),
     # 4 he opens the fridge (its light on his face)
     shot("abre", *man(450, 1600, 1.6, "flat", lookAt=(760, 1000), flip=True, ch=[("falta", dict(expr="confused"))]),
-         art("fridge(780, 1520, 1.05, prog(t, T.cut4 + 0.2, T.cut4 + 0.8), {missing: 0.4})"),
-         art("light(770, 950, 900, '#dfefff', {k: prog(t, T.cut4 + 0.2, T.cut4 + 0.8), glow: 0.35})"), art("darkness(0.9)"),
+         art("fridge(780, 1520, 1.05, prog(t, T.cut3 + 0.2, T.cut3 + 0.8), {missing: 0.4})"),
+         art("light(770, 950, 900, '#dfefff', {k: prog(t, T.cut3 + 0.2, T.cut3 + 0.8), glow: 0.35})"), art("darkness(0.9)"),
          bg="kitchen", tr="cut", move="push"),
     # 5 food is missing (inside the fridge, close)
-    shot("falta", art("fridge(780, 1520, 1.05, 1, {missing: 0.45 + 0.1 * prog(t, T.cut5, T.cut5 + 1.5)})"),
+    shot("falta", art("fridge(780, 1520, 1.05, 1, {missing: 0.45 + 0.1 * prog(t, T.cut4, T.cut4 + 1.5)})"),
          art("light(770, 950, 900, '#dfefff', {k: 1, glow: 0.35})"), art("darkness(0.9)"), pop("?", "comida", x=700, y=760, size=160, col=CREAM),
          bg="kitchen", tr="cut", cam=(1.35, 1.45), focus=(760, 900)),
     # 6 sleepwalker?
@@ -103,8 +101,8 @@ SHOTS = [
          art("fridge(780, 1520, 1.05, 1, {missing: 0.55})"), art("light(770, 950, 900, '#dfefff', {k: 1, glow: 0.35})"), art("darkness(0.9)"),
          label("¿SONÁMBULO?", "sonámbulo", 540, 300, size=64), bg="kitchen", tr="cut"),
     # 7 month after month
-    shot("sigue", art("fridge(780, 1520, 1.05, 1, {missing: 0.55 + 0.4 * prog(t, T.cut7, T.cut7 + 3)})"),
-         art("wallCalendar(330, 820, 1.4, ['MAR', 'ABR', 'MAY', 'JUN'][Math.min(3, Math.floor((t - T.cut7) * 1.4))], '2008')"),
+    shot("sigue", art("fridge(780, 1520, 1.05, 1, {missing: 0.55 + 0.4 * prog(t, T.cut6, T.cut6 + 3)})"),
+         art("wallCalendar(330, 820, 1.4, ['MAR', 'ABR', 'MAY', 'JUN'][Math.min(3, Math.floor((t - T.cut6) * 1.4))], '2008')"),
          art("light(770, 950, 900, '#dfefff', {k: 1, glow: 0.35})"), art("light(330, 820, 500, '#ffb347', {k: 0.7})"), art("darkness(0.9)"),
          label("MES TRAS MES", None, 540, 300, size=60), bg="kitchen", tr="cut", move="push"),
     # 8 he installs cameras
@@ -119,7 +117,7 @@ SHOTS = [
          art("light(790, 532, 1300, '#ffd27a', {cone: [90, 80], spill: 0.62, spillK: 0.85})"), shake("alerta", amp=6),
          bg="street", tr="wipe", move=("pan", 120)),
     # 11 someone walks through his house
-    shot("pantalla", art("phoneFeed(540, 960, 1.05, t, {alert: prog(t, T.cut11, T.cut11 + 0.4), ghost: prog(t, T.cut11 + 0.6, T.cut12), time: 'CAM 1  14:47'})"),
+    shot("pantalla", art("phoneFeed(540, 960, 1.05, t, {alert: prog(t, T.cut10, T.cut10 + 0.4), ghost: prog(t, T.cut10 + 0.6, T.cut11), time: 'CAM 1  14:47'})"),
          art("light(540, 960, 900, '#cfe2ff', {k: 0.9, glow: 0.25})"), art("darkness(0.9)"), bg="#141a26", tr="cut", move="push"),
     # 12 re-hook: host, small, bottom-left, lit by his phone
     shot("Pero", closet("0.05"), art("eyesInDark(770, 600, 1.3, {seed: 3})"), art(MOON), art("darkness(0.9)"),
@@ -140,14 +138,17 @@ SHOTS = [
     shot("cocina", art("fridge(780, 1520, 1.05, 0)"), flash(80, 1300, -10, 28, sweep=30), art(MOON), art("darkness(0.86)"),
          bg="kitchen", tr="cut"),
     # 17 until they open the closet in a room
-    shot("Hasta", *cop(380, 1660, 1.7, "determined", lookAt=(800, 700), flip=True), closet("0.04 + 0.05 * prog(t, T.cut17 + 1, T.cut18)"),
+    shot("Hasta", *cop(380, 1660, 1.7, "determined", lookAt=(800, 700), flip=True), closet("0.04 + 0.05 * prog(t, T.cut16 + 1, T.cut17)"),
          flash(470, 1460, -55, 30), art(MOON), art("darkness(0.86)"), bg="japanRoom", tr="cut", move="push"),
     # 18 inside, the top shelf (the door slides; the dark; the music cuts before 'mujer')
-    shot("adentro", closet("0.1 + 0.85 * prog(t, T.cut18 + 0.2, T.cut18 + 1.6)", inside=NEST),
+    shot("adentro", closet("0.1 + 0.85 * prog(t, T.cut17 + 0.2, T.cut17 + 1.6)", inside=NEST),
          flash(470, 1460, -62, 26, k=0.75), art(MOON), art("darkness(0.88)"), hush("mujer"), bg="japanRoom", tr="cut", cam=(1.2, 1.3), focus=(870, 700)),
     # 19 TWIST: a woman curled up on the shelf (light on her face, red mattress)
     shot("mujer", closet("1", inside=NEST), flash(470, 1460, -45, 34, r=1300), art(MOON),
          art("darkness(0.84)"), shake("mujer", amp=10), bg="japanRoom", tr="zoom", cam=(1.6, 1.7), focus=(890, 720)),
+    # 19b a 58-year-old stranger
+    shot("desconocida", closet("1", inside="closetNest(905, 800, 0.78, {eyes: 1, look: 0})"), flash(470, 1460, -45, 34, r=1300), art(MOON),
+         art("darkness(0.84)"), label("UNA DESCONOCIDA · 58 AÑOS", None, 540, 260, size=46), bg="japanRoom", tr="cut", cam=(1.3, 1.4), focus=(870, 700)),
     # 20 she lived there, for a year (pull out)
     shot("Vivía", closet("1", inside="closetNest(905, 800, 0.78, {eyes: 1, look: -1})"), *cop(300, 1660, 1.6, "surprised", lookAt=(880, 700), flip=True),
          flash(400, 1460, -40, 36, r=1300), art(MOON), art("darkness(0.84)"), label("1 AÑO", "año", 760, 1000, size=90, col="#0d1326"),
@@ -155,6 +156,9 @@ SHOTS = [
     # 21 a mattress in that tiny space
     shot("colchón", closet("1", inside="closetNest(905, 800, 0.78, {eyes: 0.4, look: 0})"), flash(470, 1460, -45, 40, r=1300), art(MOON), art("darkness(0.84)"),
          bg="japanRoom", tr="cut", cam=(1.45, 1.55), focus=(870, 700)),
+    # 21b all that time he slept a few metres from her (the hook frame again, eyes in the seam)
+    shot("Todo", closet("0.05"), art("futonSleeper(560, 1570, 1.15, t, {glasses: 1})"), art("andon(140, 1510, 1, 1)"), art(MOON), art(ANDON),
+         art("darkness(0.86)"), art("eyesInDark(770, 600, 1.3, {seed: 6})"), bg="japanRoom", tr="match", move="push"),
     # 22 she ate from his fridge (reconstruction, at night)
     shot("Comía", *woman(450, 1600, 1.6, "worried", lookAt=(760, 1000), flip=True),
          art("fridge(780, 1520, 1.05, 1, {missing: 0.6})"), art("light(770, 950, 900, '#dfefff', {k: 1, glow: 0.35})"), art("darkness(0.9)"),
@@ -166,7 +170,7 @@ SHOTS = [
     shot("dijo", art("light(540, 760, 1350, '#ffd27a', {k: 0.95, glow: 0.25})"), art("darkness(0.8)"), art("photoFrame(540, 900, 1.4, -3, 0)"),
          label("“NO TENÍA DÓNDE VIVIR”", "dónde", 540, 1360, size=50), bg="dossier", tr="cut", move="push"),
     # 25 one day he left the door unlocked... and she came in
-    shot("puerta", art("bgDoor(540, 1480, 1.2, 0.35 * prog(t, T.cut25 + 0.3, T.cut25 + 1.5), '#7a5538')"),
+    shot("puerta", art("bgDoor(540, 1480, 1.2, 0.35 * prog(t, T.cut26 + 0.3, T.cut26 + 1.5), '#7a5538')"),
          *woman(560, 1700, 1.4, "worried", lookAt=(540, 1000), ch=[("entró", dict(x=540, y=1560, pose="walk"))]),
          art("light(540, 700, 1000, '#ffb347', {k: 0.7})"), art("darkness(0.88)"), bg="#26324a", tr="cut"),
     # 26 arrested for trespassing
@@ -174,7 +178,7 @@ SHOTS = [
          *cop(820, 1650, 1.6, "flat", lookAt=(540, 900)), closet("1", inside=NEST_EMPTY), art(MOON), art("andon(140, 1510, 1, 1)"), art(ANDON),
          art("darkness(0.84)"), label("ARRESTADA", None, 540, 260, size=60), bg="japanRoom", tr="cut"),
     # 27 about a year... but not all the time (the empty nest; the door slides shut)
-    shot("policía", closet("1 - 0.9 * prog(t, T.cut28 - 1.6, T.cut28 - 0.2)", inside=NEST_EMPTY), flash(470, 1460, -45, 38, k=0.8, r=1300), art(MOON),
+    shot("policía", closet("1 - 0.9 * prog(t, T.cut29 - 1.6, T.cut29 - 0.2)", inside=NEST_EMPTY), flash(470, 1460, -45, 38, k=0.8, r=1300), art(MOON),
          art("darkness(0.86)"), bg="japanRoom", tr="cut", cam=(1.25, 1.35), focus=(870, 700), move="push"),
     # 28 loop: tonight, before you sleep...
     shot("Así", closet("0.05"), art("futonSleeper(560, 1570, 1.15, t, {glasses: 1})"), art("andon(140, 1510, 1, 1)"), art(MOON), art(ANDON),

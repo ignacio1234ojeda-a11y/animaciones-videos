@@ -19,8 +19,8 @@ El motor (engine/) es compartido; si se cambia algo para este canal, no romper l
 ## Historias usadas (no repetir)
 | # | Fecha | Historia | Título | Archivos | Vistas |
 |---|-------|----------|--------|----------|--------|
-| 1 | 2026-11-29 | Garbo / Joan Pujol García, el doble agente que engañó a Hitler | El espía que engañó a Hitler… y Hitler lo premió 🕵️ | videos/garbo-1080p.mp4, specs/garbo.py | pendiente de publicar |
-| 2 | 2026-11-29 | La mujer que vivió un año en el ropero de un desconocido (Fukuoka, Japón, 2008) | Alguien vivía en su casa… y él no lo sabía 😱 | videos/ropero-1080p.mp4, specs/ropero.py | pendiente de publicar |
+| 1 | 2026-11-29 | Garbo / Joan Pujol García, el doble agente que engañó a Hitler | El espía que engañó a Hitler… y Hitler lo premió 🕵️ | videos/garbo-1080p.mp4 (106 s), specs/garbo.py | pendiente de publicar (re-cortado 2026-11-30 sin intro) |
+| 2 | 2026-11-29 | La mujer que vivió un año en el ropero de un desconocido (Fukuoka, Japón, 2008) | Alguien vivía en su casa… y él no lo sabía 😱 | videos/ropero-1080p.mp4 (100 s), specs/ropero.py | pendiente de publicar (re-cortado 2026-11-30 sin intro) |
 
 ## Ideas pendientes
 - Otras opciones propuestas: Whitey Bulger (mafioso informante del FBI), Kim Philby (MI6 / espía soviético),

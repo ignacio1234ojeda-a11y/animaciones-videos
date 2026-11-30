@@ -12,8 +12,8 @@ Talk to the user in Spanish (Argentine). All video content (voice, captions, tit
 - **Never:** wedding drama, petty revenge, cheating gossip with no twist.
 - **Format:** vertical Shorts, **90-150 s** (hard max 170 s so it stays a Short), one story per video.
 - **Host:** the channel kid: orange hoodie `#ff8a3d`, jeans `#2b3a67`, red headphones, phone
-  (`host()` in `historias-club/branding/brand.js`). He is the narrator: he opens and closes every video
-  and appears small in 1-2 mid beats reacting. He never acts inside historical scenes.
+  (`host()` in lib.js / make.py). He closes every video ("Seguí a Historias Club.") and may appear small in 1-2 mid
+  beats reacting. He never acts inside historical scenes. **No host intro line**: the story starts right after the hook.
 
 ---------------------------------------------------------------------------------------------------
 ## 1. Engine options (Phase 0 done 2026-11-29; Culture With Data renders verified byte-identical)
@@ -132,8 +132,9 @@ Build once in `lib.js`, then every scene uses it:
 - Beat sheet (seconds for a 100 s video):
   1. **0-3 Hook:** the most shocking fact as a question or claim, max 9 words.
      e.g. "Este hombre engañó a Hitler… y Hitler le dio una medalla."
-  2. **3-8 Host:** "Esta historia es real, y el final te va a volar la cabeza."
-  3. **8-25 Setup:** who, where, when (date-stamped label).
+  2. **3-20 Setup, straight away:** who, where, when (date-stamped label). **NEVER a line that teases the ending or
+     asks people to stay ("el final te va a volar la cabeza", "quedate hasta el final", "no vas a creer lo que pasó"):
+     the user dislikes it (2026-11-30). Tell the story from the first second.**
   4. **25-45 The secret:** the first sign something is off.
   5. **45-50 Re-hook:** "Pero eso no era lo peor…" / "Y acá todo se dio vuelta."
   6. **50-80 Escalation:** 2-3 beats, each darker, each with an evidence insert.
@@ -186,8 +187,10 @@ SHOTS = [
   2 CPUs: 90 s ≈ 9-10 min; run it in the background with timeout 900000).
 - Save: `historias-club/videos/NAME-1080p.mp4`, `historias-club/specs/NAME.py`; commit + push.
 - Publish ONLY to the Historias Club YouTube and TikTok accounts (never ClipsZone or Culture With Data).
-  If they are not connected in vidIQ yet, stop and ask the user to connect them. Schedule: ask the user once,
-  then write it here.
+  If they are not connected in vidIQ yet, leave the video ready ("pendiente de publicar" in README) and tell the user.
+  **Schedule (user, 2026-11-30): one story every 12 h, published at 08:15 and 20:15 Argentina time** by a scheduled
+  task that starts ~1 h 45 min earlier; it publishes the oldest ready video first, otherwise makes a new one.
+  YouTube: public, category 24 (Entertainment). TikTok: PUBLIC_TO_EVERYONE, comments on, isAiGenerated true.
 - **Title:** ≤ 60 chars, curiosity + real name/event, Spanish, 1 emoji max.
   e.g. "El español que engañó a Hitler 🕵️".
 - **Description:** 2 lines of hook + "Historia real." + 3-5 hashtags (`#historias #misterio #historiareal
@@ -196,7 +199,7 @@ SHOTS = [
 
 ---------------------------------------------------------------------------------------------------
 ## 11. Never
-Gore or wounds · glorifying criminals (show the consequences) · real regime symbols · real photos or logos ·
+"Stay till the end" / ending-teaser lines (user's rule) · gore or wounds · glorifying criminals (show the consequences) · real regime symbols · real photos or logos ·
 copying Reddit posts word for word · invented facts presented as real · wedding drama · bright cheerful
 daylight scenes (except one contrast shot) · more than one red item · opening on the host alone.
 
@@ -220,6 +223,8 @@ aftermath: faked death, found years later · loop back to the hook.
 - 2026-11-29: Voice switched to Gemini "Orus" (user's choice after comparing Kokoro, Piper, Chatterbox and 5 Gemini voices).
 - 2026-11-29: Phase 0 complete (Spanish voice with exact word/phoneme timing, historias captions + labels, noir/tension,
   host, 5 more bgs, hush). Lighting moved to a small canvas: 270 -> ~115 ms/frame. Sheet flags frames under 18%.
+- 2026-11-30: user rule: no host intro / "the ending will blow your mind" lines; story starts after the hook.
+  Garbo and Ropero re-cut without it. Twelve-hourly publishing routine (scheduled task) created.
 - 2026-11-29 video #1 Garbo (111 s, 34 shots): new pieces officer() archetype (generic uniform + cap), spy(moustache/beard/
   glasses), medal, typewriter, mapInsert/mapArrow, spyGrid, coinRain, soldierRow, photoFrame, newsClip, bg "dossier";
   art() code can use A (its anchor time). Lesson: anything anchored to a word that ends its line appears too late:
