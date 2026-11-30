@@ -12,8 +12,9 @@ Talk to the user in Spanish (Argentine). All video content (voice, captions, tit
 - **Never:** wedding drama, petty revenge, cheating gossip with no twist.
 - **Format:** vertical Shorts, **90-150 s** (hard max 170 s so it stays a Short), one story per video.
 - **Host:** the channel kid: orange hoodie `#ff8a3d`, jeans `#2b3a67`, red headphones, phone
-  (`host()` in lib.js / make.py). He closes every video ("Seguí a Historias Club.") and may appear small in 1-2 mid
-  beats reacting. He never acts inside historical scenes. **No host intro line**: the story starts right after the hook.
+  (`host()` in lib.js / make.py). He may appear small in 1-2 mid beats reacting; he never acts inside
+  historical scenes. **No host intro and no host outro** (user, 2026-11-30): the story starts right after the hook and
+  the video ends on the loop line.
 
 ---------------------------------------------------------------------------------------------------
 ## 1. Engine options (Phase 0 done 2026-11-29; Culture With Data renders verified byte-identical)
@@ -120,6 +121,11 @@ Build once in `lib.js`, then every scene uses it:
 ## 6. Story selection and research
 - Pick stories with: (1) a hidden identity or secret, (2) a clear betrayal or reveal, (3) an ending most people
   don't know. Prefer famous names or famous events with an unknown side.
+- **Demand check first (2026-11-30, from vidIQ's "0 -> 1.000 suscriptores con 1 video"):** a new channel grows on
+  topics that ALREADY go viral. Before writing, search YouTube in Spanish for the story (vidiq_youtube_search and/or
+  vidiq_outliers, Shorts) and pick it only if at least one Spanish video about it is an outlier (far more views than
+  its channel's subscribers or average). No proof of demand -> pick another story. Note the evidence (video + views)
+  in the README row.
 - True stories: ONE web search (two max) to verify names, dates, numbers and the ending. If a detail can't be
   verified, leave it out or say "según se cuenta".
 - Reddit-style stories: retell in your own words, change names and places, never copy the post.
@@ -130,8 +136,10 @@ Build once in `lib.js`, then every scene uses it:
 - ~2.25 words/s with `SPEED=0.95` incl. the pauses between lines (measured 2026-11-29) -> **90 s ≈ 200 words, 120 s ≈ 270 words.** 22-35 lines.
 - Short sentences (max ~14 words). One idea per line. Present tense for the action ("Es 1941. Un hombre entra...").
 - Beat sheet (seconds for a 100 s video):
-  1. **0-3 Hook:** the most shocking fact as a question or claim, max 9 words.
+  1. **0-3 Hook:** the most shocking fact as a bold claim or question, max 9 words.
      e.g. "Este hombre engañó a Hitler… y Hitler le dio una medalla."
+     If the story is well known, use the 3-step copywriter hook: bold claim -> brush aside what everybody already
+     knows -> the angle almost nobody knows.
   2. **3-20 Setup, straight away:** who, where, when (date-stamped label). **NEVER a line that teases the ending or
      asks people to stay ("el final te va a volar la cabeza", "quedate hasta el final", "no vas a creer lo que pasó"):
      the user dislikes it (2026-11-30). Tell the story from the first second.**
@@ -140,7 +148,11 @@ Build once in `lib.js`, then every scene uses it:
   6. **50-80 Escalation:** 2-3 beats, each darker, each with an evidence insert.
   7. **80-92 Twist:** silence beat, red object, pull-out.
   8. **92-100 Aftermath + loop:** one or two lines of what happened next, then a line that leads back to the
-     hook, + "Seguí a Historias Club." (host).
+     hook — and the video ENDS there, abruptly. **No outro: no "Seguí a Historias Club", no "gracias por ver", no
+     subscribe request** (anything that signals the end makes people swipe before it ends and hurts retention;
+     user, 2026-11-30). The follow call goes in the description.
+- Animation has no face to hold people, so pacing does all the work: cut every dead second, something new on
+  screen every ~2 s.
 - Numbers and names spoken simply ("veintisiete espías que no existían").
 - Claude approves the script itself unless the user asks to see it.
 
@@ -167,7 +179,7 @@ SHOTS = [
        art("darkness(0.88)"), label("¿Engañó a Hitler?", None, 540, 300, size=70), bg="office1940", move="push"),
   shot("1941", ..., label("LISBOA · 1941", None, 330, 250, size=52), bg="street", tr="wipe"),
   shot("Y", ..., hush("alemanes"), shake("alemanes", amp=10), bg="bunker", tr="cut", move="pull"),
-  shot("Seguí", *host(540, 1650, 1.6, "smug", pose="wave"), art("light(700, 520, 900, '#9fc3ff', {cone: [115, 70]})"), bg="nightRoom"),
+  shot("Porque", ..., bg="office1940", tr="match"),   # last shot = the loop line back to the hook, no host outro
 ]
 ```
 
@@ -179,7 +191,7 @@ SHOTS = [
 - [ ] Nothing important under the captions or the right-side Shorts buttons.
 - [ ] Captions in Spanish with ¿ ¡ and accents; key word red.
 - [ ] No gore, no real symbols, no photo likenesses.
-- [ ] Re-hook around the middle, silence beat before the twist, loop line at the end.
+- [ ] Re-hook around the middle, silence beat before the twist, loop line at the end — and nothing after it.
 
 ---------------------------------------------------------------------------------------------------
 ## 10. Render and publish
@@ -193,9 +205,11 @@ SHOTS = [
   YouTube: public, category 24 (Entertainment). TikTok: PUBLIC_TO_EVERYONE, comments on, isAiGenerated true.
 - **Title:** ≤ 60 chars, curiosity + real name/event, Spanish, 1 emoji max.
   e.g. "El español que engañó a Hitler 🕵️".
-- **Description:** 2 lines of hook + "Historia real." + 3-5 hashtags (`#historias #misterio #historiareal
+- **Description:** 2 lines of hook + "Historia real. Seguí a Historias Club para más." + 3-5 hashtags (`#historias #misterio #historiareal
   #shorts` + one topical).
 - After publishing, add the story to "Historias usadas" with the links.
+- After the first 5-6 published videos, read their retention: early drop = hook, mid drop = the middle drags,
+  drop at the end = something signals the end. Fix the next scripts accordingly and note it in the changelog.
 
 ---------------------------------------------------------------------------------------------------
 ## 11. Never
@@ -209,7 +223,7 @@ daylight scenes (except one contrast shot) · more than one red item · opening 
 German agent instead and fed them invented reports from a network of fictional sub-agents; later worked for
 MI5 and helped convince the Germans that D-Day (Normandy) was a decoy. Decorated by both sides, faked his
 death and disappeared; found decades later.
-Beats: hook (medal from both sides) · host · Barcelona/Lisbon, rejected by the British · invents reports with a
+Beats: hook (medal from both sides) · Barcelona/Lisbon, rejected by the British · invents reports with a
 tourist guide and maps · the fake network grows (labels counting agents) · re-hook "y entonces llegó el Día D" ·
 the decoy message (red telegram) · Germans keep troops waiting · twist: both medals side by side, one red ·
 aftermath: faked death, found years later · loop back to the hook.
@@ -223,6 +237,9 @@ aftermath: faked death, found years later · loop back to the hook.
 - 2026-11-29: Voice switched to Gemini "Orus" (user's choice after comparing Kokoro, Piper, Chatterbox and 5 Gemini voices).
 - 2026-11-29: Phase 0 complete (Spanish voice with exact word/phoneme timing, historias captions + labels, noir/tension,
   host, 5 more bgs, hush). Lighting moved to a small canvas: 270 -> ~115 ms/frame. Sheet flags frames under 18%.
+- 2026-11-30: from two vidIQ videos (user's request): no host outro (end on the loop line, follow call in the
+  description), demand check before picking a story, 3-step hook, retention review after 5-6 videos.
+  Applies to new videos only (Garbo and Ropero were already uploaded by the user).
 - 2026-11-30: user rule: no host intro / "the ending will blow your mind" lines; story starts after the hook.
   Garbo and Ropero re-cut without it. Twelve-hourly publishing routine (scheduled task) created.
 - 2026-11-29 video #1 Garbo (111 s, 34 shots): new pieces officer() archetype (generic uniform + cap), spy(moustache/beard/
