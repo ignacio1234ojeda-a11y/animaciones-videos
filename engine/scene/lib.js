@@ -3982,3 +3982,102 @@ BG4.hospital = (t) => {
   return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.88, w], [1, `<rect x="${BGX0}" y="1460" width="${BGX1 - BGX0}" height="24" fill="#5a6a70"/>` + f]];
 };
 BG_LIGHT.hospital = [540, 250];
+
+// ---- Added 2026-11-30 (five-second rule myth) ----
+// fallY(t,t0,y,h,dur) y of something dropped from h px above y, lands at t0+dur with a small bounce
+function fallY(t, t0, y, h = 900, dur = 0.55) {
+  const u = (t - t0) / dur;
+  if (u <= 0) return y - h;
+  if (u < 1) return y - h * (1 - u * u);
+  const b = (t - t0 - dur) / 0.3;
+  return b < 1 ? y - 40 * Math.sin(Math.PI * b) : y;
+}
+// floorPatch(x,y,w,h,kind) kind 'tile'|'wood'|'steel'|'carpet'; (x,y) = top-left
+function floorPatch(x, y, w, h, kind = 'tile') {
+  const id = uid('fp');
+  let s = `<defs><clipPath id="${id}"><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="14"/></clipPath></defs><g clip-path="url(#${id})">`;
+  if (kind === 'tile') {
+    s += `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#e9f1f6"/>`;
+    for (let i = 0; i * 110 < w + 110; i++) for (let j = 0; j * 110 < h + 110; j++) if ((i + j) % 2) s += `<rect x="${n(x + i * 110)}" y="${n(y + j * 110)}" width="110" height="110" fill="#bcd3e2"/>`;
+    for (let i = 0; i * 110 < w; i++) s += `<line x1="${n(x + i * 110)}" y1="${n(y)}" x2="${n(x + i * 110)}" y2="${n(y + h)}" stroke="#8aa6b8" stroke-width="4"/>`;
+    for (let j = 0; j * 110 < h; j++) s += `<line x1="${n(x)}" y1="${n(y + j * 110)}" x2="${n(x + w)}" y2="${n(y + j * 110)}" stroke="#8aa6b8" stroke-width="4"/>`;
+  } else if (kind === 'wood') {
+    s += `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#c98d52"/>`;
+    for (let j = 0; j * 60 < h; j++) { s += `<line x1="${n(x)}" y1="${n(y + j * 60)}" x2="${n(x + w)}" y2="${n(y + j * 60)}" stroke="#8a5a2e" stroke-width="5"/>`; const o = (j * 137) % 220; s += `<line x1="${n(x + o + 60)}" y1="${n(y + j * 60)}" x2="${n(x + o + 60)}" y2="${n(y + j * 60 + 60)}" stroke="#8a5a2e" stroke-width="4"/><path d="M${n(x + o + 120)},${n(y + j * 60 + 30)} q40,-12 80,0" stroke="#a8713d" stroke-width="4" fill="none"/>`; }
+  } else if (kind === 'steel') {
+    s += `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#c9d0d8"/>`;
+    for (let i = -4; i < 8; i++) s += `<line x1="${n(x + i * 90)}" y1="${n(y + h)}" x2="${n(x + i * 90 + h * 0.6)}" y2="${n(y)}" stroke="#eef2f6" stroke-width="18" opacity="0.6"/>`;
+  } else {
+    s += `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#b0453f"/>`;
+    const r = rng(Math.round(x + y) + 5);
+    for (let i = 0; i < w * h / 900; i++) { const px = x + r() * w, py = y + r() * h; s += `<path d="M${n(px)},${n(py)} l${n(4 - 8 * r())},-14" stroke="${r() < 0.5 ? '#d4625a' : '#8a2f2a'}" stroke-width="5" stroke-linecap="round"/>`; }
+    s += `<rect x="${n(x + 18)}" y="${n(y + 18)}" width="${n(w - 36)}" height="${n(h - 36)}" rx="10" fill="none" stroke="#ffd23f" stroke-width="8" stroke-dasharray="26 16" opacity="0.8"/>`;
+  }
+  return s + `</g><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="14" fill="none" stroke="${INK}" stroke-width="8"/>`;
+}
+// germ(x,y,sc,t,col,mood) cute bacterium blob with legs/cilia and a face; mood 'happy'|'evil'|'jump'
+function germ(x, y, sc, t = 0, col = '#7ee07a', mood = 'evil') {
+  const w = 1 + 0.08 * Math.sin(t * 9 + x), hh = 1 - 0.08 * Math.sin(t * 9 + x);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc * w)} ${n(sc * hh)})">`;
+  for (let i = 0; i < 8; i++) { const a = i * 45 * D2R + 0.2 * Math.sin(t * 8 + i); s += `<line x1="${n(Math.cos(a) * 30)}" y1="${n(Math.sin(a) * 26)}" x2="${n(Math.cos(a) * 52)}" y2="${n(Math.sin(a) * 46)}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`; }
+  s += celShape({ cx: 0, cy: 0, rx: 40, ry: 34 }, col, { sw: 6 });
+  s += `<circle cx="-18" cy="10" r="5" fill="${mixHex(col, '#000000', 0.25)}"/><circle cx="20" cy="14" r="4" fill="${mixHex(col, '#000000', 0.25)}"/>`;
+  s += `<circle cx="-12" cy="-8" r="9" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="12" cy="-8" r="9" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="-10" cy="-7" r="4.5" fill="${INK}"/><circle cx="14" cy="-7" r="4.5" fill="${INK}"/>`;
+  if (mood === 'evil') s += `<path d="M-22,-22 L-4,-15 M22,-22 L4,-15" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M-14,8 Q0,20 14,8" fill="#fff" stroke="${INK}" stroke-width="4"/>`;
+  else if (mood === 'jump') s += `<ellipse cx="0" cy="12" rx="9" ry="11" fill="${INK}"/>`;
+  else s += `<path d="M-12,8 Q0,18 12,8" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
+// germJump(x0,y0,x1,y1,t,t0,cnt,spread,sc,seed,dur) germs hop one by one from a floor area (x0,y0) onto a food at (x1,y1)
+function germJump(x0, y0, x1, y1, t, t0, cnt = 8, spread = 90, sc = 0.6, seed = 7, dur = 1.0) {
+  const r = rng(seed), cols = ['#7ee07a', '#b98cf0', '#5fb8ec', '#ff8a3d'];
+  let s = '';
+  for (let i = 0; i < cnt; i++) {
+    const sx = x0 + (r() - 0.5) * 360, sy = y0 + (r() - 0.5) * 60, ex = x1 + (r() - 0.5) * spread * 2, ey = y1 + (r() - 0.5) * spread;
+    const c = cols[i % 4], st = t0 + (i / cnt) * dur, u = clamp((t - st) / 0.35);
+    if (t < t0 - 0.2) continue;
+    const xx = sx + (ex - sx) * u, yy = sy + (ey - sy) * u - Math.sin(Math.PI * u) * 180;
+    s += germ(xx, yy, sc * (u > 0 && u < 1 ? 1.1 : 1), t, c, u > 0 && u < 1 ? 'jump' : 'evil');
+  }
+  return s;
+}
+// watermelonSlice(x,y,sc,ang) (x,y) = middle of the rind
+function watermelonSlice(x, y, sc, ang = 0) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += `<path d="M-170,0 L0,-250 L170,0 Z" fill="#7ac943" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>`;
+  s += celShape({ d: 'M-140,-16 L0,-222 L140,-16 Z', size: 90 }, '#ff5a6e', { sw: 0 });
+  s += `<path d="M-150,-14 L150,-14" stroke="#e9ffd6" stroke-width="12"/>`;
+  for (const [sx, sy] of [[-60, -60], [0, -90], [55, -55], [-25, -140], [25, -150], [0, -40]]) s += `<ellipse cx="${sx}" cy="${sy}" rx="7" ry="12" fill="${INK}"/>`;
+  for (const [dx, dy] of [[-90, -30], [70, -100]]) s += `<path d="M${dx},${dy} q-8,22 0,30 q8,-8 0,-30" fill="#9fe2ff" stroke="${INK}" stroke-width="3"/>`;
+  return s + `</g>`;
+}
+// gummyBear(x,y,sc,col) (x,y) = feet
+function gummyBear(x, y, sc, col = '#ff8a3d') {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})" opacity="0.95">`;
+  s += `<ellipse cx="-38" cy="-24" rx="26" ry="24" fill="${col}" stroke="${INK}" stroke-width="6"/><ellipse cx="38" cy="-24" rx="26" ry="24" fill="${col}" stroke="${INK}" stroke-width="6"/>`;
+  s += `<ellipse cx="-58" cy="-100" rx="20" ry="26" fill="${col}" stroke="${INK}" stroke-width="6"/><ellipse cx="58" cy="-100" rx="20" ry="26" fill="${col}" stroke="${INK}" stroke-width="6"/>`;
+  s += celShape({ cx: 0, cy: -80, rx: 58, ry: 66 }, col, { sw: 7 });
+  s += `<circle cx="-36" cy="-200" r="20" fill="${col}" stroke="${INK}" stroke-width="6"/><circle cx="36" cy="-200" r="20" fill="${col}" stroke="${INK}" stroke-width="6"/>`;
+  s += celShape({ cx: 0, cy: -165, rx: 54, ry: 46 }, col, { sw: 7 });
+  s += `<circle cx="-18" cy="-170" r="6" fill="${INK}"/><circle cx="18" cy="-170" r="6" fill="${INK}"/><path d="M-10,-148 Q0,-140 10,-148" stroke="${INK}" stroke-width="4" fill="none"/>`;
+  s += `<ellipse cx="-24" cy="-110" rx="10" ry="22" fill="#fff" opacity="0.45"/>`;
+  return s + `</g>`;
+}
+// cookie(x,y,sc,bite) chocolate chip cookie centred at (x,y); bite 0..1 takes a bite out of the top right
+function cookie(x, y, sc, bite = 0) {
+  const id = uid('ck');
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  if (bite > 0) s += `<defs><mask id="${id}"><rect x="-200" y="-200" width="400" height="400" fill="#fff"/><circle cx="90" cy="-80" r="${n(70 * bite)}" fill="#000"/><circle cx="40" cy="-110" r="${n(46 * bite)}" fill="#000"/></mask></defs><g mask="url(#${id})">`;
+  s += celShape({ cx: 0, cy: 0, r: 120 }, '#e0a35a', { sw: 8 });
+  for (const [cx, cy, r] of [[-50, -40, 16], [30, -60, 13], [55, 20, 17], [-20, 40, 14], [-70, 30, 11], [10, -5, 12], [80, -20, 10]]) s += `<path d="M${cx - r},${cy} Q${cx},${cy - r * 1.4} ${cx + r},${cy} Q${cx},${cy + r} ${cx - r},${cy} Z" fill="#5a3418"/>`;
+  if (bite > 0) s += `</g>`;
+  return s + `</g>`;
+}
+// breadSlice(x,y,sc,butter) toast slice centred at (x,y)
+function breadSlice(x, y, sc, butter = 0) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-110,90 L-110,-40 Q-150,-70 -130,-110 Q-100,-150 0,-150 Q100,-150 130,-110 Q150,-70 110,-40 L110,90 Z" fill="#c9843d" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
+  s += celShape({ d: 'M-90,74 L-90,-48 Q-122,-72 -108,-100 Q-84,-130 0,-130 Q84,-130 108,-100 Q122,-72 90,-48 L90,74 Z', size: 90 }, '#fbe3a9', { sw: 0 });
+  if (butter) s += `<rect x="-40" y="-50" width="80" height="54" rx="10" fill="#fff27a" stroke="${INK}" stroke-width="5" transform="rotate(-8)"/>`;
+  return s + `</g>`;
+}
