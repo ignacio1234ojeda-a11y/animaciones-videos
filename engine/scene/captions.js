@@ -1,172 +1,122 @@
 window.CAPTIONS = [
  {
   "t0": 0.0,
-  "t1": 0.771,
-  "text": "Does coffee"
+  "t1": 0.76,
+  "text": "Is your dropped"
  },
  {
-  "t0": 0.771,
-  "t1": 1.706,
-  "text": "really stop kids"
+  "t0": 0.76,
+  "t1": 1.45,
+  "text": "food safe for"
  },
  {
-  "t0": 1.706,
-  "t1": 2.454,
-  "text": "from growing?"
+  "t0": 1.45,
+  "t1": 2.42,
+  "text": "five seconds?"
  },
  {
-  "t0": 2.574,
-  "t1": 3.397,
+  "t0": 2.54,
+  "t1": 3.364,
   "text": "Nope!"
  },
  {
-  "t0": 3.517,
-  "t1": 4.277,
-  "text": "One study"
+  "t0": 3.484,
+  "t1": 4.278,
+  "text": "Scientists at"
  },
  {
-  "t0": 4.277,
-  "t1": 4.784,
-  "text": "tracked teens"
+  "t0": 4.278,
+  "t1": 5.072,
+  "text": "Rutgers dropped"
  },
  {
-  "t0": 4.784,
-  "t1": 5.545,
-  "text": "for six years."
+  "t0": 5.072,
+  "t1": 6.131,
+  "text": "food over two"
  },
  {
-  "t0": 5.545,
-  "t1": 6.305,
-  "text": "The coffee"
+  "t0": 6.131,
+  "t1": 6.661,
+  "text": "thousand five"
  },
  {
-  "t0": 6.305,
-  "t1": 7.066,
-  "text": "drinkers grew"
+  "t0": 6.661,
+  "t1": 7.735,
+  "text": "hundred times."
  },
  {
-  "t0": 7.066,
-  "t1": 7.573,
-  "text": "just like"
+  "t0": 7.855,
+  "t1": 8.551,
+  "text": "Germs jumped on"
  },
  {
-  "t0": 7.573,
-  "t1": 8.867,
-  "text": "everyone else."
+  "t0": 8.551,
+  "t1": 9.246,
+  "text": "in less than"
  },
  {
-  "t0": 8.987,
-  "t1": 9.692,
-  "text": "Caffeine does"
+  "t0": 9.246,
+  "t1": 10.222,
+  "text": "one second."
  },
  {
-  "t0": 9.692,
-  "t1": 10.397,
-  "text": "flush out a"
+  "t0": 10.342,
+  "t1": 11.483,
+  "text": "Juicy watermelon"
  },
  {
-  "t0": 10.397,
-  "t1": 11.336,
-  "text": "tiny bit of"
+  "t0": 11.483,
+  "t1": 12.334,
+  "text": "grabbed the most."
  },
  {
-  "t0": 11.336,
-  "t1": 12.041,
-  "text": "calcium. A"
+  "t0": 12.454,
+  "t1": 13.537,
+  "text": "Dry gummy candy"
  },
  {
-  "t0": 12.041,
-  "t1": 12.746,
-  "text": "splash of milk"
+  "t0": 13.537,
+  "t1": 14.466,
+  "text": "grabbed the least."
  },
  {
-  "t0": 12.746,
-  "t1": 13.731,
-  "text": "covers it."
+  "t0": 14.586,
+  "t1": 15.556,
+  "text": "And the biggest"
  },
  {
-  "t0": 13.851,
-  "t1": 14.704,
-  "text": "So who started"
+  "t0": 15.556,
+  "t1": 16.526,
+  "text": "surprise? Carpet"
  },
  {
-  "t0": 14.704,
-  "t1": 15.131,
-  "text": "the myth?"
+  "t0": 16.526,
+  "t1": 17.011,
+  "text": "passed fewer"
  },
  {
-  "t0": 15.131,
-  "t1": 16.477,
-  "text": "A cereal tycoon."
+  "t0": 17.011,
+  "t1": 18.019,
+  "text": "germs than tile."
  },
  {
-  "t0": 16.597,
-  "t1": 17.799,
-  "text": "Over a hundred"
+  "t0": 18.139,
+  "t1": 18.786,
+  "text": "So next time"
  },
  {
-  "t0": 17.799,
-  "t1": 18.52,
-  "text": "years ago,"
+  "t0": 18.786,
+  "t1": 19.433,
+  "text": "you drop a"
  },
  {
-  "t0": 18.52,
-  "t1": 19.0,
-  "text": "Charles Post"
+  "t0": 19.433,
+  "t1": 20.081,
+  "text": "cookie... aim"
  },
  {
-  "t0": 19.0,
-  "t1": 19.962,
-  "text": "sold a coffee"
- },
- {
-  "t0": 19.962,
-  "t1": 20.923,
-  "text": "substitute, and"
- },
- {
-  "t0": 20.923,
-  "t1": 21.644,
-  "text": "his ads called"
- },
- {
-  "t0": 21.644,
-  "t1": 22.606,
-  "text": "coffee a nerve"
- },
- {
-  "t0": 22.606,
-  "t1": 23.126,
-  "text": "poison."
- },
- {
-  "t0": 23.246,
-  "t1": 24.102,
-  "text": "Scary ads."
- },
- {
-  "t0": 24.102,
-  "t1": 24.952,
-  "text": "Great sales."
- },
- {
-  "t0": 25.072,
-  "t1": 25.983,
-  "text": "The only thing"
- },
- {
-  "t0": 25.983,
-  "t1": 26.895,
-  "text": "coffee really"
- },
- {
-  "t0": 26.895,
-  "t1": 27.35,
-  "text": "stunts... is"
- },
- {
-  "t0": 27.35,
-  "t1": 28.086,
-  "text": "your sleep."
+  "t0": 20.081,
+  "t1": 21.008,
+  "text": "for the rug."
  }
 ];

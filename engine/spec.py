@@ -1,83 +1,81 @@
-# Myth short: does coffee stunt your growth? (myth format, engine v4)
+# Myth short: the five-second rule (engine v4)
 SCRIPT = [
-    "Does coffee really stop kids from growing?",
+    "Is your dropped food safe for five seconds?",
     "Nope!",
-    "One study tracked teens for six years. The coffee drinkers grew just like everyone else.",
-    "Caffeine does flush out a tiny bit of calcium. A splash of milk covers it.",
-    "So who started the myth? A cereal tycoon.",
-    "Over a hundred years ago, Charles Post sold a coffee substitute, and his ads called coffee a nerve poison.",
-    "Scary ads. Great sales.",
-    "The only thing coffee really stunts... is your sleep.",
+    "Scientists at Rutgers dropped food over two thousand five hundred times.",
+    "Germs jumped on in less than one second.",
+    "Juicy watermelon grabbed the most.",
+    "Dry gummy candy grabbed the least.",
+    "And the biggest surprise? Carpet passed fewer germs than tile.",
+    "So next time you drop a cookie... aim for the rug.",
 ]
 MUSIC = "upbeat"
 STYLE = dict(boil=1)
-KID = "{expr:'%s', body:'#ffd23f', legs:'#4fa3e0', t}"
-
-def post_guy(x, y, sc, expr="smug", pose="rest", ch=()):
-    return [guy(x=x, y=y, sc=sc, expr=expr, talk=False, pose=pose, ch=list(ch), body="#4a3a2a", legs="#2b2320"),
-            art(f"moustache({x},{y},{sc})")]
 
 SHOTS = [
-    # 0 hook: kid by a height chart with a giant steaming mug
+    # 0 hook: cookie drops onto a kitchen tile floor, stopwatch starts, captain lunges
     shot(0,
-         art("heightChart(300, 1640, 1.0)"),
-         art("guy_at(420, 1640, 0.95, " + KID % "worried" + ")"),
-         art("coffeeMug(640, 1640, 1.05, t, 1)"),
-         captain(900, 1720, 0.85, "curious", lookAt=(500, 1200),
-                 ch=[("growing", dict(pose="shrug", expr="confused"))]),
-         label("COFFEE = SHORT?", None, y=230, size=96),
-         bg="#fff0e0", move=("push", 1.08), focus=(540, 1250)),
-    # 1 Nope
+         art("floorPatch(-20, 1380, 1120, 420, 'tile')"),
+         art("cookie(560, fallY(t, 0.15, 1470, 900, 0.5), 0.9)"),
+         art("stopwatch(830, 720, 120, t, 0.7, 1)"),
+         captain(220, 1560, 0.95, "surprised", lookAt=(560, 1450),
+                 ch=[("seconds", dict(pose="point", expr="determined"))]),
+         label("5-SECOND RULE?", None, y=230, size=96),
+         bg="#fff0e0", move=("push", 1.08), focus=(540, 1300)),
+    # 1 Nope: germs swarm the cookie
     shot("Nope",
-         captain(420, 1600, 1.6, "smug", pose="hips"),
-         art("coffeeMug(800, 1600, 0.9, t, 1)"),
+         art("floorPatch(-20, 1420, 1120, 380, 'tile')"),
+         art("cookie(640, 1480, 0.85)"),
+         art("germJump(640, 1560, 640, 1440, t, T.cut1 + 0.2, 7, 90, 0.75, 3, 0.8)"),
+         captain(260, 1560, 1.3, "smug", pose="hips"),
          stamp("NOPE", "Nope", y=480),
-         bg="#ffe2ad", tr="zoom", move="push", focus=(540, 1150)),
-    # 2 six-year study: both kids grow the same
-    shot("One",
-         art("calendarPage(820, 620, 0.85*k, 'YEARS', '6', '#4fa3e0', 6)", at="six"),
-         art("heightChart(540, 1660, 1.0)"),
-         art("guy_at(360, 1660, 0.6 + 0.45*Math.min(1, Math.max(0, (t - T.cut2 - 1.2)/3.0)), " + KID % "laugh" + ") + coffeeMug(170, 1660, 0.55, t, 1)"),
-         art("guy_at(720, 1660, 0.6 + 0.45*Math.min(1, Math.max(0, (t - T.cut2 - 1.2)/3.0)), {expr:'laugh', body:'#7ee07a', legs:'#4fa3e0', t})"),
-         label("SAME GROWTH", "grew", y=230, col="#7ee07a"),
-         check("everyone", True, x=540, y=430),
-         bg="day", tr="wipe", focus=(540, 1300)),
-    # 3 calcium: tiny loss, milk fixes it
-    shot("Caffeine",
-         art("bone(540, 900, 1.3, -10, Math.min(1, Math.max(0, (t - T.cut3 - 2.4)/0.8)))"),
-         art("milkCarton(820, 1560, 1.1, 0, Math.min(1, Math.max(0, (t - T.cut3 - 2.2)/0.6)))", at="milk"),
-         art("coffeeMug(300, 1560, 0.9, t, 1)"),
-         pop("-TINY BIT", "tiny", x=540, y=640, size=80, col="#ff8a3d", sfx="pop", hit=None),
-         label("CALCIUM", "calcium", y=230),
-         sparkle("covers", 540, 900),
-         bg="studio", tr="zoom", focus=(540, 1150)),
-    # 4 who started it? a cereal tycoon
-    shot("So",
-         art("cerealBox(540, 1560, 1.3*k, 'FLAKES', '#ffd23f')", at="cereal", sfx="thud", hit=(12, 6)),
-         captain(170, 1720, 0.85, "surprised", glass=True, lookAt=(540, 1200)),
-         label("WHO STARTED IT?", "who", y=230, col="#ff8a3d"),
-         label("A CEREAL TYCOON", "cereal", y=360, size=60),
-         bg="#fff0f4", tr="wipe", move="push", focus=(540, 1250)),
-    # 5 Charles Post, coffee substitute, scary ads
-    shot("Over",
-         *post_guy(220, 1720, 1.0, "smug", ch=[("ads", dict(pose="pointR", lookAt=(650, 900)))]),
-         art("newspaper(650, 960, 1.1*k, -4, 'COFFEE?', 'A NERVE POISON!')", at="ads", sfx="clack"),
-         label("1900s", "hundred", y=230, size=96),
-         label("CHARLES POST", "Charles", y=360, col="#ff8a3d", size=60),
-         shake("poison", amp=12),
-         bg="paper", tr="zoom", move=("pan", 120)),
-    # 6 scary ads, great sales
-    shot("Scary",
-         *post_guy(540, 1640, 1.5, "laugh", pose="cheer"),
-         art("coinRain(t, T.cut6 + 0.6, 540, 1700, 700, 26)", at="Great"),
-         pop("$$$", "sales", x=540, y=600, size=150, col="#7ee07a"),
-         label("SCARY ADS = $$$", "Scary", y=230),
-         bg="#ffe2ad", tr="whip", move="push", focus=(540, 1200)),
-    # 7 the only thing it stunts: sleep
-    shot("only",
-         art("wallClock(800, 620, 120, 90, 0, 1)"),
-         captain(450, 1620, 1.4, "surprised", ch=[("sleep", dict(expr="worried", pose="scared"))]),
-         art("coffeeMug(820, 1620, 0.8, t, 1)"),
-         label("...YOUR SLEEP", "sleep", y=230, col="#5fb8ec", size=90),
-         bg="night", move=("push", 1.12), focus=(540, 1200)),
+         bg="#ffe2ad", tr="zoom", move="push", focus=(540, 1250)),
+    # 2 Rutgers lab: four floors, food raining down, drop counter
+    shot("Scientists",
+         art("floorPatch(60, 1040, 450, 300, 'tile') + floorPatch(570, 1040, 450, 300, 'wood') + floorPatch(60, 1380, 450, 300, 'steel') + floorPatch(570, 1380, 450, 300, 'carpet')"),
+         art("breadSlice(285, fallY(t, T.cut2 + 0.6, 1190, 900, 0.5), 0.6) + watermelonSlice(795, fallY(t, T.cut2 + 1.0, 1250, 900, 0.5), 0.55) + gummyBear(285, fallY(t, T.cut2 + 1.4, 1620, 900, 0.5), 0.6, '#e8413a') + breadSlice(795, fallY(t, T.cut2 + 1.8, 1530, 900, 0.5), 0.6, 1)"),
+         label("RUTGERS STUDY", "Rutgers", y=230, col="#5fb8ec"),
+         count("dropped", 2560, "times", x=540, y=560, fmt="{} DROPS", size=110),
+         bg="studio", tr="wipe", focus=(540, 1250)),
+    # 3 germs jump in under a second
+    shot("Germs",
+         art("floorPatch(-20, 1300, 1120, 500, 'tile')"),
+         art("breadSlice(540, 1370, 1.1)"),
+         art("germJump(540, 1600, 540, 1330, t, T.cut3 + 0.3, 10, 120, 0.85, 11, 0.7)"),
+         art("stopwatch(820, 720, 130, t, T.cut3 + 0.2, 1)"),
+         label("< 1 SECOND!", "less", y=230, col="#ff8a3d", size=100),
+         shake("second", amp=12),
+         bg="#e8f6ff", tr="zoom", move=("push", 1.1), focus=(540, 1250)),
+    # 4 watermelon: most germs
+    shot("Juicy",
+         art("watermelonSlice(540, 1420, 1.6)"),
+         art("germJump(540, 1700, 540, 1210, t, T.cut4 + 0.2, 16, 150, 0.7, 21, 1.1)"),
+         label("MOST GERMS", "most", y=230, col="#e8413a", size=100),
+         captain(170, 1720, 0.7, "surprised", lookAt=(540, 1250)),
+         bg="#fff6dc", tr="whip", move="push", focus=(540, 1200)),
+    # 5 gummy candy: the least
+    shot("Dry",
+         art("gummyBear(540, 1560, 1.6, '#7ee07a')"),
+         art("germJump(540, 1680, 560, 1300, t, T.cut5 + 0.3, 1, 30, 0.8, 5, 0.2)"),
+         label("FEWEST GERMS", "least", y=230, col="#7ee07a", size=100),
+         check("least", True, x=850, y=560),
+         captain(910, 1720, 0.7, "laugh", lookAt=(540, 1300)),
+         bg="#f0e8ff", tr="wipe", focus=(540, 1200)),
+    # 6 carpet vs tile surprise
+    shot("biggest",
+         art("floorPatch(40, 1120, 480, 520, 'carpet') + floorPatch(560, 1120, 480, 520, 'tile')"),
+         art("germJump(280, 1520, 280, 1300, t, T.cut6 + 1.6, 2, 70, 0.7, 9, 0.4) + germJump(800, 1520, 800, 1340, t, T.cut6 + 1.6, 9, 150, 0.7, 13, 0.8)"),
+         label("CARPET", "Carpet", x=280, y=1040, col="#ff8a3d", size=60),
+         label("TILE", "tile", x=800, y=1040, col="#5fb8ec", size=60),
+         label("BIGGEST SURPRISE?", "biggest", y=230, size=90),
+         pop("FEWER!", "fewer", x=290, y=820, size=100, col="#7ee07a"),
+         bg="#fff0f4", tr="zoom", focus=(540, 1100)),
+    # 7 punchline: captain drops a cookie and aims for the rug
+    shot("next",
+         art("floorPatch(-20, 1500, 1120, 300, 'tile') + floorPatch(560, 1510, 460, 200, 'carpet')"),
+         art("cookie(790, fallY(t, T.cut7 + 1.6, 1560, 800, 0.6), 0.6)"),
+         captain(330, 1600, 1.2, "flat", lookAt=(790, 1500),
+                 ch=[("cookie", dict(pose="pointR", expr="surprised")), ("rug", dict(pose="celebrate"))]),
+         label("AIM FOR THE RUG", "aim", y=230, col="#ff8a3d", size=96),
+         bg="#fff0e0", tr="whip", move=("push", 1.1), focus=(540, 1250)),
 ]
