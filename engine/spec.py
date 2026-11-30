@@ -1,93 +1,83 @@
-# Myth short: do you have to wait 30 minutes to swim after eating? (myth format, engine v4)
+# Myth short: does coffee stunt your growth? (myth format, engine v4)
 SCRIPT = [
-    "Do you really have to wait thirty minutes to swim after eating?",
+    "Does coffee really stop kids from growing?",
     "Nope!",
-    "The Red Cross checked, and found no real case of anyone drowning from a full stomach.",
-    "Yes, digestion pulls some blood to your belly.",
-    "But your arms and legs still get plenty.",
-    "Worst case? A little cramp. Just float and relax.",
-    "The rule probably came from a Scout handbook in nineteen oh eight.",
-    "The real danger is alcohol, not sandwiches.",
-    "So grab that sandwich and cannonball. Just finish chewing first.",
+    "One study tracked teens for six years. The coffee drinkers grew just like everyone else.",
+    "Caffeine does flush out a tiny bit of calcium. A splash of milk covers it.",
+    "So who started the myth? A cereal tycoon.",
+    "Over a hundred years ago, Charles Post sold a coffee substitute, and his ads called coffee a nerve poison.",
+    "Scary ads. Great sales.",
+    "The only thing coffee really stunts... is your sleep.",
 ]
 MUSIC = "upbeat"
 STYLE = dict(boil=1)
-WY = 1300  # water surface
-POOL = art(f"pool(t, {WY}, 'back')")
-WATER = art(f"pool(t, {WY}, 'front')")
+KID = "{expr:'%s', body:'#ffd23f', legs:'#4fa3e0', t}"
+
+def post_guy(x, y, sc, expr="smug", pose="rest", ch=()):
+    return [guy(x=x, y=y, sc=sc, expr=expr, talk=False, pose=pose, ch=list(ch), body="#4a3a2a", legs="#2b2320"),
+            art(f"moustache({x},{y},{sc})")]
 
 SHOTS = [
-    # 0 hook: captain on the pool deck with a sandwich, stopwatch ticking
-    shot(0, POOL,
-         art(f"poolLadder(880, {WY - 150}, 0.8)"),
-         captain(430, 1150, 1.0, "worried", pose="pointR", lookAt=(560, 960),
-                 ch=[("minutes", dict(expr="confused", pose="think"))]),
-         art("sandwich(600, 960, 0.75, -8, 0)"),
-         art("stopwatch(830, 620, 110, t, 0, 1)"),
-         WATER,
-         label("WAIT 30 MIN?", None, y=230, size=96),
-         bg="day", move=("push", 1.08), focus=(540, 1000)),
-    # 1 Nope: he's already in the water, happy
-    shot("Nope", POOL,
-         captain(540, 1560, 1.15, "laugh", ch=[("Nope", dict(pose="cheer"))]),
-         WATER,
-         art("lifeRing(200, 1330, 0.7, t)"),
+    # 0 hook: kid by a height chart with a giant steaming mug
+    shot(0,
+         art("heightChart(300, 1640, 1.0)"),
+         art("guy_at(420, 1640, 0.95, " + KID % "worried" + ")"),
+         art("coffeeMug(640, 1640, 1.05, t, 1)"),
+         captain(900, 1720, 0.85, "curious", lookAt=(500, 1200),
+                 ch=[("growing", dict(pose="shrug", expr="confused"))]),
+         label("COFFEE = SHORT?", None, y=230, size=96),
+         bg="#fff0e0", move=("push", 1.08), focus=(540, 1250)),
+    # 1 Nope
+    shot("Nope",
+         captain(420, 1600, 1.6, "smug", pose="hips"),
+         art("coffeeMug(800, 1600, 0.9, t, 1)"),
          stamp("NOPE", "Nope", y=480),
-         sparkle("Nope", 540, 1250),
-         bg="day", tr="zoom", focus=(540, 1200)),
-    # 2 Red Cross checked: no cases
-    shot("Red",
-         art("newspaper(560, 960, 1.15*k, -4, 'NO CASES', 'FULL STOMACH: SAFE')", at="checked", sfx="clack"),
-         captain(170, 1720, 0.85, "curious", glass=True, lookAt=(560, 900),
-                 ch=[("drowning", dict(pose="pointR", glass=False, expr="surprised"))]),
-         label("RED CROSS CHECKED", "Red", y=230, col="#ffffff"),
-         pop("0", "no", x=880, y=1350, size=200, col="#7ee07a"),
-         bg="paper", tr="wipe", move="push", focus=(560, 1000)),
-    # 3 digestion pulls blood to belly
-    shot("digestion",
-         captain(540, 1650, 1.9, "curious", lookAt=(540, 1350)),
-         art("bloodFlow(540, 1650, 1.9, t, 1)", at="blood", reveal=(540, 1450)),
-         label("BLOOD TO BELLY", "belly", y=230, col="#ff8a3d"),
-         bg="studio", tr="zoom", focus=(540, 1250)),
-    # 4 arms and legs still fine
-    shot("arms",
-         captain(540, 1650, 1.9, "smug", pose="cheer"),
-         art("bloodFlow(540, 1650, 1.9, t, 1)"),
-         check("arms", True, x=200, y=900),
-         check("legs", True, x=880, y=900),
-         label("ARMS & LEGS: FINE", "plenty", y=230, col="#7ee07a"),
-         bg="studio", tr="match", focus=(540, 1250)),
-    # 5 worst case: a little cramp, just float
-    shot("Worst", POOL,
-         captain(540, 1560, 1.15, "worried", ch=[("float", dict(expr="smug", pose="hips"))]),
-         WATER,
-         art("lifeRing(820, 1330, 0.7*k, t)", at="float", reveal=(820, 1330)),
-         pop("CRAMP?", "cramp", x=540, y=640, size=110, col="#ff8a3d", sfx="pop", hit=None),
-         label("JUST FLOAT", "float", y=230),
-         bg="day", tr="whip", move=("push", 1.1), focus=(540, 1250)),
-    # 6 1908 scout handbook
-    shot("rule",
-         art("newspaper(620, 980, 1.1*k, 5, 'SCOUT GUIDE', 'NO SWIM AFTER MEALS')", at="Scout", sfx="clack"),
-         guy(250, 1720, 1.15, "determined", talk=False, pose="pointR", lookAt=(620, 900), body="#6b7a3a", legs="#5a4a2a"),
-         art("rangerHat(250, 1720, 1.15)"),
-         label("1908", "nineteen", y=230, size=110),
-         label("WHERE IT CAME FROM", "rule", y=380, col="#ff8a3d", size=60),
-         bg="paper", tr="wipe", move=("pan", 120)),
-    # 7 real danger: alcohol, not sandwiches
-    shot("real",
-         art("bottle(330, 1420, 1.25*k, '#5a8a3a', 'ALCOHOL', -6)", at="alcohol", sfx="thud", hit=(12, 6)),
-         art("sandwich(770, 1250, 0.85*k, 6, 0)", at="sandwiches"),
-         check("alcohol", False, x=330, y=820),
-         check("sandwiches", True, x=770, y=900),
-         label("REAL DANGER", "danger", y=230, col="#e8413a"),
-         bg="#fff0f4", tr="zoom"),
-    # 8 joke: cannonball, chew first
-    shot("grab", POOL,
-         art("sandwich(450, 960, 0.7, -6, Math.min(1, Math.max(0, (t - T.cut8 - 0.4) / 0.4)))", out="cannonball"),
-         captain(300, 1150, 1.0, "laugh", ch=[("cannonball", dict(pose="jump", x=640, y=1560))]),
-         WATER,
-         pop("CANNONBALL!", "cannonball", x=540, y=560, size=96, col="#ffd23f"),
-         label("CHEW FIRST", "chewing", y=230, col="#7ee07a"),
-         shake("cannonball", amp=14),
-         bg="day", move=("push", 1.1), focus=(540, 1100)),
+         bg="#ffe2ad", tr="zoom", move="push", focus=(540, 1150)),
+    # 2 six-year study: both kids grow the same
+    shot("One",
+         art("calendarPage(820, 620, 0.85*k, 'YEARS', '6', '#4fa3e0', 6)", at="six"),
+         art("heightChart(540, 1660, 1.0)"),
+         art("guy_at(360, 1660, 0.6 + 0.45*Math.min(1, Math.max(0, (t - T.cut2 - 1.2)/3.0)), " + KID % "laugh" + ") + coffeeMug(170, 1660, 0.55, t, 1)"),
+         art("guy_at(720, 1660, 0.6 + 0.45*Math.min(1, Math.max(0, (t - T.cut2 - 1.2)/3.0)), {expr:'laugh', body:'#7ee07a', legs:'#4fa3e0', t})"),
+         label("SAME GROWTH", "grew", y=230, col="#7ee07a"),
+         check("everyone", True, x=540, y=430),
+         bg="day", tr="wipe", focus=(540, 1300)),
+    # 3 calcium: tiny loss, milk fixes it
+    shot("Caffeine",
+         art("bone(540, 900, 1.3, -10, Math.min(1, Math.max(0, (t - T.cut3 - 2.4)/0.8)))"),
+         art("milkCarton(820, 1560, 1.1, 0, Math.min(1, Math.max(0, (t - T.cut3 - 2.2)/0.6)))", at="milk"),
+         art("coffeeMug(300, 1560, 0.9, t, 1)"),
+         pop("-TINY BIT", "tiny", x=540, y=640, size=80, col="#ff8a3d", sfx="pop", hit=None),
+         label("CALCIUM", "calcium", y=230),
+         sparkle("covers", 540, 900),
+         bg="studio", tr="zoom", focus=(540, 1150)),
+    # 4 who started it? a cereal tycoon
+    shot("So",
+         art("cerealBox(540, 1560, 1.3*k, 'FLAKES', '#ffd23f')", at="cereal", sfx="thud", hit=(12, 6)),
+         captain(170, 1720, 0.85, "surprised", glass=True, lookAt=(540, 1200)),
+         label("WHO STARTED IT?", "who", y=230, col="#ff8a3d"),
+         label("A CEREAL TYCOON", "cereal", y=360, size=60),
+         bg="#fff0f4", tr="wipe", move="push", focus=(540, 1250)),
+    # 5 Charles Post, coffee substitute, scary ads
+    shot("Over",
+         *post_guy(220, 1720, 1.0, "smug", ch=[("ads", dict(pose="pointR", lookAt=(650, 900)))]),
+         art("newspaper(650, 960, 1.1*k, -4, 'COFFEE?', 'A NERVE POISON!')", at="ads", sfx="clack"),
+         label("1900s", "hundred", y=230, size=96),
+         label("CHARLES POST", "Charles", y=360, col="#ff8a3d", size=60),
+         shake("poison", amp=12),
+         bg="paper", tr="zoom", move=("pan", 120)),
+    # 6 scary ads, great sales
+    shot("Scary",
+         *post_guy(540, 1640, 1.5, "laugh", pose="cheer"),
+         art("coinRain(t, T.cut6 + 0.6, 540, 1700, 700, 26)", at="Great"),
+         pop("$$$", "sales", x=540, y=600, size=150, col="#7ee07a"),
+         label("SCARY ADS = $$$", "Scary", y=230),
+         bg="#ffe2ad", tr="whip", move="push", focus=(540, 1200)),
+    # 7 the only thing it stunts: sleep
+    shot("only",
+         art("wallClock(800, 620, 120, 90, 0, 1)"),
+         captain(450, 1620, 1.4, "surprised", ch=[("sleep", dict(expr="worried", pose="scared"))]),
+         art("coffeeMug(820, 1620, 0.8, t, 1)"),
+         label("...YOUR SLEEP", "sleep", y=230, col="#5fb8ec", size=90),
+         bg="night", move=("push", 1.12), focus=(540, 1200)),
 ]
