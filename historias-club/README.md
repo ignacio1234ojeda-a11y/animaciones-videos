@@ -23,15 +23,19 @@ El motor (engine/) es compartido; si se cambia algo para este canal, no romper l
 | 2 | 2026-11-29 | La mujer que vivió un año en el ropero de un desconocido (Fukuoka, Japón, 2008) | Alguien vivía en su casa… y él no lo sabía 😱 | videos/ropero-1080p.mp4 (100 s), specs/ropero.py | subido por el usuario (2026-11-30) |
 | 3 | 2026-11-30 | Tadamasa Goto, el jefe de la yakuza que cambió secretos por un hígado (FBI, UCLA 2001) y terminó monje budista | El jefe yakuza que cambió secretos por un hígado 🕵️ | videos/goto-1080p.mp4 (102 s), specs/goto.py | listo — lo sube el usuario (recordatorio 2026-11-30 20:15) |
 | 4 | 2026-12-01 | Victor Lustig, el estafador que vendió la Torre Eiffel (París 1925) y después estafó a Al Capone; murió preso en 1947 | (solo TikTok) | videos/lustig-1080p.mp4 (122 s), specs/lustig.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-01 08:15) |
+| 5 | 2026-12-01 | "Cicerón" / Elyesa Bazna, el mayordomo del embajador británico en Ankara que le vendió secretos a los nazis (1943-44) y cobró con libras falsas de la Operación Bernhard (Sachsenhausen) | (solo TikTok) | videos/cicero-1080p.mp4 (112 s), specs/cicero.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-01 20:15) |
 
 Demanda (chequeo de outliers antes de elegir):
 - #3 Goto: "El jefe yakuza que consiguió un hígado nuevo gracias al FBI" (Conspiraciones Ocultas, 2,3K subs) 26,3K vistas, 2502x (vidIQ outliers, Shorts, es, 2026-11-30).
   Whitey Bulger y Kim Philby: sin outliers en español (solo en inglés) -> descartados por ahora.
 - #4 Lustig: TikTok @datzorvix "¿Sabías que el hombre que vendió la Torre Eiffel intentó venderla otra vez?" 1,1M vistas,
   9,8x su mediana (vidIQ outliers TikTok/IG, es, 2026-12-01). Médico de fertilidad de Indiana: sin outliers en español.
+- #5 Cicerón / Operación Bernhard: TikTok @curiocidades5 "¡Los prisioneros que crearon dinero británico falso perfecto!" 1,1M vistas,
+  44x su mediana (2026-11-06); Lucky Luciano en la guerra: sin outliers propios en español (vidIQ outliers TikTok/IG, es, 2026-12-01).
 
-Caption TikTok #4 (lo sube el usuario; YouTube ya no se usa desde 2026-11-30):
-- "Este hombre vendió la Torre Eiffel… y después estafó a Al Capone 🗼 #historias #historiareal #estafador #alcapone #torreeiffel"
+Captions TikTok (los sube el usuario; YouTube ya no se usa desde 2026-11-30):
+- #4: "Este hombre vendió la Torre Eiffel… y después estafó a Al Capone 🗼 #historias #historiareal #estafador #alcapone #torreeiffel"
+- #5: "Hitler le pagó 300.000 libras a un mayordomo… pero ese dinero escondía un secreto 💷 #historiareal #espionaje #segundaguerramundial #operacionbernhard #historias"
 
 Datos para publicar #3 (los sube el usuario a mano):
 - Título YouTube: "El jefe yakuza que cambió secretos por un hígado 🕵️ #shorts" · categoría 24 · público.
@@ -43,7 +47,8 @@ Datos para publicar #3 (los sube el usuario a mano):
 
 ## Ideas pendientes
 - Otras opciones propuestas: Whitey Bulger (mafioso informante del FBI), Kim Philby (MI6 / espía soviético),
-  médico de fertilidad de Indiana con 94 hijos.
+  médico de fertilidad de Indiana con 94 hijos (los tres sin outliers en español todavía).
+- Con demanda vista en vidIQ (2026-12-01): la caída de Al Capone por impuestos y un traidor (3,4M vistas TikTok, animado).
 
 ## Animación
 Receta completa en historias-club/PROMPT.md (estilo aprobado: historias-club/tests/test-office-1941.png).
