@@ -253,4 +253,8 @@ aftermath: faked death, found years later · loop back to the hook.
   fileFolder (opens to empty pages), doorSign, incense, memoirBook, bg "hospital". Improvement: the spec writes
   `T.cut[anchor]` instead of `T.cutN` and resolves it at the end (see specs/goto.py), so inserting shots never breaks timings;
   every shot ≤ ~4.5 s (split long lines into two shots). `art("''", at=..., sfx="knock(0.9)")` = a sound with no picture.
+- 2026-12-01 video #4 Lustig (122 s, 48 shots, TikTok only): new lib.js pieces eiffelTower (rust/lit), cigar (wear, in WEAR),
+  cashStack, wallSafe (door swings), sheetRope (knotted bedsheets), MAPP PARÍS/AUSTRIA. Lessons: in CAPTIONS_STYLE
+  "historias" label(col=...) is the TAG background (never cream: the text vanishes); anchor a shot on the FIRST word of its
+  line ("Le", "Dos", "día"), not on the key word, or the shot before swallows the line and the new shot lasts ~1 s.
 - Improve one thing per video; note each improvement here in one line.
