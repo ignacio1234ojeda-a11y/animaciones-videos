@@ -4105,7 +4105,7 @@ function cigar(gx, gy, sc) {
     `<rect x="-52" y="-270" width="14" height="22" fill="#c9a24a" stroke="${INK}" stroke-width="3"/><circle cx="-110" cy="-259" r="9" fill="#ff7a2a"/><circle cx="-110" cy="-259" r="4" fill="#ffe08a"/></g>` +
     `<path d="M-124,-252 q-18,-30 4,-52 q20,-22 -2,-50" fill="none" stroke="#d8dbe4" stroke-opacity="0.45" stroke-width="6" stroke-linecap="round"/></g>`;
 }
-// cashStack(x, y, sc, o) bundles of banknotes stacked, (x, y) = bottom centre. o: {n: bundles (1..8), col, band}
+// cashStack(x, y, sc, o) bundles of banknotes stacked, (x, y) = bottom centre. o: {n: bundles (1..8), col, band, sym: '$' | '£'}
 function cashStack(x, y, sc = 1, o = {}) {
   const cnt = o.n || 4, col = o.col || '#7fa86a', band = o.band || '#e8dcc0', dk = mixHex(col, '#000000', 0.3);
   let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
@@ -4113,7 +4113,7 @@ function cashStack(x, y, sc = 1, o = {}) {
     const cx = (i % 2 ? 70 : -70) + (i % 3) * 6, cy = -Math.floor(i / 2) * 58 - 30;
     s += `<rect x="${cx - 120}" y="${cy - 28}" width="240" height="56" rx="6" fill="${col}" stroke="${INK}" stroke-width="6"/>`;
     s += `<path d="M${cx - 112},${cy - 10} L${cx + 112},${cy - 10} M${cx - 112},${cy + 8} L${cx + 112},${cy + 8}" stroke="${dk}" stroke-width="3"/>`;
-    s += `<rect x="${cx - 20}" y="${cy - 28}" width="40" height="56" fill="${band}" stroke="${INK}" stroke-width="5"/><text x="${cx - 80}" y="${cy + 8}" font-family="Poppins" font-weight="800" font-size="30" fill="${dk}">$</text>`;
+    s += `<rect x="${cx - 20}" y="${cy - 28}" width="40" height="56" fill="${band}" stroke="${INK}" stroke-width="5"/><text x="${cx - 80}" y="${cy + 8}" font-family="Poppins" font-weight="800" font-size="30" fill="${dk}">${o.sym || '$'}</text>`;
   }
   return s + `</g>`;
 }
@@ -4204,5 +4204,138 @@ function sofa(x, y, sc = 1, col = '#d9574a') {
   s += celShape({ x: -300, y: -210, w: 600, h: 180, rx: 40 }, col, { sw: 9 });
   s += `<path d="M0,-205 L0,-60" stroke="${dk}" stroke-width="7"/>`;
   s += celShape({ x: -340, y: -280, w: 100, h: 250, rx: 46 }, col, { sw: 9 }) + celShape({ x: 240, y: -280, w: 100, h: 250, rx: 46 }, col, { sw: 9 });
+  return s + `</g>`;
+}
+// ---- Cicero / Operation Bernhard pieces (2026-12-01) ----
+// bowTie(gx, gy, sc, col, bow) valet / butler jacket front on a guy whose body is col: lapels, white shirt, bow tie (wear)
+function bowTie(gx, gy, sc, col = '#ece6d8', bow = '#16161c') {
+  const lt = mixHex(col, '#ffffff', 0.3), dk = mixHex(col, '#000000', 0.35);
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-27,-234 L0,-150 L27,-234 Z" fill="#fbfaf5" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="M-31,-238 L-3,-146 L-42,-192 L-32,-204 Z M31,-238 L3,-146 L42,-192 L32,-204 Z" fill="${lt}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="M-32,-240 L-5,-226 L-32,-210 Z M32,-240 L5,-226 L32,-210 Z" fill="${bow}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><circle cx="0" cy="-226" r="8" fill="${bow}" stroke="${INK}" stroke-width="3"/>`;
+  for (const by of [-122, -94]) s += `<circle cx="0" cy="${by}" r="6" fill="#c9a24a" stroke="${INK}" stroke-width="2.5"/>`;
+  return s + `</g>`;
+}
+// spyCamera(x, y, sc, ang) small 1940s 35 mm camera, no logo; (x, y) = centre. Pair with a light() k-pulse for the flash
+function spyCamera(x, y, sc = 1, ang = 0) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += `<rect x="-96" y="-84" width="44" height="22" rx="4" fill="#9aa2ad" stroke="${INK}" stroke-width="5"/><rect x="50" y="-82" width="38" height="20" rx="4" fill="#9aa2ad" stroke="${INK}" stroke-width="5"/>`;
+  s += celShape({ x: -130, y: -66, w: 260, h: 120, rx: 18 }, '#2a2a30', { sw: 7 });
+  s += `<rect x="-130" y="-66" width="260" height="34" rx="12" fill="#b8bcc4" stroke="${INK}" stroke-width="6"/><rect x="-108" y="-58" width="34" height="18" rx="3" fill="#3a4a5a"/><rect x="70" y="-58" width="30" height="18" rx="3" fill="#3a4a5a"/>`;
+  s += `<circle cx="8" cy="0" r="50" fill="#9aa2ad" stroke="${INK}" stroke-width="7"/><circle cx="8" cy="0" r="34" fill="#1a1d26" stroke="${INK}" stroke-width="5"/><circle cx="-4" cy="-12" r="9" fill="#fff" opacity="0.6"/>`;
+  return s + `</g>`;
+}
+// filmRoll(x, y, sc, ang, len) 35 mm film canister with a strip of negatives pulled out to the right (len px)
+function filmRoll(x, y, sc = 1, ang = 0, len = 260) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += `<rect x="20" y="-46" width="${n(len)}" height="92" fill="#3a2a1e" stroke="${INK}" stroke-width="6"/>`;
+  for (let xx = 34; xx < 20 + len - 14; xx += 30) s += `<rect x="${xx}" y="-38" width="14" height="12" rx="2" fill="#e8dcc0"/><rect x="${xx}" y="26" width="14" height="12" rx="2" fill="#e8dcc0"/>`;
+  for (let xx = 40; xx < 20 + len - 60; xx += 78) s += `<rect x="${xx}" y="-20" width="62" height="40" fill="#6a5040" stroke="#2a1d16" stroke-width="3"/>`;
+  s += celShape({ x: -70, y: -90, w: 110, h: 180, rx: 16 }, '#2f3036', { sw: 7 }) + `<rect x="-56" y="-108" width="82" height="22" rx="6" fill="#9aa2ad" stroke="${INK}" stroke-width="5"/>`;
+  return s + `</g>`;
+}
+// poundNote(x, y, sc, ang, o) old white British banknote (generic, no real logo). o: {val: '£5', col, words: 'LIBRAS ESTERLINAS'}
+function poundNote(x, y, sc = 1, ang = -4, o = {}) {
+  const col = o.col || '#f1ede2', val = o.val || '£5', ink = '#2a2a33';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><rect x="-260" y="-140" width="520" height="280" rx="6" fill="${col}" stroke="${INK}" stroke-width="7"/>`;
+  s += `<rect x="-236" y="-116" width="472" height="232" fill="none" stroke="#8a8478" stroke-width="4"/><rect x="-228" y="-108" width="456" height="216" fill="none" stroke="#b5ad9c" stroke-width="2"/>`;
+  s += `<text x="-200" y="-30" font-family="DejaVu Serif, serif" font-weight="700" font-size="92" fill="${ink}">${val}</text>`;
+  s += `<text x="40" y="-60" text-anchor="middle" font-family="DejaVu Serif, serif" font-style="italic" font-size="30" fill="${ink}">${o.words || 'Libras Esterlinas'}</text>`;
+  s += `<path d="M-40,-10 q20,-18 40,0 t40,0 t40,0 t40,0 t40,0 M-40,24 q20,-18 40,0 t40,0 t40,0 t40,0 M-190,64 q20,-18 40,0 t40,0 t40,0" fill="none" stroke="#5a5650" stroke-width="4"/>`;
+  s += `<path d="M110,60 q16,-34 40,-6 q14,20 34,-12 q10,-14 24,4" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round"/>`;
+  s += `<text x="-200" y="104" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="22" fill="#5a5650">B/224  0${n(48213 + (o.seed || 0))}</text>`;
+  return s + `</g>`;
+}
+// keyMold(x, y, sc, k) wax block with a key imprint; the brass key lifts off as k goes 0..1 (copying a key in secret)
+function keyMold(x, y, sc = 1, k = 1) {
+  const lift = clamp(k);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">` + celShape({ x: -230, y: -110, w: 460, h: 220, rx: 30 }, '#c98a3a', { sw: 8 });
+  s += `<g opacity="${n(lift)}"><circle cx="-120" cy="0" r="46" fill="none" stroke="#8a5a22" stroke-width="16"/><path d="M-74,0 L170,0 M120,0 L120,40 M150,0 L150,30 M90,0 L90,28" stroke="#8a5a22" stroke-width="16" stroke-linecap="round"/></g>`;
+  s += `<g transform="translate(${n(40 * lift)} ${n(-150 * lift)}) rotate(${n(-14 * lift)})"><circle cx="-120" cy="0" r="46" fill="none" stroke="${INK}" stroke-width="26"/><circle cx="-120" cy="0" r="46" fill="none" stroke="#e0b24a" stroke-width="14"/>`;
+  s += `<path d="M-74,0 L170,0 M120,0 L120,40 M150,0 L150,30 M90,0 L90,28" stroke="${INK}" stroke-width="26" stroke-linecap="round"/><path d="M-74,0 L170,0 M120,0 L120,40 M150,0 L150,30 M90,0 L90,28" stroke="#e0b24a" stroke-width="14" stroke-linecap="round"/></g>`;
+  return s + `</g>`;
+}
+// printPress(x, y, sc, t, o) old cylinder printing press, (x, y) = floor centre: flywheel spins, notes slide out to the right.
+// o: {on: 0..1 speed, note: banknote fill colour}
+function printPress(x, y, sc = 1, t = 0, o = {}) {
+  const on = o.on === undefined ? 1 : o.on, a = t * 2.4 * on, col = o.note || '#f1ede2';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-230,0 L-200,-200 M230,0 L200,-200" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="M-230,0 L-200,-200 M230,0 L200,-200" stroke="#4a4f58" stroke-width="12" stroke-linecap="round"/>`;
+  s += celShape({ x: -250, y: -330, w: 500, h: 150, rx: 14 }, '#4a4f58', { sw: 8 });
+  s += `<rect x="200" y="-250" width="200" height="22" rx="6" fill="#6a6f78" stroke="${INK}" stroke-width="5"/>`;
+  for (let i = 0; i < 3; i++) {
+    const u = ((t * 0.7 * on + i / 3) % 1), nx = 150 + u * 220;
+    s += `<g opacity="${n(Math.min(1, (1 - u) * 4))}"><rect x="${n(nx - 70)}" y="-270" width="140" height="40" rx="3" fill="${col}" stroke="${INK}" stroke-width="4"/><text x="${n(nx - 56)}" y="-240" font-family="DejaVu Serif, serif" font-weight="700" font-size="24" fill="#2a2a33">£</text></g>`;
+  }
+  s += `<g transform="translate(40 -330)"><circle r="78" fill="#6a6f78" stroke="${INK}" stroke-width="8"/><g transform="rotate(${n(a * 57.3)})"><path d="M-70,0 L70,0 M0,-70 L0,70" stroke="#3a3f47" stroke-width="10"/></g><circle r="18" fill="#9aa2ad" stroke="${INK}" stroke-width="5"/></g>`;
+  s += `<g transform="translate(-170 -230)"><circle r="96" fill="none" stroke="${INK}" stroke-width="24"/><circle r="96" fill="none" stroke="#7a7f88" stroke-width="12"/><g transform="rotate(${n(-a * 40)})">`;
+  for (let k = 0; k < 6; k++) s += `<path d="M0,0 L${n(92 * Math.cos(k * 1.047))},${n(92 * Math.sin(k * 1.047))}" stroke="${INK}" stroke-width="10"/>`;
+  s += `</g><circle r="16" fill="#9aa2ad" stroke="${INK}" stroke-width="5"/></g>`;
+  return s + `</g>`;
+}
+// barbedWire(y, x0, x1, sc) camp fence: wooden posts every 240 px, four wires with barbs; (y) = post feet
+function barbedWire(y, x0 = -200, x1 = 1280, sc = 1) {
+  let s = '';
+  for (let x = x0; x <= x1; x += 240 * sc) s += `<rect x="${n(x - 12 * sc)}" y="${n(y - 520 * sc)}" width="${n(24 * sc)}" height="${n(520 * sc)}" fill="#4a3a2c" stroke="${INK}" stroke-width="5"/>`;
+  for (let i = 0; i < 4; i++) {
+    const yy = y - (110 + i * 120) * sc;
+    s += `<path d="M${x0},${n(yy)} L${x1},${n(yy)}" stroke="#9aa2ad" stroke-width="${n(4 * sc)}"/>`;
+    let b = ''; for (let x = x0 + 40; x < x1; x += 60 * sc) b += `M${n(x - 8 * sc)},${n(yy - 8 * sc)} l${n(16 * sc)},${n(16 * sc)} M${n(x + 8 * sc)},${n(yy - 8 * sc)} l${n(-16 * sc)},${n(16 * sc)} `;
+    s += `<path d="${b}" stroke="#9aa2ad" stroke-width="${n(3.5 * sc)}"/>`;
+  }
+  return s;
+}
+// watchTower(x, y, sc) wooden guard tower on stilts with a hut, (x, y) = feet centre; lamp at ~(x, y - 760*sc)
+function watchTower(x, y, sc = 1) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-110,0 L-70,-640 M110,0 L70,-640 M-100,-160 L90,-380 M100,-160 L-90,-380 M-90,-380 L80,-600 M90,-380 L-80,-600" stroke="${INK}" stroke-width="18" stroke-linecap="round"/><path d="M-110,0 L-70,-640 M110,0 L70,-640" stroke="#5a4636" stroke-width="10"/>`;
+  s += celShape({ x: -130, y: -820, w: 260, h: 190, rx: 6 }, '#5a4636', { sw: 8 }) + `<rect x="-100" y="-790" width="200" height="70" fill="#1a1d26" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-160,-820 L0,-900 L160,-820 Z" fill="#3a2e24" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><circle cx="0" cy="-760" r="20" fill="#fff0c0" stroke="${INK}" stroke-width="5"/>`;
+  return s + `</g>`;
+}
+// mapEast(t, o) sepia map of central/eastern Europe, Turkey and the Middle East (Berlin -> Tehran). o: {only: [...], arrows:
+// [[from, to, t0, t1]], ping: [[name, t0]] (expanding ring), dim: 0..1}. Places live in MAPE (add more with MAPE['X'] = [x, y]).
+const MAPE = { 'BERLÍN': [211, 647], 'MÚNICH': [177, 757], 'ANKARA': [576, 962], 'ESTAMBUL': [503, 935], 'TEHERÁN': [922, 1067], 'EL CAIRO': [544, 1210] };
+function mapEast(t, o = {}) {
+  const P = (lon, lat) => `${n(110 + (lon - 8) * 18.7)},${n(1260 - (lat - 28) * 25)}`;
+  const poly = (pts) => 'M' + pts.map(([a, b]) => P(a, b)).join(' L') + ' Z';
+  const sea = '#9fb8bc', land = '#d2bf8e', edge = '#7a6a4e';
+  let s = `<rect x="110" y="380" width="860" height="1060" rx="10" fill="${land}" stroke="${INK}" stroke-width="8"/>`;
+  const seas = [
+    [[8, 44], [10, 44.2], [12.5, 42], [15.5, 40.2], [18.5, 40.2], [16, 41.8], [13.5, 43.6], [12.4, 45.6], [13.8, 45.6], [17, 43.2], [19.5, 41.8], [20, 39.6], [22.4, 36.8], [24, 38.4], [23, 40.4], [26.2, 40.8], [26.4, 39], [27.2, 37], [29, 36.6], [32, 36.2], [36, 36.6], [35.4, 33], [34.2, 31.2], [32, 31.1], [30, 31.4], [25, 31.8], [20, 30.6], [15, 32.6], [11, 33.6], [10, 37], [8, 37.4]],
+    [[28, 41.3], [28.5, 43.5], [29.6, 45.2], [31, 46.6], [33.4, 46], [33.6, 44.4], [36.5, 45.3], [39.6, 47], [38, 44.6], [41.6, 41.5], [37, 41.1], [33, 42], [30, 41.2]],
+    [[47, 46], [50, 47], [53, 46.6], [53, 42], [54, 40], [53.6, 37], [50.6, 36.8], [49, 38.4], [49.6, 40.4], [48, 42], [47.4, 44]],
+    [[32.4, 29.9], [34.6, 28], [35.6, 24], [37, 20.8], [38.6, 20.8], [36.2, 24.2], [34.9, 28.6], [33, 30]],
+    [[47.8, 30], [50.2, 29.2], [51.6, 27.6], [54, 24.6], [54, 20.8], [56, 20.8], [56, 26.6], [52, 27.4], [49, 28.6]],
+    [[8, 53.6], [8.8, 55], [8.2, 57], [10.6, 57.8], [12.4, 56], [10.8, 54.6], [14, 54], [19, 54.6], [21.2, 55.6], [21, 57.2], [23.4, 59.4], [30, 60], [23, 60.4], [21, 61.6], [17.4, 61.4], [19, 59.4], [16.4, 56.4], [12.6, 56.2], [11, 58], [8, 58.6]],
+  ];
+  for (const p of seas) s += `<path d="${poly(p)}" fill="${sea}" stroke="${edge}" stroke-width="5" stroke-linejoin="round"/>`;
+  for (const [txt, lon, lat] of [['ALEMANIA', 11, 51], ['TURQUÍA', 34, 39], ['IRÁN', 52, 33], ['EGIPTO', 29, 27]])
+    s += `<text x="${P(lon, lat).split(',')[0]}" y="${P(lon, lat).split(',')[1]}" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="26" fill="#7a6a4e" letter-spacing="4">${txt}</text>`;
+  for (const [nm, [px, py]] of Object.entries(MAPE)) {
+    if (o.only && !o.only.includes(nm)) continue;
+    s += `<circle cx="${px}" cy="${py}" r="11" fill="#3a2f25"/><text x="${px + (px > 800 ? -18 : 18)}" y="${py - 16}" text-anchor="${px > 800 ? 'end' : 'start'}" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="32" fill="#2a2420">${nm}</text>`;
+  }
+  for (const [nm, t0] of o.ping || []) {
+    if (t < t0) continue;
+    const [px, py] = MAPE[nm], u = ((t - t0) % 1.2) / 1.2;
+    s += `<circle cx="${px}" cy="${py}" r="${n(14 + 70 * u)}" fill="none" stroke="#2a2420" stroke-width="${n(7 * (1 - u))}" opacity="${n(1 - u)}"/>`;
+  }
+  for (const [a, b, t0, t1, col] of o.arrows || []) {
+    const [p, q] = [MAPE[a], MAPE[b]], u = clamp((t - t0) / Math.max(0.05, t1 - t0));
+    if (u <= 0) continue;
+    const mx = (p[0] + q[0]) / 2 + (q[1] - p[1]) * 0.25, my = (p[1] + q[1]) / 2 - (q[0] - p[0]) * 0.25, L = Math.hypot(q[0] - p[0], q[1] - p[1]) * 1.15, c = col || '#1c1c1e';
+    s += `<path d="M${p[0]},${p[1]} Q${n(mx)},${n(my)} ${q[0]},${q[1]}" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${n(L * u)} ${n(L)}"/>`;
+    if (u >= 1) { const ang = Math.atan2(q[1] - my, q[0] - mx); s += `<path d="M${q[0]},${q[1]} l${n(-34 * Math.cos(ang - 0.45))},${n(-34 * Math.sin(ang - 0.45))} M${q[0]},${q[1]} l${n(-34 * Math.cos(ang + 0.45))},${n(-34 * Math.sin(ang + 0.45))}" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`; }
+  }
+  return s;
+}
+// buildingSketch(x, y, sc, label, k) blueprint-style drawing of a small hotel, drawn in as k goes 0..1, (x, y) = base centre
+function buildingSketch(x, y, sc = 1, label = 'HOTEL', k = 1) {
+  const L = 4200, u = clamp(k), ln = '#2a4a6a';
+  let d = 'M-260,0 L260,0 L260,-560 L-260,-560 Z M-300,-560 L0,-700 L300,-560 M-50,0 L-50,-130 L50,-130 L50,0 ';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) d += `M${-210 + c * 116},${-220 - r * 120} h70 v70 h-70 Z `;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="${d}" fill="none" stroke="${ln}" stroke-width="7" stroke-linejoin="round" stroke-dasharray="${n(L * u)} ${L}"/>`;
+  s += `<rect x="-130" y="-640" width="260" height="56" fill="none" stroke="${ln}" stroke-width="5" opacity="${n(u)}"/><text x="0" y="-600" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="40" fill="${ln}" opacity="${n(u)}">${label}</text>`;
   return s + `</g>`;
 }

@@ -257,4 +257,8 @@ aftermath: faked death, found years later · loop back to the hook.
   cashStack, wallSafe (door swings), sheetRope (knotted bedsheets), MAPP PARÍS/AUSTRIA. Lessons: in CAPTIONS_STYLE
   "historias" label(col=...) is the TAG background (never cream: the text vanishes); anchor a shot on the FIRST word of its
   line ("Le", "Dos", "día"), not on the key word, or the shot before swallows the line and the new shot lasts ~1 s.
+- 2026-12-01 video #5 Cicerón (112 s, 46 shots, TikTok only): new lib.js pieces bowTie (wear, in WEAR), spyCamera, filmRoll,
+  poundNote, keyMold, printPress, barbedWire, watchTower, buildingSketch, mapEast (Berlín -> Teherán/El Cairo map with MAPE places,
+  ping rings and arrows); cashStack({sym: '£'}). Lesson: anchors match by PREFIX ("Lo" hits "los"): pick an anchor no word between
+  the previous shot's start and it begins with (here "que").
 - Improve one thing per video; note each improvement here in one line.
