@@ -4145,3 +4145,64 @@ function sheetRope(x, y, len = 900, t = 0, o = {}) {
   return s;
 }
 MAPP['PARÍS'] = [640, 1010]; MAPP['AUSTRIA'] = [930, 1070];
+// ---- TV-eyes myth pieces (2026-12-01) ----
+// retroTV(x, y, sc, t, o) 1960s wooden console TV on legs with rabbit-ear antenna, (x, y) = floor centre.
+// o: {screen:'cartoon'|'static'|'off'|'tired', xray: 0..1 green X-ray rays leaking out, glow: 0..1 screen glow, shake: 0..1}
+function retroTV(x, y, sc = 1, t = 0, o = {}) {
+  const sh = (o.shake || 0) * 6 * Math.sin(t * 40), xr = clamp(o.xray || 0), gl = o.glow === undefined ? 0.6 : o.glow;
+  let s = `<g transform="translate(${n(x + sh)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-150,-60 L-180,0 M150,-60 L180,0" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>`;
+  s += `<path d="M-30,-470 L-150,-640 M30,-470 L150,-650" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><circle cx="-150" cy="-640" r="13" fill="#c9cdd4" stroke="${INK}" stroke-width="6"/><circle cx="150" cy="-650" r="13" fill="#c9cdd4" stroke="${INK}" stroke-width="6"/>`;
+  s += `<ellipse cx="0" cy="-468" rx="60" ry="22" fill="#3a3330" stroke="${INK}" stroke-width="7"/>`;
+  if (xr > 0) {
+    for (let i = 0; i < 9; i++) {
+      const a = -Math.PI / 2 + (i - 4) * 0.36, ph = (t * 1.4 + i * 0.37) % 1, r0 = 230 + ph * 260 * xr;
+      s += `<path d="M${n(Math.cos(a) * r0)},${n(-270 + Math.sin(a) * r0 * 0.8)} l${n(Math.cos(a) * 60)},${n(Math.sin(a) * 48)}" stroke="#7dff6a" stroke-width="12" stroke-linecap="round" opacity="${n(xr * (1 - ph))}"/>`;
+    }
+    s += `<ellipse cx="0" cy="-270" rx="${n(300 + 40 * Math.sin(t * 9))}" ry="${n(250 + 30 * Math.sin(t * 9))}" fill="#7dff6a" opacity="${n(0.18 * xr)}"/>`;
+  }
+  s += celShape({ x: -250, y: -470, w: 500, h: 420, rx: 34 }, '#9a6a3e', { sw: 10 });
+  s += `<path d="M-230,-120 L230,-120" stroke="#6e4a2a" stroke-width="6"/>`;
+  for (let i = 0; i < 6; i++) s += `<rect x="${-210 + i * 26}" y="-104" width="12" height="40" rx="5" fill="#6e4a2a"/>`;
+  s += `<circle cx="150" cy="-86" r="22" fill="#e9dcc2" stroke="${INK}" stroke-width="6"/><circle cx="205" cy="-86" r="16" fill="#e9dcc2" stroke="${INK}" stroke-width="6"/>`;
+  s += `<rect x="-210" y="-440" width="420" height="300" rx="60" fill="#1b2230" stroke="${INK}" stroke-width="9"/>`;
+  const scr = o.screen || 'cartoon', id = uid('tvc');
+  s += `<defs><clipPath id="${id}"><rect x="-196" y="-426" width="392" height="272" rx="52"/></clipPath></defs><g clip-path="url(#${id})">`;
+  if (scr === 'cartoon') {
+    s += `<rect x="-200" y="-430" width="400" height="280" fill="#8fd3ff" opacity="${n(0.5 + gl * 0.5)}"/><rect x="-200" y="-220" width="400" height="80" fill="#6cc46a"/>`;
+    const bx = 60 * Math.sin(t * 3), by = -Math.abs(Math.sin(t * 6)) * 60;
+    s += `<circle cx="${n(bx)}" cy="${n(-250 + by)}" r="40" fill="#ff7b54" stroke="${INK}" stroke-width="5"/><circle cx="${n(bx - 12)}" cy="${n(-258 + by)}" r="6" fill="${INK}"/><circle cx="${n(bx + 12)}" cy="${n(-258 + by)}" r="6" fill="${INK}"/><path d="M${n(bx - 14)},${n(-238 + by)} Q${n(bx)},${n(-226 + by)} ${n(bx + 14)},${n(-238 + by)}" fill="none" stroke="${INK}" stroke-width="5"/>`;
+  } else if (scr === 'static') {
+    s += `<rect x="-200" y="-430" width="400" height="280" fill="#9aa3ad"/>`;
+    for (let i = 0; i < 70; i++) { const r = rng(i * 7 + Math.floor(t * 20)); s += `<rect x="${n(-200 + r() * 400)}" y="${n(-430 + r() * 280)}" width="${n(10 + r() * 40)}" height="6" fill="${r() > 0.5 ? '#fff' : '#3a3f47'}"/>`; }
+  } else if (scr === 'xray') {
+    s += `<rect x="-200" y="-430" width="400" height="280" fill="#1f4a2a"/><text x="0" y="-262" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="88" fill="#7dff6a">☢</text>`;
+  }
+  s += `<path d="M-170,-410 Q-120,-428 -60,-414" stroke="#fff" stroke-width="10" fill="none" opacity="0.45" stroke-linecap="round"/></g>`;
+  if (gl > 0 && scr !== 'off') s += `<rect x="-210" y="-440" width="420" height="300" rx="60" fill="#bfe9ff" opacity="${n(0.08 * gl)}"/>`;
+  return s + `</g>`;
+}
+// eyeChart(x, y, sc, o) Snellen eye chart on a stand board, (x, y) = top centre. o: {hi: row index to highlight 0..6, ok: green tick rows}
+function eyeChart(x, y, sc = 1, o = {}) {
+  const rows = ['E', 'F P', 'T O Z', 'L P E D', 'P E C F D', 'E D F C Z P', 'F E L O P Z D'];
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">` + celShape({ x: -210, y: 0, w: 420, h: 620, rx: 16 }, '#fbfaf3', { sw: 9 });
+  let yy = 120;
+  rows.forEach((r, i) => {
+    const fs = 110 - i * 14;
+    if (o.hi === i) s += `<rect x="-190" y="${n(yy - fs * 0.85)}" width="380" height="${n(fs * 1.05)}" rx="10" fill="#ffd23f" opacity="0.7"/>`;
+    s += `<text x="0" y="${n(yy)}" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="${fs}" fill="${INK}" letter-spacing="${n(6 - i)}">${r}</text>`;
+    yy += fs * 0.8 + 14;
+  });
+  return s + `</g>`;
+}
+// sofa(x, y, sc, col) comfy couch, (x, y) = floor centre, seat top ~ y-210*sc
+function sofa(x, y, sc = 1, col = '#d9574a') {
+  const dk = mixHex(col, '#000000', 0.25);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-260,-40 L-270,0 M260,-40 L270,0" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>`;
+  s += celShape({ x: -280, y: -380, w: 560, h: 230, rx: 50 }, dk, { sw: 9 });
+  s += celShape({ x: -300, y: -210, w: 600, h: 180, rx: 40 }, col, { sw: 9 });
+  s += `<path d="M0,-205 L0,-60" stroke="${dk}" stroke-width="7"/>`;
+  s += celShape({ x: -340, y: -280, w: 100, h: 250, rx: 46 }, col, { sw: 9 }) + celShape({ x: 240, y: -280, w: 100, h: 250, rx: 46 }, col, { sw: 9 });
+  return s + `</g>`;
+}

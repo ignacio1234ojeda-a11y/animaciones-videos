@@ -31,7 +31,7 @@ def lookup(w):
     return None
 
 
-MANUAL = {"MRI": "ˌɛmˌɑɹˈI", "Mauna": "mˈWnə", "mumia": "mˈumiə", "mummies": "mˈʌmiz", "Archibald": "ˈɑɹʧəbˌɔld", "Bennett": "bˈɛnət", "thirties": "θˈɜɹtiz", "celebrities": "səlˈɛbɹətiz", "Rutgers": "ɹˈʌtɡəɹz"}
+MANUAL = {"MRI": "ˌɛmˌɑɹˈI", "Mauna": "mˈWnə", "mumia": "mˈumiə", "mummies": "mˈʌmiz", "Archibald": "ˈɑɹʧəbˌɔld", "Bennett": "bˈɛnət", "thirties": "θˈɜɹtiz", "celebrities": "səlˈɛbɹətiz", "Rutgers": "ɹˈʌtɡəɹz", "TV": "tˌivˈi", "TVs": "tˌivˈiz"}
 
 
 def word_ph(w):
