@@ -4339,3 +4339,124 @@ function buildingSketch(x, y, sc = 1, label = 'HOTEL', k = 1) {
   s += `<rect x="-130" y="-640" width="260" height="56" fill="none" stroke="${ln}" stroke-width="5" opacity="${n(u)}"/><text x="0" y="-600" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="40" fill="${ln}" opacity="${n(u)}">${label}</text>`;
   return s + `</g>`;
 }
+// ---- Added 2026-12-01 (bumblebee flight myth) ----
+// bumbleBee(x, y, sc, t, o) chubby cartoon bumblebee, (x, y) = body centre, faces right (~420*sc wide).
+// o: {mood:'happy'|'worried'|'smug'|'dizzy'|'surprised', wing:'blur'|'stiff'|'sweep', flip, hover (0..1, default 1)}
+function bumbleBee(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const hv = o.hover === undefined ? 1 : o.hover, yy = y + hv * 14 * Math.sin(t * 5.5), mood = o.mood || 'happy', wm = o.wing || 'blur';
+  let s = `<g transform="translate(${n(x)} ${n(yy)}) scale(${n(o.flip ? -sc : sc)} ${n(sc)})">`;
+  // back wing
+  const wing = (ax, ay, ang, op, big) => `<ellipse cx="${n(ax - 40 * big)}" cy="${n(ay - 80 * big)}" rx="${n(50 * big)}" ry="${n(92 * big)}" transform="rotate(${n(ang)} ${n(ax)} ${n(ay)})" fill="#dff3ff" fill-opacity="${n(0.75 * op)}" stroke="${INK}" stroke-opacity="${n(op)}" stroke-width="7"/>`;
+  const wings = (front) => {
+    const ax = front ? 10 : -20, ay = -92, big = front ? 1 : 0.9;
+    if (wm === 'stiff') return wing(ax, ay, front ? 12 : -4, 1, big);
+    if (wm === 'sweep') { const a = 38 * Math.sin(t * 7 + (front ? 0 : 0.5)), tw = 1 - 0.35 * Math.abs(Math.cos(t * 7)); return `<g transform="translate(${n(ax)} ${n(ay)}) scale(${n(tw)} 1) translate(${n(-ax)} ${n(-ay)})">${wing(ax, ay, a, 1, big)}</g>`; }
+    let w = ''; for (let i = 0; i < 4; i++) w += wing(ax, ay, -30 + i * 22 + 8 * Math.sin(t * 60 + i), i === 1 ? 0.9 : 0.35, big);
+    return w;
+  };
+  s += wings(false);
+  // legs
+  for (let i = 0; i < 3; i++) { const lx = -70 + i * 55; s += `<path d="M${lx},90 q${-8 + 4 * Math.sin(t * 6 + i)},40 ${-20 + i * 6},52" stroke="${INK}" stroke-width="10" fill="none" stroke-linecap="round"/>`; }
+  // stinger
+  s += `<path d="M-185,10 L-235,22 L-182,40 Z" fill="#3a2f2a" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  // body with stripes
+  const id = uid('bee');
+  s += `<defs><clipPath id="${id}"><ellipse cx="-30" cy="18" rx="160" ry="112"/></clipPath></defs>`;
+  s += celShape({ cx: -30, cy: 18, rx: 160, ry: 112 }, '#ffc928', { sw: 9 });
+  s += `<g clip-path="url(#${id})"><rect x="-120" y="-100" width="46" height="240" fill="#2a2320" transform="rotate(8 -97 18)"/><rect x="-30" y="-100" width="48" height="240" fill="#2a2320" transform="rotate(6 -6 18)"/><rect x="62" y="-100" width="40" height="240" fill="#2a2320" transform="rotate(4 82 18)"/>`;
+  s += `<ellipse cx="-50" cy="-40" rx="70" ry="28" fill="#fff" opacity="0.25"/></g><ellipse cx="-30" cy="18" rx="160" ry="112" fill="none" stroke="${INK}" stroke-width="9"/>`;
+  // fuzz on top
+  for (let i = 0; i < 7; i++) s += `<path d="M${-140 + i * 36},${-78 - 10 * Math.sin(i)} q6,-14 12,0" stroke="${INK}" stroke-width="5" fill="none"/>`;
+  // head
+  s += celShape({ cx: 135, cy: -6, r: 82 }, '#2a2320', { sw: 9, shade: 'rgba(0,0,0,0.25)' });
+  // antennae
+  const aw = 6 * Math.sin(t * 4);
+  s += `<path d="M120,-80 Q110,-150 ${n(80 + aw)},-175 M160,-76 Q190,-150 ${n(215 + aw)},-165" stroke="${INK}" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="${n(80 + aw)}" cy="-175" r="14" fill="#2a2320"/><circle cx="${n(215 + aw)}" cy="-165" r="14" fill="#2a2320"/>`;
+  // face
+  const ey = mood === 'dizzy' ? 0 : 1, er = mood === 'surprised' ? 30 : 26;
+  [[118, -22], [170, -24]].forEach(([ex, eyy], i) => {
+    s += `<circle cx="${ex}" cy="${eyy}" r="${er}" fill="#fff" stroke="${INK}" stroke-width="5"/>`;
+    if (mood === 'dizzy') s += `<path d="M${ex - 12},${eyy} a12,12 0 1,1 12,12 a6,6 0 1,1 -6,-6" stroke="${INK}" stroke-width="5" fill="none"/>`;
+    else s += `<circle cx="${ex + 7}" cy="${eyy + 3}" r="${mood === 'surprised' ? 10 : 13}" fill="${INK}"/><circle cx="${ex + 11}" cy="${eyy - 2}" r="4" fill="#fff"/>`;
+    if (mood === 'worried') s += `<path d="M${ex - 22},${eyy - 34 + (i ? -8 : 0)} L${ex + 18},${eyy - 34 + (i ? 0 : -8)}" stroke="#ffc928" stroke-width="7" stroke-linecap="round"/>`;
+    if (mood === 'smug') s += `<path d="M${ex - 26},${eyy - 8} L${ex + 26},${eyy - 8}" stroke="#2a2320" stroke-width="16"/>`;
+  });
+  s += `<circle cx="104" cy="22" r="13" fill="#ff8aa0" opacity="0.8"/><circle cx="196" cy="20" r="13" fill="#ff8aa0" opacity="0.8"/>`;
+  const m = { happy: 'M128,30 Q150,52 172,30', smug: 'M130,36 Q156,46 176,28', worried: 'M130,44 Q150,30 172,44', dizzy: 'M128,40 q11,-10 22,0 q11,10 22,0', surprised: '' }[mood] || 'M128,30 Q150,52 172,30';
+  s += m ? `<path d="${m}" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/>` : `<ellipse cx="150" cy="40" rx="12" ry="16" fill="#fff"/>`;
+  s += wings(true);
+  return s + `</g>`;
+}
+// propPlane(x, y, sc, t, o) small cartoon propeller plane side view, faces right, (x, y) = fuselage centre (~620*sc wide).
+// o: {col, stiff: draws a dashed 'STIFF' highlight around the wing}
+function propPlane(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const col = o.col || '#e8413a';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)}) rotate(${n(2 * Math.sin(t * 2))})">`;
+  s += celShape({ d: 'M-300,-40 L-330,-150 L-250,-150 L-200,-50 Z', size: 50 }, mixHex(col, '#000000', 0.15), { sw: 8 });
+  s += celShape({ d: 'M-310,-30 Q-280,-75 -100,-80 L200,-75 Q300,-60 300,0 Q300,55 200,65 L-100,60 Q-280,50 -310,-30 Z', size: 70 }, col, { sw: 9 });
+  for (let i = 0; i < 3; i++) s += `<circle cx="${-40 + i * 80}" cy="-20" r="24" fill="#bfe6ff" stroke="${INK}" stroke-width="6"/>`;
+  s += `<path d="M300,-40 Q340,0 300,40" fill="#cfd6df" stroke="${INK}" stroke-width="7"/>`;
+  const pr = 70 * Math.abs(Math.cos(t * 30));
+  s += `<ellipse cx="345" cy="0" rx="10" ry="${n(Math.max(12, pr))}" fill="#3a3f47" stroke="${INK}" stroke-width="5"/><ellipse cx="345" cy="0" rx="8" ry="90" fill="#9aa3ad" opacity="0.25"/>`;
+  s += celShape({ d: 'M-90,20 L120,20 L60,120 L-150,120 Z', size: 50 }, '#fbfbf7', { sw: 8 });
+  if (o.stiff) s += `<path d="M-110,0 L150,0 L80,145 L-180,145 Z" fill="none" stroke="#ffd23f" stroke-width="8" stroke-dasharray="20 14"/>`;
+  return s + `</g>`;
+}
+// vortexSwirl(x, y, sc, t, col) mini tornado / leading-edge vortex: spinning spiral (~260*sc wide)
+function vortexSwirl(x, y, sc = 1, t = 0, col = '#8fd3ff') {
+  if (sc <= 0.01) return '';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  for (let j = 0; j < 3; j++) {
+    let d = '';
+    for (let i = 0; i <= 40; i++) { const u = i / 40, a = u * 9 + t * 7 + j * 2.1, r = 20 + u * 120; d += (i ? 'L' : 'M') + n(Math.cos(a) * r) + ',' + n(Math.sin(a) * r * 0.55); }
+    s += `<path d="${d}" stroke="${INK}" stroke-width="${12 - j * 2}" fill="none" stroke-linecap="round" opacity="0.9"/><path d="${d}" stroke="${col}" stroke-width="${7 - j * 2}" fill="none" stroke-linecap="round"/>`;
+  }
+  return s + `</g>`;
+}
+// flower(x, y, sc, t, col) daisy on a stem, (x, y) = ground point, head ~ y-330*sc
+function flower(x, y, sc = 1, t = 0, col = '#ff8ac0') {
+  if (sc <= 0.01) return '';
+  const sw = 6 * Math.sin(t * 2 + x);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M0,0 Q${n(-20 + sw)},-170 ${n(sw)},-330" stroke="#3f8f3a" stroke-width="16" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M-6,-120 q-70,-40 -90,10 q60,20 90,-10 Z" fill="#6cc46a" stroke="${INK}" stroke-width="6"/>`;
+  s += `<g transform="translate(${n(sw)} -330) rotate(${n(sw * 2)})">`;
+  for (let i = 0; i < 8; i++) s += `<ellipse cx="0" cy="-58" rx="30" ry="52" transform="rotate(${i * 45})" fill="${col}" stroke="${INK}" stroke-width="6"/>`;
+  s += celShape({ cx: 0, cy: 0, r: 40 }, '#ffd23f', { sw: 7 }) + `</g></g>`;
+  return s;
+}
+// chalkboard(x, y, sc, lines, cross) green board with chalk lines (array of strings), (x, y) = centre (~700*sc wide);
+// cross 0..1 draws a big red X over it.
+function chalkboard(x, y, sc = 1, lines = [], cross = 0) {
+  if (sc <= 0.01) return '';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">` + celShape({ x: -360, y: -230, w: 720, h: 460, rx: 14 }, '#a8743e', { sw: 9 });
+  s += `<rect x="-330" y="-200" width="660" height="400" rx="8" fill="#2f5b46" stroke="${INK}" stroke-width="6"/>`;
+  lines.forEach((l, i) => { s += `<text x="-300" y="${-130 + i * 78}" font-family="Poppins" font-weight="700" font-size="54" fill="#f4f1e6" opacity="0.92">${l}</text>`; });
+  if (cross > 0) {
+    const c = clamp(cross * 2), c2 = clamp(cross * 2 - 1);
+    s += `<path d="M-290,-170 L${n(-290 + 580 * c)},${n(-170 + 340 * c)}" stroke="#e8413a" stroke-width="30" stroke-linecap="round"/>`;
+    if (c2 > 0) s += `<path d="M290,-170 L${n(290 - 580 * c2)},${n(-170 + 340 * c2)}" stroke="#e8413a" stroke-width="30" stroke-linecap="round"/>`;
+  }
+  return s + `</g>`;
+}
+// robotWing(x, y, sc, t, o) giant robot arm flapping a wing inside a tank of oil, (x, y) = tank floor centre (~600*sc wide, ~760*sc tall).
+// o: {swirl: 0..1 shows a vortex over the wing}
+function robotWing(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-300" y="-560" width="600" height="560" rx="20" fill="#f2c76b" fill-opacity="0.55" stroke="${INK}" stroke-width="10"/>`;
+  s += `<path d="M-300,-500 Q0,${n(-520 + 8 * Math.sin(t * 3))} 300,-500" stroke="#c99a3a" stroke-width="8" fill="none"/>`;
+  // arm from above
+  s += celShape({ x: -60, y: -760, w: 120, h: 90, rx: 14 }, '#9aa3ad', { sw: 8 });
+  const a = 40 * Math.sin(t * 3.2), rad = a * D2R, jx = Math.sin(rad) * 230, jy = -670 + Math.cos(rad) * 230;
+  s += `<path d="M0,-680 L${n(jx)},${n(jy)}" stroke="${INK}" stroke-width="44" stroke-linecap="round"/><path d="M0,-680 L${n(jx)},${n(jy)}" stroke="#cfd6df" stroke-width="30" stroke-linecap="round"/>`;
+  s += `<circle cx="0" cy="-680" r="26" fill="#3a3f47" stroke="${INK}" stroke-width="6"/><circle cx="${n(jx)}" cy="${n(jy)}" r="22" fill="#3a3f47" stroke="${INK}" stroke-width="6"/>`;
+  const tw = 1 - 0.5 * Math.abs(Math.cos(t * 3.2));
+  s += `<g transform="translate(${n(jx)} ${n(jy)}) rotate(${n(-a * 0.6)}) scale(${n(tw)} 1)"><ellipse cx="0" cy="130" rx="70" ry="140" fill="#dff3ff" fill-opacity="0.85" stroke="${INK}" stroke-width="9"/><path d="M0,20 L0,250 M0,120 L-40,200 M0,120 L40,200" stroke="#9bc7e0" stroke-width="6"/></g>`;
+  if (o.swirl) s += `<g opacity="${n(clamp(o.swirl))}">` + vortexSwirl(jx + 110, jy + 60, 1.0, t, '#ffd23f') + `</g>`;
+  // bubbles
+  for (let i = 0; i < 6; i++) { const ph = (t * 0.4 + i / 6) % 1; s += `<circle cx="${-240 + i * 90}" cy="${n(-20 - ph * 460)}" r="${8 + (i % 3) * 4}" fill="none" stroke="#fff" stroke-width="4" opacity="${n(1 - ph)}"/>`; }
+  s += `<rect x="-300" y="-560" width="600" height="560" rx="20" fill="none" stroke="${INK}" stroke-width="10"/><path d="M-260,-520 L-260,-60" stroke="#fff" stroke-width="12" opacity="0.4" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
