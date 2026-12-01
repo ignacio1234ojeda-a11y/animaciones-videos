@@ -4081,3 +4081,67 @@ function breadSlice(x, y, sc, butter = 0) {
   if (butter) s += `<rect x="-40" y="-50" width="80" height="54" rx="10" fill="#fff27a" stroke="${INK}" stroke-width="5" transform="rotate(-8)"/>`;
   return s + `</g>`;
 }
+
+// ---- Historias Club #4: Victor Lustig, el hombre que vendió la Torre Eiffel (2026-12-01) ----
+// eiffelTower(x, y, sc, o) generic lattice tower, (x, y) = base centre, ~1110*sc tall. o: {col, rust: 0..1 orange rust spots,
+// lit: 0..1 warm edge light}
+function eiffelTower(x, y, sc = 1, o = {}) {
+  const col = o.col || '#4a4038', lt = mixHex(col, '#ffffff', 0.25), c = uid('eif');
+  const shape = 'M-280,0 Q-170,-300 -95,-620 Q-45,-860 -16,-1000 L16,-1000 Q45,-860 95,-620 Q170,-300 280,0 L190,0 Q120,-205 0,-225 Q-120,-205 -190,0 Z';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><defs><clipPath id="${c}"><path d="${shape}"/></clipPath></defs>`;
+  s += `<path d="${shape}" fill="${col}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><g clip-path="url(#${c})">`;
+  for (let k = -1100; k < 600; k += 46) s += `<path d="M-300,${k} L300,${k + 300} M300,${k} L-300,${k + 300}" stroke="${lt}" stroke-width="5" opacity="0.4"/>`;
+  if (o.rust) { const r = rng(17); for (let i = 0; i < 26; i++) { const yy = -40 - r() * 900, xx = (r() - 0.5) * (300 - Math.abs(yy) * 0.26) * 1.6;
+    s += `<ellipse cx="${n(xx)}" cy="${n(yy)}" rx="${n(18 + r() * 30)}" ry="${n(12 + r() * 20)}" fill="#b5562a" opacity="${n(clamp(o.rust) * 0.85)}"/>`; } }
+  if (o.lit) s += `<path d="M-280,0 Q-170,-300 -95,-620 Q-45,-860 -16,-1000" fill="none" stroke="#ffd27a" stroke-width="14" opacity="${n(clamp(o.lit) * 0.7)}"/>`;
+  s += `</g><rect x="-215" y="-330" width="430" height="34" fill="${col}" stroke="${INK}" stroke-width="7"/><rect x="-128" y="-648" width="256" height="26" fill="${col}" stroke="${INK}" stroke-width="7"/>`;
+  s += `<rect x="-30" y="-1046" width="60" height="50" rx="6" fill="${col}" stroke="${INK}" stroke-width="7"/><path d="M0,-1046 L0,-1112" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  for (let i = -190; i <= 190; i += 38) s += `<path d="M${i},-330 l0,-22" stroke="${INK}" stroke-width="4"/>`;
+  return s + `</g>`;
+}
+// cigar(gx, gy, sc) fat cigar in the mouth with a glowing tip and a thin smoke curl (wear: one trait for a mob boss)
+function cigar(gx, gy, sc) {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><g transform="rotate(-12 -30 -258)"><rect x="-110" y="-270" width="84" height="22" rx="10" fill="#6b4a2e" stroke="${INK}" stroke-width="5"/>` +
+    `<rect x="-52" y="-270" width="14" height="22" fill="#c9a24a" stroke="${INK}" stroke-width="3"/><circle cx="-110" cy="-259" r="9" fill="#ff7a2a"/><circle cx="-110" cy="-259" r="4" fill="#ffe08a"/></g>` +
+    `<path d="M-124,-252 q-18,-30 4,-52 q20,-22 -2,-50" fill="none" stroke="#d8dbe4" stroke-opacity="0.45" stroke-width="6" stroke-linecap="round"/></g>`;
+}
+// cashStack(x, y, sc, o) bundles of banknotes stacked, (x, y) = bottom centre. o: {n: bundles (1..8), col, band}
+function cashStack(x, y, sc = 1, o = {}) {
+  const cnt = o.n || 4, col = o.col || '#7fa86a', band = o.band || '#e8dcc0', dk = mixHex(col, '#000000', 0.3);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  for (let i = 0; i < cnt; i++) {
+    const cx = (i % 2 ? 70 : -70) + (i % 3) * 6, cy = -Math.floor(i / 2) * 58 - 30;
+    s += `<rect x="${cx - 120}" y="${cy - 28}" width="240" height="56" rx="6" fill="${col}" stroke="${INK}" stroke-width="6"/>`;
+    s += `<path d="M${cx - 112},${cy - 10} L${cx + 112},${cy - 10} M${cx - 112},${cy + 8} L${cx + 112},${cy + 8}" stroke="${dk}" stroke-width="3"/>`;
+    s += `<rect x="${cx - 20}" y="${cy - 28}" width="40" height="56" fill="${band}" stroke="${INK}" stroke-width="5"/><text x="${cx - 80}" y="${cy + 8}" font-family="Poppins" font-weight="800" font-size="30" fill="${dk}">$</text>`;
+  }
+  return s + `</g>`;
+}
+// wallSafe(x, y, sc, o) steel safe, (x, y) = bottom centre. o: {open: 0..1 swings the door (hinge left), cash: show cash inside}
+function wallSafe(x, y, sc = 1, o = {}) {
+  const op = clamp(o.open || 0), st = '#5e6672', dk = '#3a4049';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-190" y="-420" width="380" height="420" rx="18" fill="${st}" stroke="${INK}" stroke-width="9"/>`;
+  s += `<rect x="-150" y="-380" width="300" height="340" rx="10" fill="#12141a" stroke="${INK}" stroke-width="6"/>`;
+  if (o.cash !== 0) s += cashStack(0, -50, 0.55, { n: 6 });
+  const w = 300 * (1 - op * 0.85);
+  s += `<g transform="translate(-150 0) scale(${n(Math.max(0.15, 1 - op * 0.85))} 1)"><rect x="0" y="-380" width="300" height="340" rx="10" fill="${dk}" stroke="${INK}" stroke-width="7" vector-effect="non-scaling-stroke"/>`;
+  s += `<circle cx="150" cy="-210" r="54" fill="#9aa2ad" stroke="${INK}" stroke-width="6" vector-effect="non-scaling-stroke"/><circle cx="150" cy="-210" r="14" fill="${INK}"/>`;
+  for (let a = 0; a < 12; a++) s += `<path d="M${n(150 + 42 * Math.cos(a * 0.52))},${n(-210 + 42 * Math.sin(a * 0.52))} L${n(150 + 52 * Math.cos(a * 0.52))},${n(-210 + 52 * Math.sin(a * 0.52))}" stroke="${INK}" stroke-width="4"/>`;
+  s += `<rect x="236" y="-250" width="26" height="80" rx="8" fill="#9aa2ad" stroke="${INK}" stroke-width="5" vector-effect="non-scaling-stroke"/></g>`;
+  s += `<rect x="-160" y="-6" width="56" height="20" fill="${dk}" stroke="${INK}" stroke-width="5"/><rect x="104" y="-6" width="56" height="20" fill="${dk}" stroke="${INK}" stroke-width="5"/>`;
+  return s + `</g>`;
+}
+// sheetRope(x, y, len, t, o) knotted bedsheets hanging from (x, y) downwards, swaying. o: {sway: amplitude, col}
+function sheetRope(x, y, len = 900, t = 0, o = {}) {
+  const col = o.col || '#eeeae0', sh = mixHex(col, '#7a86a0', 0.35), amp = o.sway === undefined ? 16 : o.sway, seg = 120;
+  let s = '';
+  for (let i = 0; i * seg < len; i++) {
+    const y0 = y + i * seg, y1 = Math.min(y + len, y0 + seg), k0 = (i * seg) / len, k1 = (y1 - y) / len;
+    const x0 = x + amp * k0 * Math.sin(t * 1.6), x1 = x + amp * k1 * Math.sin(t * 1.6), w = 30 + (i % 2) * 6;
+    s += `<path d="M${n(x0 - w)},${n(y0)} Q${n((x0 + x1) / 2 - w - 10)},${n((y0 + y1) / 2)} ${n(x1 - w * 0.8)},${n(y1)} L${n(x1 + w * 0.8)},${n(y1)} Q${n((x0 + x1) / 2 + w - 6)},${n((y0 + y1) / 2)} ${n(x0 + w)},${n(y0)} Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+    s += `<path d="M${n(x0 - w * 0.3)},${n(y0 + 14)} Q${n((x0 + x1) / 2 - 8)},${n((y0 + y1) / 2)} ${n(x1 - w * 0.2)},${n(y1 - 14)}" fill="none" stroke="${sh}" stroke-width="5"/>`;
+    if (y1 < y + len) s += `<ellipse cx="${n(x1)}" cy="${n(y1)}" rx="${n(w * 1.1)}" ry="20" fill="${col}" stroke="${INK}" stroke-width="6"/><path d="M${n(x1 - 8)},${n(y1 + 14)} l-24,34 M${n(x1 + 8)},${n(y1 + 14)} l22,30" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  }
+  return s;
+}
+MAPP['PARÍS'] = [640, 1010]; MAPP['AUSTRIA'] = [930, 1070];
