@@ -4679,3 +4679,37 @@ function planeSeat(x, y, sc = 1, o = {}) {
   else s += `<rect x="-170" y="-170" width="340" height="80" rx="24" fill="#3a5576" stroke="${INK}" stroke-width="8"/><path d="M-120,-90 L-120,0 M120,-90 L120,0" stroke="#2a2e36" stroke-width="14"/>`;
   return s + `</g>`;
 }
+// Added 2026-12-02 (taller in the morning): spineStack(x, y, sc, t, {n, squash -0.5..1, drip -1..1, face}) stack of vertebrae with
+// blue jelly discs, (x,y) = bottom centre, ~200*sc wide, height ~ n*70 + (n-1)*42*(1-0.6*squash) (*sc). squash>0 flattens + bulges the
+// discs, <0 stretches them (space); drip>0 water drops squirt out of the discs, drip<0 drops flow back in. face=1 cute faces on discs.
+function spineStack(x, y, sc = 1, t = 0, o = {}) {
+  const N = o.n || 6, sq = o.squash || 0, dr = o.drip || 0, vh = 70, dh = 42 * (1 - 0.6 * sq);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`, yy = 0;
+  for (let i = 0; i < N; i++) {
+    s += `<path d="M-100,${n(yy - vh * 0.7)} L-150,${n(yy - vh * 0.5)} L-150,${n(yy - vh * 0.3)} L-100,${n(yy - vh * 0.3)} M100,${n(yy - vh * 0.7)} L150,${n(yy - vh * 0.5)} L150,${n(yy - vh * 0.3)} L100,${n(yy - vh * 0.3)}" fill="#e6d6b4" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+    s += celShape({ x: -100, y: yy - vh, w: 200, h: vh, rx: 22 }, '#f1e4c8', { sw: 7 });
+    yy -= vh;
+    if (i < N - 1) {
+      const cy = yy - dh / 2, rx = 104 + 22 * Math.max(0, sq), ry = Math.max(8, dh / 2 + 4);
+      s += celShape({ cx: 0, cy, rx, ry }, '#7fc8f0', { sw: 6 });
+      s += `<ellipse cx="-30" cy="${n(cy - ry * 0.35)}" rx="30" ry="${n(Math.max(3, ry * 0.22))}" fill="#fff" opacity="0.6"/>`;
+      if (o.face) s += `<circle cx="-18" cy="${n(cy)}" r="5" fill="${INK}"/><circle cx="18" cy="${n(cy)}" r="5" fill="${INK}"/>` + (sq > 0.4 ? `<path d="M-10,${n(cy + 7)} Q0,${n(cy + 2)} 10,${n(cy + 7)}" fill="none" stroke="${INK}" stroke-width="4"/>` : `<path d="M-10,${n(cy + 4)} Q0,${n(cy + 11)} 10,${n(cy + 4)}" fill="none" stroke="${INK}" stroke-width="4"/>`);
+      if (Math.abs(dr) > 0.01) for (const sd of [-1, 1]) for (let j = 0; j < 2; j++) {
+        const u = (t * 1.3 + i * 0.27 + j * 0.5) % 1, off = dr > 0 ? 115 + 130 * u : 245 - 130 * u, op = Math.abs(dr) * (dr > 0 ? 1 - u : u);
+        s += `<g opacity="${n(op)}">${drop(sd * off, cy - 10 * Math.sin(u * 3.14) * (dr > 0 ? 1 : -1) + 6, 13, '#8fd3ff')}</g>`;
+      }
+      yy -= dh;
+    }
+  }
+  return s + `</g>`;
+}
+// spaceHelmet(gx, gy, sc) glass bubble helmet worn by a guy/captain (pass the guy's own x, y, sc so it follows him)
+function spaceHelmet(gx, gy, sc) {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><circle cx="0" cy="-330" r="150" fill="#cfeeff" fill-opacity="0.22" stroke="${INK}" stroke-width="8"/><path d="M-100,-400 Q-80,-450 -30,-462" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" opacity="0.8"/><rect x="-80" y="-196" width="160" height="30" rx="12" fill="#c8ccd4" stroke="${INK}" stroke-width="6"/></g>`;
+}
+// heightMark(x, y, w, col, text) horizontal dashed height line with a tag on the right end (x = left end)
+function heightMark(x, y, w, col = '#e8413a', text = '') {
+  let s = `<line x1="${n(x)}" y1="${n(y)}" x2="${n(x + w)}" y2="${n(y)}" stroke="${col}" stroke-width="10" stroke-dasharray="26 14" stroke-linecap="round"/>`;
+  if (text) s += `<rect x="${n(x + w + 8)}" y="${n(y - 34)}" width="${n(28 * text.length + 30)}" height="68" rx="16" fill="${col}" stroke="${INK}" stroke-width="6"/>` + `<text x="${n(x + w + 23 + 14 * text.length)}" y="${n(y + 15)}" text-anchor="middle" font-family="Inter" font-weight="900" font-size="40" fill="#fff">${text}</text>`;
+  return s;
+}
