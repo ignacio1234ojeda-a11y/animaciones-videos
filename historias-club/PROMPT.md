@@ -274,4 +274,8 @@ aftermath: faked death, found years later · loop back to the hook.
   rake, rottenBills. Lesson: Gemini ADDED an unscripted line ("¿Por qué? Porque hasta hoy nadie sabe quién era.") inside a 4 s
   pause: after the first make, run `python3 ../historias-club/tools/vo_fix.py` (finds gaps with speech) and `--cut A-B --squeeze`.
   Stamps hold ~9 characters at zoom 1: longer text -> label(..., size=).
+- 2026-12-02 video #7 Al Capone (125 s, 47 shots, TikTok only): new lib.js pieces ledger (red cover, or open pages with a red ring
+  drawn around the key line), juryBox (swap: the bribed jury slides out, a new one slides in), gavel (ang > 0 raises it), judgeBench,
+  badge, roomKey, greyhound (racing, legs cycle), sigCards (a magnifier sweeps signature cards, the match lights gold), bgs "courtroom"
+  and "hotelHall". Lessons: put door signs above the door frame (hats hide them); no move="push" on a shot with an 8-9 letter stamp.
 - Improve one thing per video; note each improvement here in one line.
