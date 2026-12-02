@@ -45,10 +45,22 @@ Datos para publicar #3 (los sube el usuario a mano):
 - Tags: historias, historia real, yakuza, mafia japonesa, Tadamasa Goto, FBI, misterio, shorts
 - TikTok: "Un jefe de la yakuza cambió secretos por un hígado 🕵️ #historias #historiareal #misterio #fyp #yakuza"
 
-## Ideas pendientes
+## Búsquedas en TikTok (Creator Search Insights, capturas del usuario 2026-12-01)
+Volumen de búsqueda (llama) y tendencia. Solo lo que encaja con el canal:
+- "historias sin resolver" 119K, ▲1.000%+  -> la mejor señal: casos reales sin resolver (o resueltos décadas después).
+- "terror historias" 362K, ▲38%  -> historias reales de miedo/misterio.
+- "historiasverdaderas" 39,9K, ▲1.000%+  -> sirve como hashtag (#historiasverdaderas).
+- "casos no resueltos" 1,1K, ▲57% (chico). "historical story time" 295K, ▲89% (inglés).
+- Descartados: "mafia" (lo que se busca es ficción: mafia pov/edit, juego Mafia 2, dramas "mafia boss", Mafia weddings) y
+  "espías" (series infantiles, fandoms, memes): en el caption usar nombres reales (Al Capone, Hitler…), no esas palabras.
+  "historias reales" trae sobre todo vlogs de viaje, superación y amor propio: no es nuestro público.
+
 - Otras opciones propuestas: Whitey Bulger (mafioso informante del FBI), Kim Philby (MI6 / espía soviético),
   médico de fertilidad de Indiana con 94 hijos (los tres sin outliers en español todavía).
 - Con demanda vista en vidIQ (2026-12-01): la caída de Al Capone por impuestos y un traidor (3,4M vistas TikTok, animado).
+- Para "historias sin resolver" (chequear demanda antes, como siempre): D. B. Cooper (secuestró un avión en 1971 y saltó con el
+  rescate; nunca lo encontraron), el Hombre de Somerton / "Tamam Shud" (Australia 1948, identificado recién en 2022),
+  el Mary Celeste (barco hallado intacto y sin tripulación, 1872).
 
 ## Animación
 Receta completa en historias-club/PROMPT.md (estilo aprobado: historias-club/tests/test-office-1941.png).

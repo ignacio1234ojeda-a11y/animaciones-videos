@@ -126,6 +126,11 @@ Build once in `lib.js`, then every scene uses it:
   vidiq_outliers, Shorts) and pick it only if at least one Spanish video about it is an outlier (far more views than
   its channel's subscribers or average). No proof of demand -> pick another story. Note the evidence (video + views)
   in the README row.
+- **TikTok search terms (user, 2026-12-01, Creator Search Insights screenshots in README "Búsquedas en TikTok"):** prefer stories
+  that fit a rising in-niche search ("historias sin resolver" 119K ▲1.000%+, "terror historias" 362K) and use that phrase as one
+  of the caption hashtags (#historiassinresolver / #historiasdeterror / #historiasverdaderas) and, only when it reads naturally,
+  in the hook. "mafia" and "espías" are fiction/game searches on TikTok: use real names in captions instead. The user may send new
+  screenshots: add them to that README section.
 - True stories: ONE web search (two max) to verify names, dates, numbers and the ending. If a detail can't be
   verified, leave it out or say "según se cuenta".
 - Reddit-style stories: retell in your own words, change names and places, never copy the post.
@@ -261,4 +266,6 @@ aftermath: faked death, found years later · loop back to the hook.
   poundNote, keyMold, printPress, barbedWire, watchTower, buildingSketch, mapEast (Berlín -> Teherán/El Cairo map with MAPE places,
   ping rings and arrows); cashStack({sym: '£'}). Lesson: anchors match by PREFIX ("Lo" hits "los"): pick an anchor no word between
   the previous shot's start and it begins with (here "que").
+- 2026-12-01: TikTok Creator Search Insights (user screenshots): unsolved real cases are the rising search; search phrase as a
+  caption hashtag; "mafia"/"espías" are not useful search words.
 - Improve one thing per video; note each improvement here in one line.
