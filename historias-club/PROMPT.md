@@ -268,4 +268,10 @@ aftermath: faked death, found years later · loop back to the hook.
   the previous shot's start and it begins with (here "que").
 - 2026-12-01: TikTok Creator Search Insights (user screenshots): unsolved real cases are the rising search; search phrase as a
   caption hashtag; "mafia"/"espías" are not useful search words.
+- 2026-12-02 video #6 D. B. Cooper (117 s, 52 shots, TikTok only): new lib.js pieces bg "cabin" (airliner aisle, aftDoor()),
+  bg "stormSky", bg "riverBank" (daylight contrast), jet727 (stair/vane/jolt/gear), bombCase, parachute (canopy or pack),
+  planeSeat (back: 1 hides a guy's body = seated), clipTie, planeTicket, moneyBag, notepad (red circle), wantedPoster, lowball,
+  rake, rottenBills. Lesson: Gemini ADDED an unscripted line ("¿Por qué? Porque hasta hoy nadie sabe quién era.") inside a 4 s
+  pause: after the first make, run `python3 ../historias-club/tools/vo_fix.py` (finds gaps with speech) and `--cut A-B --squeeze`.
+  Stamps hold ~9 characters at zoom 1: longer text -> label(..., size=).
 - Improve one thing per video; note each improvement here in one line.

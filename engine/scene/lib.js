@@ -4460,3 +4460,222 @@ function robotWing(x, y, sc = 1, t = 0, o = {}) {
   s += `<rect x="-300" y="-560" width="600" height="560" rx="20" fill="none" stroke="${INK}" stroke-width="10"/><path d="M-260,-520 L-260,-60" stroke="#fff" stroke-width="12" opacity="0.4" stroke-linecap="round"/>`;
   return s + `</g>`;
 }
+
+// ---- 2026-12-02 Historias Club #6 (D. B. Cooper): plane cabin, stormy sky, riverbank, 727, bomb case, parachute...
+// BG "cabin": 1970s airliner cabin seen down the aisle toward the rear door (vanishing point 540, 860). Ceiling light strip
+// at y ~380 (BG_LIGHT.cabin). The rear door sits at (540, 1040) bottom centre, 140 wide: aftDoor() draws it opening.
+BG4.cabin = (t) => {
+  const VX = 540, VY = 860;
+  let s = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2900" fill="#6c7784"/>`;
+  s += `<path d="M${BGX0},-600 L${BGX1},-600 L700,700 L380,700 Z" fill="#8a949f"/>`;   // ceiling
+  s += `<path d="M${BGX0},2300 L${BGX1},2300 L700,1040 L380,1040 Z" fill="#3b4866"/><path d="M-150,2300 L1230,2300 L585,1040 L495,1040 Z" fill="#53607f"/>`;   // carpet + aisle
+  s += `<path d="M${BGX0},180 L380,720 L380,700 L${BGX0},-80 Z M${BGX1},180 L700,720 L700,700 L${BGX1},-80 Z" fill="#a7afb8" stroke="${INK}" stroke-width="6"/>`;   // bin edges
+  s += `<path d="M${BGX0},-80 L380,700 L${VX - 70},700 L${VX - 70},-600 L${BGX0},-600 Z M${BGX1},-80 L700,700 L${VX + 70},700 L${VX + 70},-600 L${BGX1},-600 Z" fill="#7d8792" opacity="0.6"/>`;
+  s += `<path d="M${VX - 40},-600 L${VX - 12},700 L${VX + 12},700 L${VX + 40},-600 Z" fill="#fff4d6" opacity="0.55"/>`;   // light strip
+  s += `<rect x="380" y="700" width="320" height="340" fill="#59636f" stroke="${INK}" stroke-width="6"/><rect x="470" y="760" width="140" height="280" fill="#48515c" stroke="${INK}" stroke-width="5"/>` +
+    `<rect x="505" y="790" width="70" height="44" rx="10" fill="#1a2540" stroke="${INK}" stroke-width="4"/><rect x="488" y="726" width="104" height="26" rx="4" fill="#2a2e36"/><text x="540" y="746" text-anchor="middle" font-family="DejaVu Sans" font-weight="700" font-size="18" fill="#9fe0a8">SALIDA</text>`;
+  for (const side of [-1, 1]) {   // windows on the side walls
+    for (let d = 6; d >= 1.15; d -= 0.55) {
+      const f = 1 / d, cx = VX + side * 640 * f, cy = VY - 250 * f, w = 70 * f, h = 105 * f;
+      s += `<rect x="${n(cx - w / 2)}" y="${n(cy - h / 2)}" width="${n(w)}" height="${n(h)}" rx="${n(28 * f)}" fill="#1a2540" stroke="${INK}" stroke-width="${n(Math.max(2, 7 * f))}"/>`;
+      s += `<path d="M${n(cx - w * 0.2)},${n(cy - h * 0.3)} l${n(-6 * f)},${n(30 * f)} M${n(cx + w * 0.15)},${n(cy - h * 0.1)} l${n(-6 * f)},${n(30 * f)}" stroke="#9fc3ff" stroke-opacity="0.5" stroke-width="${n(Math.max(1, 4 * f))}"/>`;
+    }
+  }
+  for (let d = 8; d >= 1.55; d -= 0.7) {   // seat rows facing the camera, far to near
+    const f = 1 / d, fy = VY + 620 * f, hh = 430 * f;
+    for (const [a, b] of [[-560, -95], [95, 560]]) {
+      const x0 = VX + a * f, x1 = VX + b * f, sw = Math.max(2, 7 * f);
+      s += `<rect x="${n(x0)}" y="${n(fy - hh)}" width="${n(x1 - x0)}" height="${n(hh * 0.78)}" rx="${n(26 * f)}" fill="#46658a" stroke="${INK}" stroke-width="${n(sw)}"/>`;
+      for (let k = 0; k < 3; k++) { const sx = x0 + (x1 - x0) * (k + 0.5) / 3; s += `<rect x="${n(sx - 50 * f)}" y="${n(fy - hh + 10 * f)}" width="${n(100 * f)}" height="${n(70 * f)}" rx="${n(10 * f)}" fill="#e6dfcc" stroke="${INK}" stroke-width="${n(sw * 0.7)}"/>`; }
+      s += `<rect x="${n(x0 - 6 * f)}" y="${n(fy - hh * 0.3)}" width="${n(x1 - x0 + 12 * f)}" height="${n(hh * 0.3)}" rx="${n(16 * f)}" fill="#3a5576" stroke="${INK}" stroke-width="${n(sw)}"/>`;
+    }
+  }
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [1, s]];
+};
+BG_LIGHT.cabin = [540, 380];
+// aftDoor(open, t) the cabin's rear door (bg "cabin") opening onto the night: dark gap, rain blowing in, cold light
+function aftDoor(open = 1, t = 0) {
+  const w = 140 * open;
+  let s = `<rect x="${n(470 + 140 - w)}" y="760" width="${n(w)}" height="280" fill="#05070f"/>`;
+  for (let i = 0; i < 7; i++) { const ph = (t * 2.3 + i / 7) % 1; s += `<path d="M${n(480 + 140 - w + (i * 37) % Math.max(1, w))},${n(770 + ph * 260)} l-10,24" stroke="#9fc3ff" stroke-width="3" opacity="${n(0.7 * open)}"/>`; }
+  return s + `<rect x="${n(470 + 140 - w - 30)}" y="760" width="30" height="280" fill="#48515c" stroke="${INK}" stroke-width="5" opacity="${n(Math.min(1, open * 3))}"/>`;
+}
+// BG "stormSky": night storm, layered cloud banks, dark forest at the bottom (y > 1700). Pair with rainStreaks + strike()
+BG4.stormSky = (t) => {
+  const r = rng(305);
+  let far = '', mid = '', trees = '';
+  for (let x = BGX0; x < BGX1; x += 190) far += `<circle cx="${n(x + r() * 80)}" cy="${n(420 + r() * 160)}" r="${n(150 + r() * 90)}" fill="#26344d"/>`;
+  for (let x = BGX0; x < BGX1; x += 240) mid += `<circle cx="${n(x + r() * 90)}" cy="${n(1180 + r() * 180)}" r="${n(170 + r() * 90)}" fill="#2e3e59" stroke="${INK}" stroke-opacity="0.35" stroke-width="6"/>`;
+  for (let x = BGX0; x < BGX1; x += 95) trees += pineTree(x + r() * 40, 1980 - r() * 60, 0.75 + r() * 0.35, '#141e26', '#10161c');
+  return [[0, `<rect width="${W}" height="${H}" fill="#1a2438"/><rect y="1300" width="${W}" height="700" fill="#1f2b40"/>`], [0.2, far], [0.45, mid], [0.8, trees]];
+};
+// BG "riverBank": grey overcast day on a sandy river bank (the one daylight contrast shot). Sand from y ~1250.
+BG4.riverBank = (t) => {
+  const r = rng(1980);
+  let sky = `<rect width="${W}" height="${H}" fill="#a9b6c0"/>` + glowRings(760, 300, 300, '#eef2f4', 3, 0.12);
+  let far = '';
+  for (let x = BGX0; x < BGX1; x += 120) far += pineTree(x + r() * 50, 960 - r() * 30, 0.42 + r() * 0.2, '#5d7466', '#4a5a50');
+  let water = `<rect x="${BGX0}" y="940" width="${BGX1 - BGX0}" height="340" fill="#7d97a6"/>`;
+  for (let i = 0; i < 14; i++) { const x = ((i * 310 + t * 40) % 2900) - 900; water += `<path d="M${n(x)},${n(990 + (i % 5) * 55)} h${n(120 + (i % 3) * 60)}" stroke="#dfe8ee" stroke-opacity="0.55" stroke-width="6" stroke-linecap="round"/>`; }
+  let sand = `<path d="M${BGX0},1280 Q200,1230 540,1262 T${BGX1},1250 L${BGX1},2300 L${BGX0},2300 Z" fill="#c9b48a" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 0; i < 26; i++) { const x = BGX0 + r() * (BGX1 - BGX0), y = 1330 + r() * 520; sand += `<path d="M${n(x)},${n(y)} q30,-10 60,0" stroke="#a8946c" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
+  sand += `<path d="M-60,1420 L330,1380 L338,1412 L-50,1456 Z" fill="#8a6f52" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;   // driftwood
+  return [[0, sky], [0.3, far], [0.6, water], [1, sand]];
+};
+// jet727(x, y, sc, t, o) side view of a 1970s three-engine jet with a T-tail, nose to the right ((x, y) = fuselage centre,
+// ~1050*sc long). o: {stair: 0..1 lowers the rear airstair under the tail, vane: 1 shows the red locking vane at its hinge,
+// lit: window glow (default 1), flip: nose left, gear: 1 wheels down, jolt: tail kick 0..1, man: tiny figure on the stair}
+function jet727(x, y, sc = 1, t = 0, o = {}) {
+  const lit = o.lit === undefined ? 1 : o.lit, st = o.stair || 0, jo = o.jolt || 0;
+  const top = '#e6e4de', low = '#b9bdc6', str = '#3a5a8a';
+  let s = `<g transform="translate(${n(x)} ${n(y + 6 * Math.sin(t * 1.4))}) scale(${n(o.flip ? -sc : sc)} ${n(sc)}) rotate(${n(0.8 * Math.sin(t * 0.9) - 4 * jo)})">`;
+  // far wing + far engine
+  s += `<path d="M70,-10 L-40,-14 L-210,-90 L-160,-92 Z" fill="#9aa0aa" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  // T-tail fin + stabiliser
+  s += `<path d="M-330,-60 L-470,-330 L-540,-330 L-520,-40 Z" fill="${top}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><path d="M-560,-338 L-430,-338 L-440,-316 L-590,-312 Z" fill="${low}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<path d="M-500,-250 L-455,-250 M-505,-210 L-440,-210" stroke="${str}" stroke-width="10"/>`;
+  // rear airstair (hinge under the fuselage at -360, 50), drops toward the tail
+  s += `<g transform="translate(-360 48) rotate(${n(-38 * st)})"><rect x="-175" y="-4" width="175" height="20" fill="#7d838e" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 1; i < 6; i++) s += `<path d="M${-i * 29},-4 l0,20" stroke="${INK}" stroke-width="3"/>`;
+  if (o.man) s += `<g transform="translate(-150 -8)"><circle cx="0" cy="-58" r="13" fill="#0d0f16"/><path d="M-12,-44 L12,-44 L14,-6 L-14,-6 Z M-10,-6 l-4,24 M10,-6 l4,24" fill="#0d0f16" stroke="#0d0f16" stroke-width="7"/></g>`;
+  s += `</g>`;
+  if (o.vane) s += glowRings(-352, 66, 60, '#d7263d', 3, 0.3) + `<path d="M-366,50 L-338,50 L-332,96 L-360,96 Z" fill="#d7263d" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  // fuselage
+  s += `<path d="M-540,-30 Q-470,-72 -380,-72 L380,-72 Q470,-70 505,-12 Q492,42 420,56 L-380,56 Q-470,52 -540,8 Z" fill="${top}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>`;
+  s += `<path d="M-520,6 L420,6 Q480,4 500,-2 Q490,42 420,56 L-380,56 Q-470,52 -520,6 Z" fill="${low}"/><path d="M-500,-6 L470,-6" stroke="${str}" stroke-width="12"/>`;
+  // engines on the rear fuselage + centre intake
+  s += `<path d="M-330,-82 Q-330,-108 -300,-108 L-410,-108 Q-440,-104 -440,-82 Q-440,-58 -410,-56 L-300,-56 Q-330,-58 -330,-82 Z" fill="#cfd2d8" stroke="${INK}" stroke-width="7"/><ellipse cx="-312" cy="-82" rx="10" ry="24" fill="#2a2e36"/>`;
+  s += `<path d="M-340,-72 Q-330,-118 -380,-122 L-440,-118" fill="none" stroke="${INK}" stroke-width="7"/>`;
+  // windows
+  for (let wx = -290; wx < 330; wx += 34) s += `<rect x="${wx}" y="-38" width="16" height="22" rx="7" fill="${lit ? '#ffd27a' : '#2a3550'}" stroke="${INK}" stroke-width="3"/>`;
+  if (lit) s += `<rect x="-300" y="-50" width="640" height="46" fill="#ffd27a" opacity="0.12"/>`;
+  s += `<path d="M410,-48 L448,-48 L470,-22 L420,-22 Z" fill="#1a2540" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  // near wing
+  s += `<path d="M110,20 L-60,20 L-250,110 L-190,114 Z" fill="#cfd2d8" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
+  if (o.gear) s += `<path d="M-40,50 l0,46 M380,50 l0,40" stroke="${INK}" stroke-width="10"/><circle cx="-40" cy="104" r="16" fill="#1c1d24" stroke="${INK}" stroke-width="5"/><circle cx="380" cy="96" r="13" fill="#1c1d24" stroke="${INK}" stroke-width="5"/>`;
+  const blink = (t * 1.2) % 1 < 0.12;
+  if (blink) s += glowRings(-540, -338, 40, '#ffffff', 3, 0.35) + `<circle cx="-540" cy="-338" r="7" fill="#fff"/>`;
+  s += `<circle cx="-200" cy="110" r="7" fill="#7dffa0"/>`;
+  return s + `</g>`;
+}
+// bombCase(x, y, sc, o) open attaché case seen from above, (x, y) = bottom centre (~420*sc wide). Inside: a battery, wires and
+// two rows of four RED cylinders (the story's red clue). o: {open: 0..1 lid}
+function bombCase(x, y, sc = 1, o = {}) {
+  const op = o.open === undefined ? 1 : o.open;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="${-200}" y="${n(-170 - 250 * op)}" width="400" height="${n(250 * op + 10)}" rx="14" fill="#4a3a2e" stroke="${INK}" stroke-width="8"/><rect x="-180" y="${n(-155 - 250 * op)}" width="360" height="${n(Math.max(0, 250 * op - 20))}" rx="8" fill="#6a5240"/>`;
+  s += `<rect x="-210" y="-175" width="420" height="180" rx="16" fill="#3a2c22" stroke="${INK}" stroke-width="8"/><rect x="-190" y="-158" width="380" height="146" rx="8" fill="#5a4636"/>`;
+  for (let r2 = 0; r2 < 2; r2++) for (let i = 0; i < 4; i++) {
+    const cx = -168 + i * 40, cy = -150 + r2 * 70;
+    s += `<rect x="${cx}" y="${cy}" width="32" height="62" rx="12" fill="#d7263d" stroke="${INK}" stroke-width="5"/><path d="M${cx + 8},${cy + 8} l0,44" stroke="#fff" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  s += `<rect x="20" y="-140" width="150" height="110" rx="8" fill="#2a2e36" stroke="${INK}" stroke-width="6"/><rect x="40" y="-152" width="26" height="14" fill="#c9a24a" stroke="${INK}" stroke-width="4"/><text x="95" y="-70" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="40" fill="#9aa0aa">+</text>`;
+  s += `<path d="M53,-150 Q20,-200 -40,-152 M150,-140 Q120,-210 -120,-152 M100,-30 Q40,10 -60,-24" fill="none" stroke="#e0b23a" stroke-width="6"/><path d="M130,-30 Q60,30 -140,-24" fill="none" stroke="#4a86c8" stroke-width="6"/>`;
+  if (op < 1) s += `<rect x="-210" y="-175" width="420" height="${n(180 * (1 - op))}" rx="16" fill="#4a3a2e" stroke="${INK}" stroke-width="8"/>`;
+  s += `<rect x="-40" y="-8" width="80" height="20" rx="8" fill="#c9a24a" stroke="${INK}" stroke-width="5"/>`;
+  return s + `</g>`;
+}
+// parachute(x, y, sc, t, o) canopy (x, y) = canopy centre, lines down to a small dark figure ~330*sc below.
+// o: {col, man: 1 (default), op: opacity, open: 0..1 inflation, pack: 1 -> a packed chute (backpack) instead, sway}
+function parachute(x, y, sc = 1, t = 0, o = {}) {
+  const col = o.col || '#d9d2bd', dk = mixHex(col, '#000000', 0.25), op = o.op === undefined ? 1 : o.op;
+  if (o.pack) return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-90" y="-130" width="180" height="230" rx="30" fill="${col}" stroke="${INK}" stroke-width="8"/>` +
+    `<rect x="-70" y="-110" width="140" height="80" rx="14" fill="${dk}" stroke="${INK}" stroke-width="5"/><path d="M-60,30 L60,30 M-60,60 L60,60" stroke="${INK}" stroke-width="5"/><circle cx="0" cy="-70" r="12" fill="#c9a24a" stroke="${INK}" stroke-width="4"/>` +
+    `<path d="M-90,-90 Q-130,-20 -96,80 M90,-90 Q130,-20 96,80" fill="none" stroke="#4a4a40" stroke-width="12"/></g>`;
+  const w = 0.35 + 0.65 * (o.open === undefined ? 1 : o.open), sw = o.sway === undefined ? 6 : o.sway;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)}) rotate(${n(sw * Math.sin(t * 1.3))})" opacity="${n(op)}">`;
+  for (const lx of [-210, -105, 0, 105, 210]) s += `<path d="M${n(lx * w)},8 L0,300" stroke="#c9c2ad" stroke-width="3"/>`;
+  s += `<path d="M${n(-230 * w)},0 Q${n(-230 * w)},-180 0,-185 Q${n(230 * w)},-180 ${n(230 * w)},0 Q${n(172 * w)},-24 ${n(115 * w)},6 Q${n(57 * w)},-24 0,8 Q${n(-57 * w)},-24 ${n(-115 * w)},6 Q${n(-172 * w)},-24 ${n(-230 * w)},0 Z" fill="${col}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
+  s += `<path d="M${n(-115 * w)},6 Q${n(-120 * w)},-120 0,-185 M${n(115 * w)},6 Q${n(120 * w)},-120 0,-185" fill="none" stroke="${dk}" stroke-width="5"/>`;
+  if (o.man !== 0) s += `<circle cx="0" cy="290" r="16" fill="#0d0f16"/><path d="M-14,306 L14,306 L16,350 L-16,350 Z M-12,350 l-8,36 M12,350 l8,36 M-14,312 l-20,-24 M14,312 l20,-24" fill="#0d0f16" stroke="#0d0f16" stroke-width="8" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
+// clipTie(x, y, sc, ang) black clip-on tie with a gold tie clip (mother-of-pearl dot), (x, y) = centre
+function clipTie(x, y, sc = 1, ang = 0) {
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><path d="M-30,-250 L30,-250 L24,-195 L-24,-195 Z" fill="#1c1d24" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>` +
+    `<path d="M-22,-195 L22,-195 L62,170 L0,240 L-62,170 Z" fill="#16161c" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><path d="M-6,-180 L-30,160" stroke="#fff" stroke-opacity="0.15" stroke-width="10" stroke-linecap="round"/>` +
+    `<path d="M-18,-262 L-60,-300 M18,-262 L60,-300" stroke="#9aa0aa" stroke-width="5" stroke-linecap="round"/>` +
+    `<rect x="-88" y="-18" width="176" height="26" rx="8" fill="#d9b44a" stroke="${INK}" stroke-width="6"/><circle cx="0" cy="-5" r="17" fill="#efe9de" stroke="${INK}" stroke-width="5"/><circle cx="-5" cy="-10" r="6" fill="#fff" opacity="0.8"/></g>`;
+}
+// planeTicket(x, y, sc, ang, o) 1970s paper ticket, no airline logo. o: {name, route, pay, flight}
+function planeTicket(x, y, sc = 1, ang = -4, o = {}) {
+  const mono = 'font-family="DejaVu Sans Mono, monospace" font-weight="700"';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><rect x="-300" y="-150" width="600" height="300" rx="12" fill="#efe7d2" stroke="${INK}" stroke-width="8"/>`;
+  s += `<rect x="-300" y="-150" width="600" height="64" rx="12" fill="#3a5a8a" stroke="${INK}" stroke-width="8"/><text x="-270" y="-104" ${mono} font-size="34" fill="#f2efe6">PASAJE · ${o.flight || 'VUELO 305'}</text>`;
+  s += `<path d="M150,-86 L150,150" stroke="#8a7a5a" stroke-width="4" stroke-dasharray="12 10"/>`;
+  s += `<text x="-270" y="-34" ${mono} font-size="26" fill="#6a5a40">NOMBRE</text><text x="-270" y="10" ${mono} font-size="44" fill="#2a2420">${o.name || 'DAN COOPER'}</text>`;
+  s += `<text x="-270" y="64" ${mono} font-size="28" fill="#2a2420">${o.route || 'PORTLAND → SEATTLE'}</text><text x="-270" y="116" ${mono} font-size="28" fill="#2a2420">${o.pay || 'PAGO: EFECTIVO'}</text>`;
+  s += `<text x="225" y="-20" text-anchor="middle" ${mono} font-size="30" fill="#2a2420">ASIENTO</text><text x="225" y="50" text-anchor="middle" ${mono} font-size="64" fill="#2a2420">${o.seat || '18E'}</text>`;
+  return s + `</g>`;
+}
+// moneyBag(x, y, sc, o) canvas money sack tied with a rope, (x, y) = bottom centre (~300*sc tall). o: {col, sym}
+function moneyBag(x, y, sc = 1, o = {}) {
+  const col = o.col || '#c9b48a', dk = mixHex(col, '#000000', 0.25);
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-60,-230 Q-160,-150 -150,-60 Q-140,0 0,0 Q140,0 150,-60 Q160,-150 60,-230 Z" fill="${col}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` +
+    `<path d="M-60,-230 L-90,-290 L-30,-262 L0,-300 L30,-262 L90,-290 L60,-230 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M-70,-236 Q0,-212 70,-236" fill="none" stroke="#6a4e2e" stroke-width="12" stroke-linecap="round"/>` +
+    `<path d="M-110,-70 Q-100,-20 -40,-10" fill="none" stroke="${dk}" stroke-width="6"/><text x="0" y="-70" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="110" fill="${dk}">${o.sym || '$'}</text></g>`;
+}
+// notepad(x, y, sc, ang, lines, o) reporter's spiral notepad with typed lines. o: {strike: index crossed out, circle: index
+// circled in red (the red clue), size}
+function notepad(x, y, sc = 1, ang = -3, lines = [], o = {}) {
+  const fs = o.size || 46;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><rect x="-260" y="-320" width="520" height="640" rx="10" fill="#f4eed8" stroke="${INK}" stroke-width="8"/>`;
+  for (let ly = -200; ly < 300; ly += 70) s += `<path d="M-230,${ly} L230,${ly}" stroke="#9fb8d8" stroke-width="3"/>`;
+  s += `<path d="M-180,-320 L-180,320" stroke="#e8a0a0" stroke-width="3"/>`;
+  for (let i = 0; i < 9; i++) s += `<circle cx="${-220 + i * 55}" cy="-320" r="16" fill="none" stroke="#7d838e" stroke-width="7"/>`;
+  lines.forEach((tx, i) => {
+    const ly = -214 + i * 140;
+    s += `<text x="-160" y="${ly}" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="${fs}" fill="#2a2420">${tx}</text>`;
+    if (o.strike === i) s += `<path d="M-170,${ly - fs * 0.3} L${-150 + tx.length * fs * 0.62},${ly - fs * 0.36}" stroke="#2a2420" stroke-width="8" stroke-linecap="round"/>`;
+    if (o.circle === i) s += `<ellipse cx="${-160 + (o.circleW || 2.6) * fs * 0.31}" cy="${ly - fs * 0.33}" rx="${(o.circleW || 2.6) * fs * 0.42}" ry="${fs * 0.75}" fill="none" stroke="#d7263d" stroke-width="8" transform="rotate(-4 -100 ${ly})"/>`;
+  });
+  return s + `</g>`;
+}
+// wantedPoster(x, y, sc, ang, o) FBI-style "SE BUSCA" poster with a pencil composite sketch (slick hair, dark glasses, tie).
+// o: {name, sub, head}
+function wantedPoster(x, y, sc = 1, ang = -2, o = {}) {
+  const g = '#4a4640';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><rect x="-270" y="-370" width="540" height="740" fill="#e8dcc0" stroke="${INK}" stroke-width="8"/><rect x="-250" y="-350" width="500" height="700" fill="none" stroke="#8a7a5a" stroke-width="4"/>`;
+  s += `<text x="0" y="-262" text-anchor="middle" font-family="DejaVu Serif, serif" font-weight="700" font-size="88" fill="#2a2420">${o.head || 'SE BUSCA'}</text>`;
+  s += `<rect x="-170" y="-230" width="340" height="380" fill="#f2ead6" stroke="${g}" stroke-width="5"/>`;
+  s += `<path d="M-80,-60 Q-86,-170 0,-172 Q86,-170 80,-60 Q76,10 0,22 Q-76,10 -80,-60 Z" fill="#e9dfc8" stroke="${g}" stroke-width="6"/>`;
+  s += `<path d="M-82,-90 Q-84,-186 0,-184 Q82,-184 84,-100 Q60,-150 0,-148 Q-50,-146 -82,-90 Z" fill="${g}"/>`;
+  s += `<path d="M-64,-86 L-12,-86 Q-14,-52 -38,-50 Q-62,-54 -64,-86 Z M12,-86 L64,-86 Q62,-52 38,-50 Q14,-54 12,-86 Z" fill="#1c1d24"/><path d="M-12,-82 L12,-82" stroke="#1c1d24" stroke-width="6"/>`;
+  s += `<path d="M-4,-40 Q-12,-14 4,-12 M-26,-2 Q0,8 26,-2" fill="none" stroke="${g}" stroke-width="5" stroke-linecap="round"/>`;
+  s += `<path d="M-40,22 L-40,52 M40,22 L40,52 M-150,150 Q-140,60 -40,52 L0,110 L40,52 Q140,60 150,150" fill="none" stroke="${g}" stroke-width="6"/><path d="M-12,56 L12,56 L16,140 L0,150 L-16,140 Z" fill="#2a2a33"/>`;
+  for (let i = 0; i < 10; i++) s += `<path d="M${-150 + i * 30},${130 - (i % 3) * 8} l18,-30" stroke="${g}" stroke-opacity="0.35" stroke-width="3"/>`;
+  s += `<text x="0" y="232" text-anchor="middle" font-family="DejaVu Serif, serif" font-weight="700" font-size="64" fill="#2a2420">${o.name || 'D. B. COOPER'}</text>`;
+  s += `<text x="0" y="300" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="34" fill="#4a3f30">${o.sub || 'FBI · 1971'}</text>`;
+  return s + `</g>`;
+}
+// lowball(x, y, sc) short glass of bourbon with ice, (x, y) = bottom centre
+function lowball(x, y, sc = 1) {
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-60,-130 L60,-130 L52,0 L-52,0 Z" fill="#cfe3ef" fill-opacity="0.35" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>` +
+    `<path d="M-56,-70 L56,-70 L52,-4 L-52,-4 Z" fill="#c98a2e" opacity="0.85"/><rect x="-36" y="-92" width="34" height="30" rx="6" fill="#eaf4fa" stroke="${INK}" stroke-width="4" transform="rotate(-12 -20 -78)"/><rect x="4" y="-86" width="30" height="28" rx="6" fill="#eaf4fa" stroke="${INK}" stroke-width="4" transform="rotate(10 20 -72)"/>` +
+    `<path d="M-44,-118 L-40,-20" stroke="#fff" stroke-opacity="0.6" stroke-width="6" stroke-linecap="round"/></g>`;
+}
+// rake(x, y, sc, ang) garden rake standing on its teeth at (x, y), handle up-left; ang swings it
+function rake(x, y, sc = 1, ang = 0) {
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><path d="M0,0 L-160,-420" stroke="#8a6a44" stroke-width="16" stroke-linecap="round"/><path d="M0,0 L-160,-420" stroke="${INK}" stroke-width="22" stroke-linecap="round" opacity="0.25"/>` +
+    `<rect x="-70" y="-16" width="140" height="18" rx="6" fill="#7d838e" stroke="${INK}" stroke-width="5"/>` + [-60, -36, -12, 12, 36, 60].map((tx) => `<path d="M${tx},2 l0,26" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`).join('') + `</g>`;
+}
+// rottenBills(x, y, sc) three bundles of old, rotting $20 bills half buried in sand, (x, y) = centre
+function rottenBills(x, y, sc = 1) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><ellipse cx="0" cy="40" rx="330" ry="70" fill="#b39e74"/>`;
+  for (const [bx, by, a] of [[-150, 0, -8], [40, -24, 6], [170, 18, -3]]) {
+    s += `<g transform="translate(${bx} ${by}) rotate(${a})"><rect x="-110" y="-40" width="220" height="80" rx="8" fill="#8f9468" stroke="${INK}" stroke-width="6"/><path d="M-100,-20 L100,-20 M-100,0 L100,0 M-100,20 L100,20" stroke="#6e7250" stroke-width="3"/>` +
+      `<rect x="-36" y="-30" width="72" height="60" rx="10" fill="#a6aa80" stroke="#5a5e40" stroke-width="3"/><text x="-90" y="12" font-family="Poppins" font-weight="800" font-size="28" fill="#5a5e40">20</text>` +
+      `<path d="M60,-40 Q80,-10 110,-30 L110,40 L80,40 Q70,20 50,40 Z" fill="#b39e74"/></g>`;
+  }
+  return s + `<path d="M-330,60 Q-200,20 -80,64 Q60,30 200,70 Q270,50 330,64 L330,110 L-330,110 Z" fill="#c9b48a"/></g>`;
+}
+// planeSeat(x, y, sc, o) 1970s airliner seat, (x, y) = bottom centre (~330*sc wide, ~560*sc tall). o: {back: 1 -> seen from
+// behind (seat-back pocket, no cushion): put it AFTER a guy to hide his body below the chest = he is "sitting" behind it}
+function planeSeat(x, y, sc = 1, o = {}) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-155" y="-560" width="310" height="${o.back ? 560 : 440}" rx="40" fill="#46658a" stroke="${INK}" stroke-width="8"/>`;
+  s += `<rect x="-95" y="-548" width="190" height="96" rx="16" fill="#e6dfcc" stroke="${INK}" stroke-width="6"/>`;
+  if (o.back) s += `<rect x="-120" y="-330" width="240" height="150" rx="14" fill="#3a5576" stroke="${INK}" stroke-width="5"/><path d="M-110,-300 L110,-300" stroke="#2c4462" stroke-width="5"/>`;
+  else s += `<rect x="-170" y="-170" width="340" height="80" rx="24" fill="#3a5576" stroke="${INK}" stroke-width="8"/><path d="M-120,-90 L-120,0 M120,-90 L120,0" stroke="#2a2e36" stroke-width="14"/>`;
+  return s + `</g>`;
+}
