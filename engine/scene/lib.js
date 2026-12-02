@@ -4868,3 +4868,96 @@ BG4.hotelHall = (t) => {
   return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.85, w], [1, f]];
 };
 BG_LIGHT.hotelHall = [540, 540];
+
+// ---- Added 2026-12-02 evening (sneeze myth) ----
+// cartoonHeart(x, y, sc, t, o) cute beating heart character, centre (x, y), ~320*sc wide.
+// o: {mood:'happy'|'worried'|'surprised'|'love'|'calm', bpm (default 72, 0 = still), pause:[t0,t1] no beat in that window,
+//     squeeze 0..1 (pinched thinner), arms 1 (little arms up), col}
+function cartoonHeart(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const bpm = o.bpm === undefined ? 72 : o.bpm, col = o.col || '#e8413a', mood = o.mood || 'happy';
+  let beat = 0;
+  const inPause = o.pause && t >= o.pause[0] && t <= o.pause[1];
+  if (bpm > 0 && !inPause) { const ph = ((t * bpm / 60) % 1 + 1) % 1; beat = ph < 0.12 ? Math.sin(ph / 0.12 * Math.PI) : ph < 0.24 ? 0.5 * Math.sin((ph - 0.12) / 0.12 * Math.PI) : 0; }
+  const sq = o.squeeze || 0, sx = (1 + 0.1 * beat) * (1 - 0.22 * sq), sy = (1 + 0.07 * beat) * (1 + 0.08 * sq);
+  const d = 'M0,150 C-80,90 -160,30 -160,-50 C-160,-115 -110,-150 -65,-150 C-30,-150 -8,-128 0,-100 C8,-128 30,-150 65,-150 C110,-150 160,-115 160,-50 C160,30 80,90 0,150 Z';
+  let s = `<g transform="translate(${n(x)} ${n(y + 4 * Math.sin(t * 2.2))}) scale(${n(sc * sx)} ${n(sc * sy)})">`;
+  if (o.arms) s += `<path d="M-150,-20 Q-215,-80 -200,-150 M150,-20 Q215,-80 200,-150" fill="none" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>`;
+  s += celShape({ d, size: 150 }, col, { sw: 9 });
+  s += `<path d="M-120,-80 Q-120,-125 -78,-128" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="14" stroke-linecap="round"/>`;
+  // face
+  const ey = -30, blink = ((t % 3.1) < 0.12) ? 0.15 : 1;
+  if (mood === 'love') {
+    for (const ex of [-52, 52]) s += `<path transform="translate(${ex} ${ey}) scale(0.9)" d="M0,18 C-12,8 -24,0 -24,-10 C-24,-20 -14,-24 -8,-24 C-3,-24 0,-20 0,-16 C0,-20 3,-24 8,-24 C14,-24 24,-20 24,-10 C24,0 12,8 0,18 Z" fill="#ff9fc0" stroke="${INK}" stroke-width="5"/>`;
+  } else {
+    const r = mood === 'surprised' ? 24 : 20;
+    for (const ex of [-52, 52]) s += `<ellipse cx="${ex}" cy="${ey}" rx="${r * 0.8}" ry="${n(r * blink)}" fill="${INK}"/><circle cx="${ex + 6}" cy="${ey - 7 * blink}" r="6" fill="#fff"/>`;
+    if (mood === 'worried') s += `<path d="M-78,-72 L-30,-60 M78,-72 L30,-60" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+  }
+  s += `<ellipse cx="-92" cy="12" rx="20" ry="11" fill="#ff8fa3" opacity="${mood === 'love' ? 0.95 : 0.55}"/><ellipse cx="92" cy="12" rx="20" ry="11" fill="#ff8fa3" opacity="${mood === 'love' ? 0.95 : 0.55}"/>`;
+  if (mood === 'worried') s += `<path d="M-30,40 Q0,22 30,40" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+  else if (mood === 'surprised') s += `<ellipse cx="0" cy="34" rx="18" ry="24" fill="#5a1010" stroke="${INK}" stroke-width="6"/>`;
+  else if (mood === 'calm') s += `<path d="M-24,30 L24,30" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+  else s += `<path d="M-38,20 Q0,62 38,20 Z" fill="#5a1010" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><ellipse cx="0" cy="40" rx="14" ry="7" fill="#ff7b8a"/>`;
+  return s + `</g>`;
+}
+// ecgStrip(x, y, w, h, t, o) wide ECG screen (top-left x, y) with a scrolling green trace and BPM readout.
+// o: {bpm, pause: time (s) when one beat comes late (the trace stays flat for o.gap s, default 0.55), label, col}
+function ecgStrip(x, y, w, h, t, o = {}) {
+  const bpm = o.bpm || 75, col = o.col || '#5dffa0', gap = o.gap === undefined ? 0.55 : o.gap;
+  const warp = (tt) => (o.pause === undefined || tt < o.pause) ? tt : tt - Math.min(tt - o.pause, gap);
+  let d = '';
+  const N = 140, span = 3.0;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, tt = warp(t - (1 - u) * span), ph = ((tt * bpm / 60) % 1 + 1) % 1;
+    const v = ph < 0.03 ? -ph * 400 : ph < 0.06 ? -12 + (ph - 0.03) * 2600 : ph < 0.09 ? 66 - (ph - 0.06) * 2600 : ph < 0.11 ? -12 + (ph - 0.09) * 600 : ph > 0.3 && ph < 0.42 ? 10 * Math.sin((ph - 0.3) / 0.12 * Math.PI) : 0;
+    d += `${i ? 'L' : 'M'}${n(x + 30 + u * (w - 60))},${n(y + h * 0.62 - v * h / 160)} `;
+  }
+  const hx = x + w - 30, ph0 = ((warp(t) * bpm / 60) % 1 + 1) % 1;
+  let s = `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="24" fill="#2e2e35" stroke="${INK}" stroke-width="${OUT}"/>`;
+  s += `<rect x="${n(x + 18)}" y="${n(y + 18)}" width="${n(w - 36)}" height="${n(h - 36)}" rx="12" fill="#06140d"/>`;
+  for (let gx = x + 50; gx < x + w - 30; gx += 60) s += `<line x1="${n(gx)}" y1="${n(y + 24)}" x2="${n(gx)}" y2="${n(y + h - 24)}" stroke="#123824" stroke-width="2"/>`;
+  s += `<path d="${d}" fill="none" stroke="${col}" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += `<circle cx="${n(hx)}" cy="${n(y + h * 0.62)}" r="${n(10 + (ph0 < 0.1 ? 10 : 0))}" fill="${col}" opacity="0.9"/>`;
+  s += txt(x + 44, y + 64, o.label || 'HEART RATE', 30, '#9fe8bf', { anchor: 'start', ls: 3 });
+  s += txt(x + w - 44, y + 64, `♥ ${bpm}`, 36, col, { anchor: 'end' });
+  return s;
+}
+// sneezeBlast(x, y, sc, t, t0, dir) sneeze spray from a mouth at (x, y) starting at t0: droplet cone + puff lines, dir 1 = right, -1 = left.
+function sneezeBlast(x, y, sc = 1, t = 0, t0 = 0, dir = 1) {
+  const a = t - t0;
+  if (a < 0 || a > 2.2) return '';
+  const r = rng(31), fade = clamp(1 - (a - 1.2) / 1.0);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc * dir)} ${n(sc)})" opacity="${n(fade)}">`;
+  for (let i = 0; i < 5; i++) { const ang = (-24 + i * 12) * Math.PI / 180, l0 = 40 + a * 300, l1 = l0 + 90; s += `<path d="M${n(Math.cos(ang) * l0)},${n(Math.sin(ang) * l0)} L${n(Math.cos(ang) * l1)},${n(Math.sin(ang) * l1)}" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity="0.8"/>`; }
+  for (let i = 0; i < 46; i++) {
+    const ang = (r() - 0.5) * 0.9, sp = 300 + r() * 900, dist = sp * Math.min(a, 0.9) * (1 - 0.3 * Math.min(a, 0.9));
+    const px = Math.cos(ang) * dist, py = Math.sin(ang) * dist + 60 * a * a, rr = 5 + r() * 12;
+    s += `<circle cx="${n(px)}" cy="${n(py)}" r="${n(rr)}" fill="#bfe9ff" stroke="${INK}" stroke-width="3"/>`;
+  }
+  return s + `</g>`;
+}
+// soulGhost(x, y, sc, t, o) cute little ghost/soul with wavy hem, centre (x, y). o: {mood:'happy'|'surprised', wave 1 (waves bye)}
+function soulGhost(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const w = Math.sin(t * 5);
+  let hem = '';
+  for (let i = 0; i <= 6; i++) { const hx = -90 + i * 30; hem += `${i ? 'Q' + n(hx - 15) + ',' + n(110 + (i % 2 ? 22 : -4) + 8 * w) + ' ' : ''}${n(hx)},${n(100 + 6 * Math.sin(t * 6 + i))} `; }
+  const d = `M-90,100 L-90,-20 Q-90,-120 0,-120 Q90,-120 90,-20 L90,100 ` + hem.replace(/^-90,[^ ]+ /, '').split(' ').reverse().join(' ') + ' Z';
+  const body = `M-90,-20 Q-90,-120 0,-120 Q90,-120 90,-20 L90,100 Q75,${n(126 + 8 * w)} 60,100 Q45,${n(126 - 8 * w)} 30,100 Q15,${n(126 + 8 * w)} 0,100 Q-15,${n(126 - 8 * w)} -30,100 Q-45,${n(126 + 8 * w)} -60,100 Q-75,${n(126 - 8 * w)} -90,100 Z`;
+  let s = `<g transform="translate(${n(x)} ${n(y + 10 * Math.sin(t * 2.6))}) scale(${n(sc)})" opacity="0.95">`;
+  s += `<path d="${body}" fill="#f4f8ff" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
+  s += `<path d="M-62,-40 Q-62,-92 -20,-98" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round"/>`;
+  s += `<ellipse cx="-30" cy="-20" rx="13" ry="18" fill="${INK}"/><ellipse cx="30" cy="-20" rx="13" ry="18" fill="${INK}"/>`;
+  s += (o.mood === 'surprised') ? `<ellipse cx="0" cy="30" rx="14" ry="18" fill="${INK}"/>` : `<path d="M-22,22 Q0,44 22,22" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+  if (o.wave) s += `<path d="M86,10 Q130,${n(-30 + 20 * w)} 140,${n(-70 + 14 * w)}" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="M86,10 Q130,${n(-30 + 20 * w)} 140,${n(-70 + 14 * w)}" fill="none" stroke="#f4f8ff" stroke-width="10" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
+// squeezeArrows(x, y, r, t, amt, col) four fat arrows pushing in on (x, y) from distance r (amt 0..1 pushes them closer + pulses).
+function squeezeArrows(x, y, r = 260, t = 0, amt = 1, col = '#ff8a3d') {
+  if (amt <= 0.01) return '';
+  const rr = r * (1 - 0.18 * amt) - 10 * Math.abs(Math.sin(t * 6)) * amt;
+  let s = '';
+  for (const a of [0, 90, 180, 270]) s += `<g transform="translate(${n(x)} ${n(y)}) rotate(${a}) translate(${n(rr)} 0)" opacity="${n(amt)}"><path d="M70,-26 L20,-26 L20,-52 L-40,0 L20,52 L20,26 L70,26 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/></g>`;
+  return s;
+}
