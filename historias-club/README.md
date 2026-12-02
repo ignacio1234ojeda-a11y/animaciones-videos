@@ -25,6 +25,7 @@ El motor (engine/) es compartido; si se cambia algo para este canal, no romper l
 | 4 | 2026-12-01 | Victor Lustig, el estafador que vendió la Torre Eiffel (París 1925) y después estafó a Al Capone; murió preso en 1947 | (solo TikTok) | videos/lustig-1080p.mp4 (122 s), specs/lustig.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-01 08:15) |
 | 5 | 2026-12-01 | "Cicerón" / Elyesa Bazna, el mayordomo del embajador británico en Ankara que le vendió secretos a los nazis (1943-44) y cobró con libras falsas de la Operación Bernhard (Sachsenhausen) | (solo TikTok) | videos/cicero-1080p.mp4 (112 s), specs/cicero.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-01 20:15) |
 | 6 | 2026-12-02 | D. B. Cooper: secuestró el vuelo 305 (Portland 1971), saltó en paracaídas con US$200.000 y nunca lo encontraron; en 1980 un niño halló US$5.800 podridos en el río Columbia; "D. B." fue un error de un periodista | (solo TikTok) | videos/cooper-1080p.mp4 (117 s), specs/cooper.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-02 08:15) |
+| 7 | 2026-12-02 | La caída de Al Capone (1931): no fue Eliot Ness — el agente de impuestos Frank Wilson encontró un cuaderno de cuentas («Frank pagó $17.500 por Al»), el contador de Capone declaró, el agente Mike Malone vivió casi 2 años infiltrado en la habitación 724 del hotel Lexington y el juez cambió el jurado sobornado; 11 años, Alcatraz, murió en 1947 | (solo TikTok) | videos/capone-1080p.mp4 (125 s), specs/capone.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-02 20:15) |
 
 Demanda (chequeo de outliers antes de elegir):
 - #3 Goto: "El jefe yakuza que consiguió un hígado nuevo gracias al FBI" (Conspiraciones Ocultas, 2,3K subs) 26,3K vistas, 2502x (vidIQ outliers, Shorts, es, 2026-11-30).
@@ -36,11 +37,15 @@ Demanda (chequeo de outliers antes de elegir):
 - #6 D. B. Cooper: vidIQ sin créditos (2026-12-02), sin cifras de outliers. Evidencia por búsqueda web: TikTok de @abc.es en español
   ("el único secuestro de avión sin resolver en la historia de EE. UU.") + página de tema "D B Cooper" en TikTok; encaja con la
   búsqueda en alza "historias sin resolver" (119K, ▲1.000%+).
+- #7 Al Capone: vidIQ sin créditos (2026-12-02). Evidencia: outlier ya visto en vidIQ el 2026-12-01 ("la caída de Al Capone por impuestos y
+  un traidor", 3,4M vistas en TikTok, animado) + TikTok @revistacelebra "En 1931, Al Capone ... fue a la cárcel por... ¡evadir impuestos!" +
+  página de búsqueda de TikTok "irs al capone". Hombre de Somerton: en TikTok solo aparecieron videos en inglés -> sigue pendiente.
 
 Captions TikTok (los sube el usuario; YouTube ya no se usa desde 2026-11-30):
 - #4: "Este hombre vendió la Torre Eiffel… y después estafó a Al Capone 🗼 #historias #historiareal #estafador #alcapone #torreeiffel"
 - #5: "Hitler le pagó 300.000 libras a un mayordomo… pero ese dinero escondía un secreto 💷 #historiareal #espionaje #segundaguerramundial #operacionbernhard #historias"
 - #6: "Secuestró un avión, saltó con el dinero… y nunca lo encontraron ✈️ #historiassinresolver #dbcooper #misterio #historiareal #casosreales"
+- #7: "Eliot Ness no atrapó a Al Capone… lo hundió un cuaderno y un espía en su propio hotel 📒 #alcapone #historiareal #eliotness #historiasverdaderas #chicago"
 
 Datos para publicar #3 (los sube el usuario a mano):
 - Título YouTube: "El jefe yakuza que cambió secretos por un hígado 🕵️ #shorts" · categoría 24 · público.
@@ -62,8 +67,7 @@ Volumen de búsqueda (llama) y tendencia. Solo lo que encaja con el canal:
 
 - Otras opciones propuestas: Whitey Bulger (mafioso informante del FBI), Kim Philby (MI6 / espía soviético),
   médico de fertilidad de Indiana con 94 hijos (los tres sin outliers en español todavía).
-- Con demanda vista en vidIQ (2026-12-01): la caída de Al Capone por impuestos y un traidor (3,4M vistas TikTok, animado).
-- Para "historias sin resolver" (chequear demanda antes, como siempre): el Hombre de Somerton / "Tamam Shud" (Australia 1948, identificado recién en 2022),
+- Para "historias sin resolver" (chequear demanda antes, como siempre): el Hombre de Somerton / "Tamam Shud" (Australia 1948, identificado recién en 2022; sin demanda en español vista el 2026-12-02),
   el Mary Celeste (barco hallado intacto y sin tripulación, 1872).
 
 ## Animación
