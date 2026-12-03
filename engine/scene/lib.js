@@ -5557,3 +5557,96 @@ function screenSky(t, o = {}) {
   s += `<rect x="110" y="300" width="860" height="600" fill="#ffffff" opacity="${n(0.03 + 0.03 * Math.sin(t * 37))}"/></g>`;
   return s;
 }
+// Added 2026-12-03 evening (tongue map myth)
+// tongue(x,y,sc,t,o) cute cartoon tongue character seen from above, tip pointing down, (x,y) = centre, ~620*sc wide, ~800*sc tall
+// (top ~y-380*sc, tip ~y+410*sc). o: {map 0..1 old school taste zones + labels, cross 0..1 red X over it, buds 0..1 taste-bud dots,
+// mood:'happy'|'surprised'|'sour'|'smug', face (default 1), glow 0..1 all-over sparkle tint}
+function tongue(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const d = 'M-300,-340 C-330,-90 -310,190 -190,330 C-100,430 100,430 190,330 C310,190 330,-90 300,-340 Q0,-410 -300,-340 Z', id = uid('tg');
+  const wob = Math.sin(t * 2.4) * 2;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)}) rotate(${n(wob)})"><defs><clipPath id="${id}"><path d="${d}"/></clipPath></defs>`;
+  s += celShape({ d, size: 300 }, '#f07a8e', { sw: 10 });
+  s += `<g clip-path="url(#${id})">`;
+  const m = o.map || 0;
+  if (m > 0) {
+    s += `<g opacity="${n(0.85 * m)}"><rect x="-340" y="-420" width="680" height="210" fill="#8e5bd6"/>`;
+    s += `<rect x="-340" y="-210" width="190" height="250" fill="#ffd23f"/><rect x="150" y="-210" width="190" height="250" fill="#ffd23f"/>`;
+    s += `<rect x="-340" y="40" width="190" height="220" fill="#4fb3ff"/><rect x="150" y="40" width="190" height="220" fill="#4fb3ff"/>`;
+    s += `<rect x="-340" y="260" width="680" height="200" fill="#ff4f8b"/></g>`;
+  }
+  const b = o.buds || 0;
+  if (b > 0) { const r = rng(7); const cnt = Math.round(160 * b); for (let i = 0; i < cnt; i++) { const px = (r() * 2 - 1) * 290, py = -360 + r() * 740; s += `<circle cx="${n(px)}" cy="${n(py)}" r="${n(7 + 4 * r())}" fill="#ffd0d8" stroke="#c9566c" stroke-width="2"/>`; } }
+  s += `</g><path d="M0,-330 Q-8,-40 0,230" stroke="#c9566c" stroke-width="9" fill="none" stroke-linecap="round"/>`;
+  if (m > 0.2) {
+    const tx = (tx_, ty, txt, sz) => `<text x="${tx_}" y="${ty}" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="${sz}" fill="#fff" stroke="${INK}" stroke-width="6" paint-order="stroke" opacity="${n(m)}">${txt}</text>`;
+    s += tx(0, -265, 'BITTER', 54) + tx(-225, -70, 'SOUR', 40) + tx(225, -70, 'SOUR', 40) + tx(-222, 165, 'SALTY', 38) + tx(222, 165, 'SALTY', 38) + tx(0, 355, 'SWEET', 54);
+  }
+  if (o.face !== 0) {
+    const mood = o.mood || 'happy', bl = (t % 3.1) < 0.12 ? 0.15 : 1;
+    if (mood === 'sour') s += `<path d="M-120,-70 L-70,-45 L-120,-20 M120,-70 L70,-45 L120,-20" stroke="${INK}" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M-50,70 Q-25,50 0,70 Q25,90 50,70" stroke="${INK}" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+    else {
+      const er = mood === 'surprised' ? 34 : 28;
+      for (const ex of [-85, 85]) s += `<ellipse cx="${ex}" cy="-45" rx="${er}" ry="${n(er * 1.15 * bl)}" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="${ex + 4}" cy="-40" r="${n(13 * bl)}" fill="${INK}"/>`;
+      if (mood === 'smug') s += `<path d="M-130,-95 L-50,-80 M130,-95 L50,-80" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
+      s += mood === 'surprised' ? `<ellipse cx="0" cy="75" rx="30" ry="40" fill="#7a1f33" stroke="${INK}" stroke-width="7"/>` : `<path d="M-55,50 Q0,${mood === 'smug' ? 80 : 110} 55,50" fill="#7a1f33" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+      s += `<ellipse cx="-140" cy="25" rx="30" ry="16" fill="#ff4f6b" opacity="0.5"/><ellipse cx="140" cy="25" rx="30" ry="16" fill="#ff4f6b" opacity="0.5"/>`;
+    }
+  }
+  if (o.glow > 0) { for (let i = 0; i < 6; i++) { const a = t * 1.5 + i; s += twinkle(Math.cos(a * 1.3 + i) * 240, -300 + ((i * 130 + t * 60) % 680), 22 * o.glow, t * 40); } }
+  const c = o.cross || 0;
+  if (c > 0) {
+    const c1 = clamp(c * 2), c2 = clamp(c * 2 - 1);
+    s += `<path d="M-330,-360 L${n(-330 + 660 * c1)},${n(-360 + 760 * c1)}" stroke="#e8413a" stroke-width="44" stroke-linecap="round"/>`;
+    if (c2 > 0) s += `<path d="M330,-360 L${n(330 - 660 * c2)},${n(-360 + 760 * c2)}" stroke="#e8413a" stroke-width="44" stroke-linecap="round"/>`;
+  }
+  return s + `</g>`;
+}
+// saltShaker(x,y,sc,ang,pour,t) glass salt shaker, (x,y) = centre, ~150*sc wide, ~300*sc tall, cap up at ang 0;
+// pour=1 + ang ~150..200 -> grains stream down out of the cap (falls ~380*sc)
+function saltShaker(x, y, sc = 1, ang = 0, pour = 0, t = 0) {
+  if (sc <= 0.01) return '';
+  let s = '';
+  if (pour > 0) {
+    const a = ang * Math.PI / 180, cx = x + 150 * sc * Math.sin(a), cy = y - 150 * sc * Math.cos(a), r = rng(5);
+    for (let i = 0; i < 22; i++) { const u = (t * 1.6 + r()) % 1, gx = cx + (r() - 0.5) * 50 * sc + (r() - 0.5) * 40 * sc * u, gy = cy + u * 380 * sc; s += `<rect x="${n(gx)}" y="${n(gy)}" width="${n(9 * sc)}" height="${n(9 * sc)}" fill="#fff" stroke="${INK}" stroke-width="${n(2 * sc)}" opacity="${n(pour * (1 - u * 0.5))}"/>`; }
+  }
+  s += `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ d: 'M-62,-90 L62,-90 L76,130 Q76,150 56,150 L-56,150 Q-76,150 -76,130 Z', size: 70 }, '#dff1ff', { sw: 7 });
+  s += `<path d="M-60,-20 L60,-20 L70,140 L-70,140 Z" fill="#ffffff" opacity="0.95"/>`;
+  s += `<path d="M-44,-60 L-40,110" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity="0.8"/>`;
+  s += celShape({ d: 'M-66,-90 L-60,-140 Q0,-170 60,-140 L66,-90 Z', size: 50 }, '#b8c2cc', { sw: 7 });
+  for (const hx of [-24, 0, 24]) s += `<circle cx="${hx}" cy="-142" r="6" fill="${INK}"/>`;
+  return s + `</g>`;
+}
+// lemon(x,y,sc,ang,o) whole cartoon lemon, (x,y) = centre, ~260*sc wide. o: {face: 'smug'|'evil'|0, squirt 0..1 juice drops to the right}
+function lemon(x, y, sc = 1, ang = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ d: 'M-130,0 Q-150,-12 -112,-30 C-90,-100 90,-100 112,-30 Q150,-12 130,0 Q150,12 112,30 C90,100 -90,100 -112,30 Q-150,12 -130,0 Z', size: 90 }, '#ffe14a', { sw: 8 });
+  for (const [a, b] of [[-60, -30], [20, -50], [50, 20], [-30, 35], [80, -10]]) s += `<circle cx="${a}" cy="${b}" r="4" fill="#e0b820"/>`;
+  s += `<path d="M95,-60 Q120,-100 160,-96 Q140,-60 95,-60 Z" fill="#5cbf4a" stroke="${INK}" stroke-width="6"/>`;
+  if (o.face === 'smug' || o.face === 'evil') {
+    s += `<path d="M-60,-30 L-20,-18 M60,-30 L20,-18" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><circle cx="-38" cy="-4" r="9" fill="${INK}"/><circle cx="38" cy="-4" r="9" fill="${INK}"/>`;
+    s += `<path d="M-30,30 Q0,${o.face === 'evil' ? 55 : 45} 30,30" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  }
+  if (o.squirt > 0) for (let i = 0; i < 6; i++) { const u = clamp(o.squirt * 1.4 - i * 0.08); if (u > 0) s += `<ellipse cx="${n(140 + u * (60 + i * 30))}" cy="${n(-20 - u * 40 + u * u * 70 + (i % 2) * 14)}" rx="10" ry="7" fill="#fff59a" stroke="${INK}" stroke-width="3"/>`; }
+  return s + `</g>`;
+}
+// tasteBud(x,y,sc,t,o) cross-section of one taste bud: onion-shaped bulb with 5 coloured receptor cells (sweet pink, salty blue,
+// sour yellow, bitter purple, umami brown) and a taste pore with hairs on top. (x,y) = centre, ~360*sc wide, ~460*sc tall.
+// o: {lit: 0..5 how many cells light up (in that order), face: 1}
+function tasteBud(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const cols = ['#ff4f8b', '#4fb3ff', '#ffd23f', '#8e5bd6', '#a8683a'], lit = o.lit === undefined ? 5 : o.lit;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-220" y="-250" width="440" height="40" rx="12" fill="#f07a8e" stroke="${INK}" stroke-width="7"/>`;
+  s += celShape({ d: 'M-30,-215 C-150,-190 -190,-40 -170,80 C-150,190 -70,230 0,230 C70,230 150,190 170,80 C190,-40 150,-190 30,-215 Z', size: 170 }, '#ffd6dd', { sw: 8 });
+  for (let i = 0; i < 5; i++) {
+    const a = -0.9 + i * 0.45, cx = Math.sin(a) * 95, on = clamp(lit - i), pulse = on > 0 ? 1 + 0.05 * Math.sin(t * 6 + i) : 1;
+    s += `<g transform="translate(${n(cx)} 20) rotate(${n(a * 30)}) scale(${n(pulse)})"><path d="M0,-190 C-34,-120 -40,60 -12,170 Q0,190 12,170 C40,60 34,-120 0,-190 Z" fill="${on > 0 ? cols[i] : '#e9b4bf'}" stroke="${INK}" stroke-width="5" opacity="${n(0.55 + 0.45 * on)}"/></g>`;
+  }
+  for (let i = -2; i <= 2; i++) s += `<path d="M${i * 9},-205 Q${i * 9 + Math.sin(t * 5 + i) * 8},-235 ${i * 12},-262" stroke="${INK}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  if (o.face !== 0) s += `<circle cx="-50" cy="110" r="12" fill="${INK}"/><circle cx="50" cy="110" r="12" fill="${INK}"/><path d="M-25,145 Q0,170 25,145" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
