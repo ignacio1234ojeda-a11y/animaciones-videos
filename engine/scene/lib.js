@@ -5359,3 +5359,201 @@ function visionCone(x, y, len, ang, spread = 40, col = '#7ee0ff', op = 0.35) {
   const a0 = (ang - spread / 2) * D2R, a1 = (ang + spread / 2) * D2R;
   return `<path d="M${n(x)},${n(y)} L${n(x + Math.cos(a0) * len)},${n(y + Math.sin(a0) * len)} A${n(len)},${n(len)} 0 0 1 ${n(x + Math.cos(a1) * len)},${n(y + Math.sin(a1) * len)} Z" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="6" stroke-dasharray="18 12"/>`;
 }
+// ---- 2026-12-03 Historias Club #9 (Frank Abagnale / "Atrápame si puedes"): pilot, lab coat, kepi, cheque, inmate card,
+// typed sheet, archive box; bgs "cell", "archive", "cinema" (+ screenSky for the film on its screen) ----
+// pilotCap(gx, gy, sc, col) airline captain's cap: navy crown, gold braid, black visor, winged badge (wear)
+function pilotCap(gx, gy, sc, col = '#1d2a4a') {
+  const dk = mixHex(col, '#000000', 0.35), lt = mixHex(col, '#ffffff', 0.18);
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  s += `<path d="M-88,-372 Q-96,-424 -8,-432 Q86,-430 82,-374 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<path d="M-60,-414 Q-10,-426 40,-418" fill="none" stroke="${lt}" stroke-width="6" stroke-linecap="round"/>`;
+  s += `<rect x="-80" y="-388" width="156" height="22" fill="${dk}" stroke="${INK}" stroke-width="5"/><path d="M-74,-377 L70,-377" stroke="#e0b84a" stroke-width="5" stroke-dasharray="10 5"/>`;
+  s += `<path d="M-66,-367 Q-6,-340 64,-367 L58,-354 Q-6,-330 -60,-354 Z" fill="#111116" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<g transform="translate(-4 -404)"><path d="M-8,-2 Q-28,-14 -52,-8 Q-34,4 -8,6 Z M8,-2 Q28,-14 52,-8 Q34,4 8,6 Z" fill="#e0b84a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle r="10" fill="#e0b84a" stroke="${INK}" stroke-width="3"/></g>`;
+  return s + `</g>`;
+}
+// pilotJacket(gx, gy, sc, col) pilot uniform front on a guy whose body is col: lapels, white shirt, black tie, gold wings + buttons (wear)
+function pilotJacket(gx, gy, sc, col = '#1d2a4a') {
+  let s = suitTie(gx, gy, sc, col, '#121218') + `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  s += `<g transform="translate(-40 -206)"><path d="M-4,-2 Q-16,-10 -30,-6 Q-20,2 -4,4 Z M4,-2 Q16,-10 30,-6 Q20,2 4,4 Z" fill="#e0b84a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle r="6" fill="#e0b84a" stroke="${INK}" stroke-width="2.5"/></g>`;
+  for (const by of [-122, -94]) s += `<circle cx="0" cy="${by}" r="6" fill="#e0b84a" stroke="${INK}" stroke-width="2.5"/>`;
+  return s + `</g>`;
+}
+// labCoat(gx, gy, sc, tie) doctor's white coat front (wide lapels, shirt + tie, stethoscope, pen in the pocket) on a white body (wear)
+function labCoat(gx, gy, sc, tie = '#3e5a7a') {
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-27,-234 L0,-150 L27,-234 Z" fill="#cfdde8" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="M-7,-228 L7,-228 L10,-166 L0,-150 L-10,-166 Z" fill="${tie}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  s += `<path d="M-34,-240 L-3,-138 L-50,-186 L-38,-204 Z M34,-240 L3,-138 L50,-186 L38,-204 Z" fill="#ffffff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="M-40,-234 Q-54,-176 -24,-132 M40,-234 Q56,-184 42,-150 Q32,-124 36,-106" fill="none" stroke="#2a2a33" stroke-width="7" stroke-linecap="round"/>`;
+  s += `<circle cx="36" cy="-96" r="13" fill="#b8c0c8" stroke="${INK}" stroke-width="5"/><circle cx="-24" cy="-128" r="6" fill="#b8c0c8" stroke="${INK}" stroke-width="3"/>`;
+  s += `<rect x="-56" y="-178" width="30" height="26" rx="3" fill="#f4f4f0" stroke="#9aa2ac" stroke-width="4"/><path d="M-47,-190 L-47,-166" stroke="#3e5a7a" stroke-width="6" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
+// kepi(gx, gy, sc, col) French police kepi: tall flat-topped cap, gold band and button, black visor (wear)
+function kepi(gx, gy, sc, col = '#1f2a44') {
+  const dk = mixHex(col, '#000000', 0.35), lt = mixHex(col, '#ffffff', 0.15);
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  s += `<path d="M-72,-364 L-62,-452 Q-4,-464 56,-452 L66,-364 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<ellipse cx="-3" cy="-454" rx="59" ry="11" fill="${lt}" stroke="${INK}" stroke-width="5"/><path d="M-50,-440 L-56,-378" stroke="${lt}" stroke-width="6" stroke-linecap="round"/>`;
+  s += `<rect x="-71" y="-390" width="136" height="22" fill="${dk}" stroke="${INK}" stroke-width="5"/><path d="M-64,-404 L58,-404" stroke="#e0b84a" stroke-width="5"/>`;
+  s += `<path d="M-66,-366 Q-8,-340 60,-366 L54,-353 Q-8,-330 -60,-353 Z" fill="#111116" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><circle cx="-3" cy="-424" r="9" fill="#e0b84a" stroke="${INK}" stroke-width="3"/>`;
+  return s + `</g>`;
+}
+// bankCheck(x, y, sc, ang, o) 1960s bank cheque, generic bank (no logo), (x, y) = centre (~620*sc wide).
+// o: {amount, to, words, bank, num, red: 1 (red paper = the red clue), sign 0..1 (signature drawn), paper}
+function bankCheck(x, y, sc = 1, ang = -4, o = {}) {
+  const red = !!o.red, paper = red ? '#c92a3e' : (o.paper || '#dfe8d6'), ink = red ? '#fff1ee' : '#2a3a34', line = red ? '#f08a96' : '#9fb4a4';
+  const sg = o.sign === undefined ? 1 : clamp(o.sign);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ x: -310, y: -140, w: 620, h: 280, rx: 10 }, paper, { sw: 7 });
+  for (let i = 0; i < 7; i++) s += `<path d="M-300,${-116 + i * 36} Q-150,${-134 + i * 36} 0,${-116 + i * 36} T300,${-116 + i * 36}" fill="none" stroke="${line}" stroke-width="2" opacity="0.55"/>`;
+  s += `<text x="-282" y="-92" font-family="DejaVu Serif, serif" font-weight="700" font-size="32" fill="${ink}">${o.bank || 'BANCO NACIONAL'}</text>`;
+  s += `<text x="282" y="-96" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="24" fill="${ink}">N.º ${o.num || '0417'}</text>`;
+  s += `<text x="-282" y="-24" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="20" fill="${ink}">PÁGUESE A</text><path d="M-150,-20 L110,-20" stroke="${ink}" stroke-width="3"/>`;
+  s += `<text x="-140" y="-28" font-family="DejaVu Serif, serif" font-style="italic" font-size="34" fill="${ink}">${o.to || 'Frank W.'}</text>`;
+  s += `<rect x="128" y="-62" width="164" height="52" rx="6" fill="#fbfaf4" stroke="${INK}" stroke-width="4"/><text x="210" y="-25" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="28" fill="#2a2420">${o.amount || '$ 1.200'}</text>`;
+  s += `<text x="-276" y="36" font-family="DejaVu Serif, serif" font-style="italic" font-size="28" fill="${ink}">${o.words || 'mil doscientos dólares'}</text><path d="M-282,46 L292,46" stroke="${ink}" stroke-width="3"/>`;
+  s += `<path d="M60,108 L292,108" stroke="${ink}" stroke-width="3"/>`;
+  if (sg > 0) s += `<path d="M74,98 q18,-44 30,-6 t26,-14 q10,34 30,-10 t30,4 q16,-20 44,-4" fill="none" stroke="${ink}" stroke-width="4" stroke-linecap="round" pathLength="1" stroke-dasharray="${n(sg)} 2"/>`;
+  s += `<text x="-282" y="118" font-family="DejaVu Sans Mono, monospace" font-size="24" fill="${ink}" opacity="0.75">0417 · 2207 · 19</text>`;
+  return s + `</g>`;
+}
+// inmateCard(x, y, sc, ang, o) 1960s prison record card (sepia): dark header, mugshot (slick hair, number board, height
+// lines), typed fields. (x, y) = centre (~600*sc wide, 780 tall). o: {num, name, in, out, place, head, sub, hi 0..1 (red ring
+// drawn around the dates - the clue), photo: 0 hides the mugshot}
+function inmateCard(x, y, sc = 1, ang = -3, o = {}) {
+  const hi = clamp(o.hi || 0), mono = 'DejaVu Sans Mono, monospace', ink = '#2a2420';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ x: -300, y: -390, w: 600, h: 780, rx: 8 }, o.paper || '#e9dfc6', { sw: 8, k: 0.5 });
+  s += `<rect x="-296" y="-386" width="592" height="96" fill="#3a3f48"/><text x="0" y="-346" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="34" fill="#f2efe6">${o.head || 'ESTADO DE NUEVA YORK'}</text>`;
+  s += `<text x="0" y="-306" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="22" fill="#cfc6b2">${o.sub || 'DEPARTAMENTO DE PRISIONES'}</text>`;
+  if (o.photo !== 0) {
+    s += `<rect x="-270" y="-266" width="250" height="300" fill="#c9cdd0" stroke="${INK}" stroke-width="5"/>`;
+    for (let i = 0; i < 6; i++) s += `<path d="M-270,${-246 + i * 46} l26,0 M-46,${-246 + i * 46} l26,0" stroke="#8a9096" stroke-width="3"/>`;
+    s += `<path d="M-250,34 Q-246,-60 -145,-66 Q-44,-60 -40,34 Z" fill="#6a7078" stroke="${INK}" stroke-width="5"/>`;
+    s += `<circle cx="-145" cy="-140" r="62" fill="#e8d4bc" stroke="${INK}" stroke-width="5"/><path d="M-207,-150 Q-210,-214 -145,-214 Q-82,-212 -80,-150 Q-92,-190 -140,-192 Q-188,-190 -207,-150 Z" fill="#3a2a1e" stroke="${INK}" stroke-width="4"/>`;
+    s += `<circle cx="-168" cy="-142" r="6" fill="${INK}"/><circle cx="-122" cy="-142" r="6" fill="${INK}"/><path d="M-160,-108 L-128,-108" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+    s += `<rect x="-215" y="-58" width="140" height="44" fill="#1c1d24" stroke="${INK}" stroke-width="3"/><text x="-145" y="-26" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="28" fill="#f2efe6">${o.num || '25367'}</text>`;
+  }
+  const fx = 0, row = (yy, k, v, fs = 30) => `<text x="${fx}" y="${yy}" font-family="${mono}" font-weight="700" font-size="20" fill="#7a6a54">${k}</text><text x="${fx}" y="${yy + 36}" font-family="${mono}" font-weight="700" font-size="${fs}" fill="${ink}">${v}</text>`;
+  s += row(-238, 'RECLUSO N.º', o.num || '25367', 52) + row(-150, 'NOMBRE', o.name || 'ABAGNALE, FRANK', 25) + row(-64, 'PRISIÓN', o.place || 'GREAT MEADOW', 25);
+  s += `<path d="M-270,74 L270,74" stroke="#a89878" stroke-width="3"/>`;
+  s += row(110, 'INGRESO', o.in || '26 · 07 · 1965', 40) + row(214, 'SALIDA', o.out || '24 · 12 · 1968', 40);
+  for (let i = 0; i < 3; i++) s += `<rect x="${-270 + i * 60}" y="${300 + (i % 2) * 6}" width="${380 - i * 90}" height="10" fill="#c2b494"/>`;
+  if (hi > 0) {
+    const len = 1500;
+    s += `<ellipse cx="150" cy="184" rx="168" ry="122" fill="none" stroke="#d7263d" stroke-width="9" pathLength="${len}" stroke-dasharray="${n(len * hi)} ${len}" transform="rotate(-6 150 184)"/>`;
+  }
+  return s + `</g>`;
+}
+// typedSheet(x, y, sc, ang, o) typed record sheet on paper (generic records): header, typed lines (or grey bars), optional
+// empty highlighted row. (x, y) = centre (~560*sc wide, 720 tall). o: {head, sub, lines: [...], bars: n (grey bars instead of
+// text), gap: index of a blank row outlined (the missing entry), paper}
+function typedSheet(x, y, sc = 1, ang = -3, o = {}) {
+  const mono = 'DejaVu Sans Mono, monospace', ink = '#2a2420';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ x: -280, y: -360, w: 560, h: 720, rx: 6 }, o.paper || '#efe7d2', { sw: 8, k: 0.5 });
+  s += `<text x="0" y="-284" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="38" fill="${ink}">${o.head || 'REGISTRO'}</text>`;
+  if (o.sub) s += `<text x="0" y="-240" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="24" fill="#6a5a44">${o.sub}</text>`;
+  s += `<path d="M-250,-220 L250,-220 M-250,-212 L250,-212" stroke="${ink}" stroke-width="3"/>`;
+  const L = o.lines || [], nb = o.bars || 0;
+  for (let i = 0; i < Math.max(L.length, nb); i++) {
+    const yy = -160 + i * 62;
+    if (o.gap === i) { s += `<rect x="-250" y="${yy - 36}" width="500" height="50" fill="none" stroke="#8a7a5a" stroke-width="4" stroke-dasharray="14 10"/>`; continue; }
+    if (L[i]) s += `<text x="-240" y="${yy}" font-family="${mono}" font-weight="700" font-size="30" fill="${ink}">${L[i]}</text>`;
+    else s += `<rect x="-240" y="${yy - 20}" width="${n(220 + ((i * 97) % 230))}" height="16" fill="#b9ab8c"/><rect x="${n(80 + ((i * 53) % 60))}" y="${yy - 20}" width="110" height="16" fill="#c9bb9c"/>`;
+  }
+  return s + `</g>`;
+}
+// archiveBox(x, y, sc, ang, label) cardboard records box with a typed label, (x, y) = bottom centre (~300*sc wide)
+function archiveBox(x, y, sc = 1, ang = 0, label = 'REGISTROS') {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ x: -150, y: -200, w: 300, h: 200, rx: 6 }, '#b8955e', { sw: 7 });
+  s += `<path d="M-150,-170 L150,-170" stroke="#8a6a3e" stroke-width="4"/><rect x="-40" y="-192" width="80" height="16" rx="8" fill="#6a4e2a"/>`;
+  s += `<rect x="-110" y="-136" width="220" height="84" fill="#f2ecdc" stroke="${INK}" stroke-width="4"/><text x="0" y="-84" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="30" fill="#2a2420">${label}</text>`;
+  return s + `</g>`;
+}
+// BG "cell": 1960s prison cell at night: painted block wall, small barred window high right (moonlight), steel bunk on the left
+// wall. Put prisonBars() in front for the view from the corridor. Light: window (BG_LIGHT.cell = [780, 430])
+BG4.cell = (t) => {
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2100" fill="#7f8a96"/><rect x="${BGX0}" y="1040" width="${BGX1 - BGX0}" height="440" fill="#6c7682"/>`;
+  for (let r = 0, y = -560; y < 1480; y += 70, r++) {
+    w += `<line x1="${BGX0}" y1="${y}" x2="${BGX1}" y2="${y}" stroke="#6f7984" stroke-width="4"/>`;
+    for (let x = BGX0 + (r % 2) * 80; x < BGX1; x += 160) w += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 70}" stroke="#6f7984" stroke-width="4"/>`;
+  }
+  w += `<rect x="${BGX0}" y="1030" width="${BGX1 - BGX0}" height="14" fill="#5a636e" stroke="${INK}" stroke-width="4"/>`;
+  w += `<g transform="translate(780 430)"><rect x="-120" y="-100" width="240" height="200" fill="#1d2a48" stroke="${INK}" stroke-width="9"/>` + glowRings(40, -30, 70, '#dfe9ff', 2, 0.12) +
+    `<circle cx="40" cy="-30" r="30" fill="#eef3ff"/>` + [-60, -20, 20, 60].map((bx) => `<rect x="${bx - 6}" y="-100" width="12" height="200" fill="#5a636e" stroke="${INK}" stroke-width="3"/>`).join('') + `</g>`;
+  w += `<g transform="translate(-60 1250)"><path d="M-260,0 L380,0" stroke="#4a525c" stroke-width="16"/><rect x="-260" y="-56" width="640" height="56" rx="10" fill="#8f98a3" stroke="${INK}" stroke-width="6"/>` +
+    `<path d="M-200,-56 Q60,-80 340,-56" fill="none" stroke="#6c7682" stroke-width="10"/><rect x="250" y="-92" width="120" height="40" rx="16" fill="#d8d8d0" stroke="${INK}" stroke-width="5"/>` +
+    `<path d="M-240,0 L-240,230 M360,0 L360,230" stroke="#4a525c" stroke-width="14"/><path d="M-240,-56 L-300,-420 M360,-56 L300,-420" stroke="#4a525c" stroke-width="6"/></g>`;
+  const f = bgFloor(1480, '#5d636b', '#545a62', 120);
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.88, w], [1, f]];
+};
+BG_LIGHT.cell = [780, 430];
+// BG "archive": state records archive: metal shelves full of cardboard boxes, a bare bulb hanging in the middle
+// (BG_LIGHT.archive = [540, 300])
+BG4.archive = (t) => {
+  const r = rng(7);
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2100" fill="#5e6168"/>`;
+  for (let x0 = BGX0 + 40; x0 < BGX1; x0 += 520) {
+    w += `<rect x="${x0}" y="140" width="16" height="1340" fill="#8a9098" stroke="${INK}" stroke-width="4"/><rect x="${x0 + 460}" y="140" width="16" height="1340" fill="#8a9098" stroke="${INK}" stroke-width="4"/>`;
+    for (const sy of [440, 760, 1080, 1400]) {
+      let bx = x0 + 24;
+      while (bx < x0 + 440) {
+        const bw = 90 + r() * 60, bh = 170 + r() * 90;
+        if (bx + bw > x0 + 456) break;
+        w += `<rect x="${n(bx)}" y="${n(sy - bh)}" width="${n(bw)}" height="${n(bh)}" fill="${['#a8875a', '#b8955e', '#9c7c50'][Math.floor(r() * 3)]}" stroke="${INK}" stroke-width="4"/>` +
+          `<rect x="${n(bx + bw * 0.2)}" y="${n(sy - bh * 0.62)}" width="${n(bw * 0.6)}" height="${n(bh * 0.22)}" fill="#e9e2d0" stroke="${INK}" stroke-width="2"/>`;
+        bx += bw + 6;
+      }
+      w += `<rect x="${x0}" y="${sy}" width="476" height="18" fill="#8a9098" stroke="${INK}" stroke-width="4"/>`;
+    }
+  }
+  w += `<path d="M540,-600 L540,250" stroke="${INK}" stroke-width="5"/><path d="M500,250 L580,250 L560,290 L520,290 Z" fill="#3a3f44" stroke="${INK}" stroke-width="5"/><circle cx="540" cy="306" r="20" fill="#fff2c4"/>`;
+  const f = bgFloor(1480, '#4f5258', '#474a50', 120);
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.88, w], [1, f]];
+};
+BG_LIGHT.archive = [540, 300];
+// BG "cinema": dark movie theatre: big screen (x 110..970, y 300..900, flat pale), dark-blue side curtains, rows of audience
+// heads in silhouette at the bottom. Light: the screen (BG_LIGHT.cinema = [540, 600]). Put screenSky() / guys on the screen.
+BG4.cinema = (t) => {
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2100" fill="#1a1f2e"/>`;
+  w += `<rect x="90" y="280" width="900" height="640" fill="#0d1018" stroke="${INK}" stroke-width="8"/><rect x="110" y="300" width="860" height="600" fill="#dfe4ea"/>`;
+  for (const [x0, dir] of [[-260, 1], [1340, -1]]) {
+    w += `<path d="M${x0},-600 L${x0 + dir * 370},-600 Q${x0 + dir * 300},400 ${x0 + dir * 360},1480 L${x0},1480 Z" fill="#26365a" stroke="${INK}" stroke-width="7"/>`;
+    for (let i = 1; i < 5; i++) w += `<path d="M${x0 + dir * i * 70},-600 Q${x0 + dir * (i * 70 - 30)},400 ${x0 + dir * i * 72},1480" fill="none" stroke="#1c2946" stroke-width="10"/>`;
+  }
+  let f = `<rect x="${BGX0}" y="1180" width="${BGX1 - BGX0}" height="1200" fill="#10131c"/>`;
+  const r = rng(5);
+  for (const [ry, rs] of [[1330, 0.8], [1520, 1.0], [1740, 1.25]]) {
+    for (let x = BGX0 + 60 + r() * 80; x < BGX1; x += 150 * rs + r() * 40) {
+      f += `<ellipse cx="${n(x)}" cy="${n(ry - 70 * rs)}" rx="${n(46 * rs)}" ry="${n(54 * rs)}" fill="#07090f"/><path d="M${n(x - 80 * rs)},${n(ry + 60 * rs)} Q${n(x - 70 * rs)},${n(ry - 20 * rs)} ${n(x)},${n(ry - 22 * rs)} Q${n(x + 70 * rs)},${n(ry - 20 * rs)} ${n(x + 80 * rs)},${n(ry + 60 * rs)} Z" fill="#07090f"/>`;
+    }
+    f += `<rect x="${BGX0}" y="${n(ry + 40 * rs)}" width="${BGX1 - BGX0}" height="${n(80 * rs)}" fill="#151a26"/>`;
+  }
+  return [[0, `<rect width="${W}" height="${H}" fill="#06080d"/>`], [0.92, w], [1, f]];
+};
+BG_LIGHT.cinema = [540, 600];
+// screenSky(t, o) the film on the cinema screen (bg "cinema" screen rect): sky gradient + drifting clouds, or a night street;
+// o: {night: 1, title, sub} title = big film title card instead of the sky. Draw guys / a jet727 after it, inside the screen.
+function screenSky(t, o = {}) {
+  const id = uid('ss'), cid = uid('sc');
+  let s = `<defs><clipPath id="${cid}"><rect x="110" y="300" width="860" height="600"/></clipPath><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">` +
+    (o.night ? `<stop offset="0" stop-color="#22304f"/><stop offset="1" stop-color="#46587a"/>` : `<stop offset="0" stop-color="#7fb0e0"/><stop offset="1" stop-color="#d8ecf8"/>`) + `</linearGradient></defs>`;
+  s += `<g clip-path="url(#${cid})"><rect x="110" y="300" width="860" height="600" fill="url(#${id})"/>`;
+  if (o.title) {
+    s += `<rect x="110" y="300" width="860" height="600" fill="#151821"/><text x="540" y="590" text-anchor="middle" font-family="DejaVu Serif, serif" font-weight="700" font-size="${o.size || 72}" fill="#f2efe6" letter-spacing="4">${o.title}</text>`;
+    if (o.sub) s += `<text x="540" y="680" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="40" fill="#c9bfa8">${o.sub}</text>`;
+    s += `<path d="M330,520 L750,520 M330,710 L750,710" stroke="#c9a24a" stroke-width="4"/>`;
+  } else if (o.night) {
+    s += `<rect x="110" y="780" width="860" height="120" fill="#2a3346"/><rect x="760" y="440" width="14" height="340" fill="#1c2232"/><circle cx="767" cy="440" r="26" fill="#ffe7a8" opacity="0.9"/>`;
+  } else {
+    for (let i = 0; i < 5; i++) {
+      const cx = ((i * 260 - t * 60 * (1 + (i % 2) * 0.5)) % 1260 + 1260) % 1260 - 100, cy = 380 + (i * 97) % 380;
+      s += `<g opacity="0.9"><ellipse cx="${n(cx)}" cy="${n(cy)}" rx="90" ry="34" fill="#ffffff"/><ellipse cx="${n(cx + 50)}" cy="${n(cy - 20)}" rx="56" ry="30" fill="#ffffff"/></g>`;
+    }
+  }
+  s += `<rect x="110" y="300" width="860" height="600" fill="#ffffff" opacity="${n(0.03 + 0.03 * Math.sin(t * 37))}"/></g>`;
+  return s;
+}

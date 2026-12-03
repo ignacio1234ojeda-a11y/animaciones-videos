@@ -32,13 +32,19 @@ def report(x, sr, d):
         seg = x[int((a[2] + 0.1) * sr):int((b[1] - 0.1) * sr)]
         if b[1] - a[2] > 0.9 and len(seg) and float(np.mean(np.abs(seg) > 0.05)) > 0.1:
             bad.append((a[2], b[1], a[0]))
+    # 2026-12-03: the aligner can also STRETCH one word over the extra speech (Abagnale take: "DiCaprio…" lasted 7 s while
+    # Gemini read the style prompt aloud) -> flag any word longer than 1.6 s that is mostly sound
+    for w in words:
+        seg = x[int(w[1] * sr):int(w[2] * sr)]
+        if w[2] - w[1] > 1.6 and len(seg) and float(np.mean(np.abs(seg) > 0.05)) > 0.1:
+            bad.append((w[1], w[2], "(stretched) " + w[0]))
     if not bad: print("OK: no gap with extra speech"); return
     from faster_whisper import WhisperModel
     import scipy.signal as ss
     m = WhisperModel("small", device="cpu", compute_type="int8")
     for g0, g1, after in bad:
         seg = ss.resample_poly(x[int(g0 * sr):int(g1 * sr)], 16000, sr).astype(np.float32)
-        txt = " ".join(s.text.strip() for s in m.transcribe(seg, language="es")[0])
+        txt = " ".join(s.text.strip() for s in m.transcribe(seg, language="es", vad_filter=False, condition_on_previous_text=False)[0])
         print(f"EXTRA SPEECH {g0:.2f}-{g1:.2f} after '{after}': {txt!r}")
 
 

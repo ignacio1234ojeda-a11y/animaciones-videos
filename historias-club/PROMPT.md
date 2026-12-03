@@ -283,4 +283,10 @@ aftermath: faked death, found years later · loop back to the hook.
   crashCar, clapper (red), ribXray, uralMap (MAPU), valenki, parkaPile, snowFall (fx), knitHat (wear, in WEAR); sfx wind(), rip(), geiger().
   Improvement: new pieces checked first in ONE still.py test sheet with numeric anchors (no voice spent), then the real make. Lesson: Orus
   read ~2.15 words/s here (296 words = 137 s): run vo_fix.py --squeeze (−7.5 s) and aim for ~260 words.
+- 2026-12-03 video #9 Frank Abagnale (103 s, 43 shots, TikTok only): new lib.js pieces pilotCap, pilotJacket, labCoat, kepi (wear, in WEAR),
+  bankCheck (red: 1 = clue), inmateCard (mugshot + typed fields, hi = red ring on the dates), typedSheet (records with a blank row), archiveBox,
+  bgs "cell" (moon window), "archive" (shelves, bulb), "cinema" (screen 110..970 x 300..900) + screenSky(t, {title|night}) to show "the film" with
+  guys on the screen. Lesson: Gemini READ THE STYLE PROMPT ALOUD ("...ritmo rápido, pero natural. No hay pausas largas") after a line ending in
+  "…"; the aligner stretched one word over it (7 s) so the gap check missed it -> vo_fix.py now also flags stretched words (> 1.6 s).
+  Avoid ending a mid-story line with "…" before a short follow-up line.
 - Improve one thing per video; note each improvement here in one line.
