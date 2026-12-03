@@ -26,6 +26,7 @@ El motor (engine/) es compartido; si se cambia algo para este canal, no romper l
 | 5 | 2026-12-01 | "Cicerón" / Elyesa Bazna, el mayordomo del embajador británico en Ankara que le vendió secretos a los nazis (1943-44) y cobró con libras falsas de la Operación Bernhard (Sachsenhausen) | (solo TikTok) | videos/cicero-1080p.mp4 (112 s), specs/cicero.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-01 20:15) |
 | 6 | 2026-12-02 | D. B. Cooper: secuestró el vuelo 305 (Portland 1971), saltó en paracaídas con US$200.000 y nunca lo encontraron; en 1980 un niño halló US$5.800 podridos en el río Columbia; "D. B." fue un error de un periodista | (solo TikTok) | videos/cooper-1080p.mp4 (117 s), specs/cooper.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-02 08:15) |
 | 7 | 2026-12-02 | La caída de Al Capone (1931): no fue Eliot Ness — el agente de impuestos Frank Wilson encontró un cuaderno de cuentas («Frank pagó $17.500 por Al»), el contador de Capone declaró, el agente Mike Malone vivió casi 2 años infiltrado en la habitación 724 del hotel Lexington y el juez cambió el jurado sobornado; 11 años, Alcatraz, murió en 1947 | (solo TikTok) | videos/capone-1080p.mp4 (125 s), specs/capone.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-02 20:15) |
+| 8 | 2026-12-03 | El paso Diátlov (Urales, 1-2 feb 1959): nueve excursionistas cortaron su carpa desde adentro y huyeron sin botas a -25 °C; huesos rotos "como en un choque de auto" sin heridas por fuera, rastros de radiación, caso cerrado por "una fuerza natural irresistible"; en 2021 Gaume y Puzrin (EPFL / ETH Zúrich) lo explicaron con una avalancha de placa demorada usando el código de la nieve de "Frozen" (Disney) y pruebas de choque de GM de los 70 | (solo TikTok) | videos/dyatlov-1080p.mp4 (130 s), specs/dyatlov.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-03 08:15) |
 
 Demanda (chequeo de outliers antes de elegir):
 - #3 Goto: "El jefe yakuza que consiguió un hígado nuevo gracias al FBI" (Conspiraciones Ocultas, 2,3K subs) 26,3K vistas, 2502x (vidIQ outliers, Shorts, es, 2026-11-30).
@@ -40,12 +41,17 @@ Demanda (chequeo de outliers antes de elegir):
 - #7 Al Capone: vidIQ sin créditos (2026-12-02). Evidencia: outlier ya visto en vidIQ el 2026-12-01 ("la caída de Al Capone por impuestos y
   un traidor", 3,4M vistas en TikTok, animado) + TikTok @revistacelebra "En 1931, Al Capone ... fue a la cárcel por... ¡evadir impuestos!" +
   página de búsqueda de TikTok "irs al capone". Hombre de Somerton: en TikTok solo aparecieron videos en inglés -> sigue pendiente.
+- #8 Paso Diátlov: vidIQ sin créditos (2026-12-03). Evidencia por búsqueda web: página de TikTok "dylatov pass" en español (lang=es) +
+  TikToks en español sobre el caso (p. ej. "El paso del diablo..." @manuelaperezl_) + notas de 2026 en El Imparcial y La República sobre las
+  teorías que siguen circulando en redes; encaja con "historias sin resolver" (▲1.000%+) y "terror historias" (362K). Mary Celeste: poca
+  evidencia en español en TikTok -> sigue pendiente.
 
 Captions TikTok (los sube el usuario; YouTube ya no se usa desde 2026-11-30):
 - #4: "Este hombre vendió la Torre Eiffel… y después estafó a Al Capone 🗼 #historias #historiareal #estafador #alcapone #torreeiffel"
 - #5: "Hitler le pagó 300.000 libras a un mayordomo… pero ese dinero escondía un secreto 💷 #historiareal #espionaje #segundaguerramundial #operacionbernhard #historias"
 - #6: "Secuestró un avión, saltó con el dinero… y nunca lo encontraron ✈️ #historiassinresolver #dbcooper #misterio #historiareal #casosreales"
 - #7: "Eliot Ness no atrapó a Al Capone… lo hundió un cuaderno y un espía en su propio hotel 📒 #alcapone #historiareal #eliotness #historiasverdaderas #chicago"
+- #8: "Nueve excursionistas huyeron de su carpa sin botas… y la mejor explicación llegó gracias a Frozen ❄️ #historiassinresolver #pasodiatlov #misterio #historiasdeterror #historiareal"
 
 Datos para publicar #3 (los sube el usuario a mano):
 - Título YouTube: "El jefe yakuza que cambió secretos por un hígado 🕵️ #shorts" · categoría 24 · público.
