@@ -5247,3 +5247,115 @@ function snowFall(density = 1, o = {}) {
   }
   return lightFx(`<g fill="${col}" opacity="0.75">${s}</g>`);
 }
+// ---- added 2026-12-03 (elephant + mouse myth) ----
+// elephant(x,y,sc,t,o) cartoon elephant, (x,y) = feet on the ground, faces right, ~700*sc wide, head top ~y-570*sc.
+// o: {mood:'happy'|'scared'|'worried'|'smug'|'calm', flip, walk 0..1 (leg swing), trunk 0..1 (0 down, 1 raised trumpet),
+//     lift 0..1 (rears up on the back legs), col}
+function elephant(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const mood = o.mood || 'happy', fl = o.flip ? -1 : 1, up = clamp(o.trunk || 0), walk = o.walk || 0, lift = o.lift || 0;
+  const col = o.col || '#9ea7bb', dark = mixHex(col, '#000000', 0.2), ph = t * 7, bob = walk * Math.abs(Math.sin(ph)) * 8;
+  const shiver = mood === 'scared' ? Math.sin(t * 60) * 3 : 0;
+  let s = `<g transform="translate(${n(x + shiver)} ${n(y)}) scale(${n(sc * fl)} ${n(sc)})"><g transform="rotate(${n(-lift * 16)} -200 0)">`;
+  const leg = (lx, phs, c) => {
+    const a = walk * Math.sin(ph + phs) * 16;
+    let g = `<g transform="rotate(${n(a)} ${lx} -250)">` + celShape({ x: lx - 50, y: -270, w: 100, h: 272, rx: 34 }, c, { sw: 8 });
+    for (const dx of [-26, 0, 26]) g += `<ellipse cx="${lx + dx}" cy="-12" rx="11" ry="8" fill="#f4efe4" stroke="${INK}" stroke-width="3"/>`;
+    return g + `</g>`;
+  };
+  const tl = Math.sin(t * 4) * 10;
+  s += `<path d="M-280,-400 q${n(-50 + tl)},60 ${n(-34 + tl)},150" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>`;
+  s += `<path d="M${n(-314 + tl * 1.6)},-258 l-16,34 l30,-6 z" fill="${INK}"/>`;
+  s += leg(-140, 0, dark) + leg(150, Math.PI, dark);
+  s += `<g transform="translate(0 ${n(-bob)})">`;
+  s += celShape({ cx: -20, cy: -370, rx: 280, ry: 195 }, col, { sw: 9 });
+  s += `<path d="M-180,-300 q20,14 40,0 M-60,-250 q20,14 40,0" fill="none" stroke="${dark}" stroke-width="5" stroke-linecap="round"/></g>`;
+  s += leg(-205, Math.PI, col) + leg(85, 0, col);
+  s += `<g transform="translate(0 ${n(-bob)})">`;
+  s += celShape({ cx: 255, cy: -430, r: 140 }, col, { sw: 9 });
+  // trunk: base under the face, tip moves from down to raised
+  const sw = Math.sin(t * 3) * 14 * (1 - up), tx = 395 + 120 * up + sw, ty = -80 - 600 * up;
+  const c1x = 410 + 40 * up, c1y = -300 - 150 * up, c2x = 380 + 160 * up + sw * 0.5, c2y = -170 - 400 * up;
+  const tp = `M335,-400 C${n(c1x)},${n(c1y)} ${n(c2x)},${n(c2y)} ${n(tx)},${n(ty)}`;
+  s += `<path d="${tp}" fill="none" stroke="${INK}" stroke-width="80" stroke-linecap="round"/><path d="${tp}" fill="none" stroke="${col}" stroke-width="62" stroke-linecap="round"/>`;
+  s += `<ellipse cx="${n(tx)}" cy="${n(ty)}" rx="30" ry="18" fill="${dark}" stroke="${INK}" stroke-width="6" transform="rotate(${n(-60 * up)} ${n(tx)} ${n(ty)})"/>`;
+  for (let i = 1; i < 4; i++) { const u = 0.25 + i * 0.15, px = 335 + (c1x - 335) * u * 2 * (1 - u) + (c2x - 335) * u * u, py = -400 + (c1y + 400) * u * 2 * (1 - u) + (c2y + 400) * u * u; s += `<path d="M${n(px - 22)},${n(py)} q22,10 44,0" fill="none" stroke="${dark}" stroke-width="5" stroke-linecap="round"/>`; }
+  s += `<path d="M318,-352 q40,40 92,26 q-48,-6 -74,-42 z" fill="#fbf7ea" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  // ear (flaps)
+  const fx = 1 + 0.08 * Math.sin(t * (mood === 'scared' ? 16 : 3));
+  s += `<g transform="translate(175 -430) scale(${n(fx)} 1)">` + celShape({ d: 'M10,-130 C-110,-150 -140,10 -90,90 C-60,140 20,130 30,70 Z', size: 110 }, col, { sw: 9 });
+  s += `<path d="M-10,-100 C-95,-105 -110,10 -70,70 C-45,100 5,90 10,55 Z" fill="${mixHex(col, '#f29bb0', 0.45)}"/></g>`;
+  // face
+  const ex = 300, ey = -470;
+  if (mood === 'scared') {
+    s += `<circle cx="${ex}" cy="${ey}" r="30" fill="#fff" stroke="${INK}" stroke-width="6"/><circle cx="${ex + 6}" cy="${ey + 2}" r="7" fill="${INK}"/>`;
+    s += `<path d="M${ex - 30},${ey - 50} q30,-22 60,-4" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+    s += `<path d="M${ex + 56},${ey - 40} q10,22 0,30 q-10,-8 0,-30" fill="#9fe2ff" stroke="${INK}" stroke-width="3"/>`;
+    s += `<ellipse cx="300" cy="-338" rx="16" ry="20" fill="${INK}"/>`;
+  } else {
+    s += `<circle cx="${ex}" cy="${ey}" r="20" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="${ex + 5}" cy="${ey + 2}" r="9" fill="${INK}"/><circle cx="${ex + 8}" cy="${ey - 2}" r="3" fill="#fff"/>`;
+    if (mood === 'smug' || mood === 'calm') s += `<path d="M${ex - 22},${ey - 4} L${ex + 22},${ey - 6}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M${ex - 22},${ey - 6} Q${ex},${ey - 30} ${ex + 22},${ey - 8} Z" fill="${col}"/>`;
+    if (mood === 'worried') s += `<path d="M${ex - 26},${ey - 40} q26,-8 52,8" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+    s += mood === 'worried' ? `<path d="M285,-336 q15,-10 30,0" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`
+      : `<path d="M282,-345 q18,16 36,0" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  }
+  s += `<ellipse cx="${ex - 40}" cy="${ey + 40}" rx="16" ry="9" fill="#f29bb0" opacity="0.6"/>`;
+  return s + `</g></g></g>`;
+}
+// mouse(x,y,sc,t,o) little grey mouse, (x,y) = feet, faces right, ~300*sc wide. o: {mood:'happy'|'smug'|'scared'|'peek', run, flip, col}
+function mouse(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const mood = o.mood || 'happy', col = o.col || '#b6b6c6', run = o.run ? 1 : 0, bob = run * Math.abs(Math.sin(t * 22)) * 10;
+  let s = `<g transform="translate(${n(x)} ${n(y - bob)}) scale(${n((o.flip ? -1 : 1) * sc)} ${n(sc)})">`;
+  const tw = Math.sin(t * 6) * 14;
+  s += `<path d="M-62,-34 C-130,-20 ${n(-140 + tw)},-100 ${n(-205 + tw)},-80" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M-62,-34 C-130,-20 ${n(-140 + tw)},-100 ${n(-205 + tw)},-80" fill="none" stroke="#f2a7b8" stroke-width="4" stroke-linecap="round"/>`;
+  for (const [lx, p] of [[-35, 0], [35, Math.PI]]) { const d = run * Math.sin(t * 22 + p) * 14; s += `<ellipse cx="${n(lx + d)}" cy="-6" rx="16" ry="8" fill="#f2a7b8" stroke="${INK}" stroke-width="4"/>`; }
+  s += `<circle cx="38" cy="-112" r="30" fill="${col}" stroke="${INK}" stroke-width="6"/><circle cx="38" cy="-112" r="17" fill="#f2a7b8"/>`;
+  s += celShape({ cx: 0, cy: -48, rx: 72, ry: 46 }, col, { sw: 7 });
+  s += celShape({ d: 'M40,-100 C80,-108 120,-74 132,-58 C110,-40 70,-30 44,-36 C20,-50 22,-90 40,-100 Z', size: 36 }, col, { sw: 7 });
+  s += `<circle cx="78" cy="-118" r="32" fill="${col}" stroke="${INK}" stroke-width="6"/><circle cx="78" cy="-118" r="19" fill="#f2a7b8"/>`;
+  s += `<circle cx="134" cy="-58" r="10" fill="#ff7fa0" stroke="${INK}" stroke-width="4"/>`;
+  for (const dy of [-10, 2]) s += `<path d="M118,${-56 + dy} l40,${dy * 1.5 - 6}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+  if (mood === 'scared') s += `<circle cx="88" cy="-74" r="13" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="91" cy="-74" r="5" fill="${INK}"/><ellipse cx="104" cy="-42" rx="7" ry="9" fill="${INK}"/>`;
+  else {
+    s += `<circle cx="90" cy="-74" r="8" fill="${INK}"/><circle cx="92" cy="-77" r="2.5" fill="#fff"/>`;
+    if (mood === 'smug') s += `<path d="M78,-80 L102,-80" stroke="${INK}" stroke-width="5" stroke-linecap="round"/><path d="M96,-44 q12,6 18,-6" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+    else s += `<path d="M94,-46 q10,10 20,0" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  return s + `</g>`;
+}
+// dungBall(x,y,sc,t,lift) lumpy ball of elephant poop with straw + two orbiting flies, (x,y) = bottom centre; lift 0..1 raises it
+function dungBall(x, y, sc = 1, t = 0, lift = 0) {
+  if (sc <= 0.01) return '';
+  let s = `<g transform="translate(${n(x)} ${n(y - lift * 150 * sc)}) scale(${n(sc)})">`;
+  s += celShape({ d: 'M-110,-40 C-130,-120 -60,-200 10,-196 C90,-200 140,-120 118,-40 C110,0 60,6 0,4 C-60,6 -104,0 -110,-40 Z', size: 110 }, '#7a5230', { sw: 8 });
+  for (const [a, b, c, d] of [[-70, -120, -30, -100], [20, -160, 60, -140], [-20, -60, 30, -70], [50, -80, 90, -100], [-90, -70, -60, -50]]) s += `<path d="M${a},${b} L${c},${d}" stroke="#e1c066" stroke-width="7" stroke-linecap="round"/>`;
+  for (const [cx, cy] of [[-40, -150], [70, -50], [-80, -100]]) s += `<circle cx="${cx}" cy="${cy}" r="14" fill="#5e3d22"/>`;
+  for (let i = 0; i < 2; i++) { const a = t * 6 + i * 3.1, fx = Math.cos(a) * 150, fy = -230 + Math.sin(a * 1.3) * 40; s += `<ellipse cx="${n(fx - 6)}" cy="${n(fy - 10)}" rx="9" ry="6" fill="#dff4ff" stroke="${INK}" stroke-width="2"/><circle cx="${n(fx)}" cy="${n(fy)}" r="8" fill="${INK}"/>`; }
+  return s + `</g>`;
+}
+// beehiveFence(x0,y,w,t,o) farm fence of posts + wire with box beehives hanging between them and bees buzzing, y = ground.
+// o: {hives (default by width), buzz 0..1}
+function beehiveFence(x0, y, w, t = 0, o = {}) {
+  const gap = 300, cnt = Math.max(2, Math.round(w / gap)), buzz = o.buzz === undefined ? 1 : o.buzz;
+  let s = '';
+  for (let i = 0; i <= cnt; i++) { const px = x0 + i * w / cnt; s += celShape({ x: px - 18, y: y - 380, w: 36, h: 380, rx: 6 }, '#9a6534', { sw: 6 }); }
+  s += `<path d="M${x0},${y - 330} L${x0 + w},${y - 330}" stroke="${INK}" stroke-width="6"/><path d="M${x0},${y - 180} L${x0 + w},${y - 180}" stroke="${INK}" stroke-width="4" stroke-dasharray="14 10"/>`;
+  const r = rng(11);
+  for (let i = 0; i < cnt; i++) {
+    const hx = x0 + (i + 0.5) * w / cnt, sw = Math.sin(t * 2 + i) * 4;
+    s += `<g transform="rotate(${n(sw)} ${n(hx)} ${y - 330})"><line x1="${n(hx - 40)}" y1="${y - 330}" x2="${n(hx - 40)}" y2="${y - 290}" stroke="${INK}" stroke-width="4"/><line x1="${n(hx + 40)}" y1="${y - 330}" x2="${n(hx + 40)}" y2="${y - 290}" stroke="${INK}" stroke-width="4"/>`;
+    s += celShape({ x: hx - 70, y: y - 290, w: 140, h: 110, rx: 8 }, '#f2c14e', { sw: 6 });
+    s += `<rect x="${n(hx - 80)}" y="${y - 300}" width="160" height="22" rx="5" fill="#c98a2b" stroke="${INK}" stroke-width="5"/><rect x="${n(hx - 20)}" y="${y - 205}" width="40" height="10" rx="4" fill="${INK}"/></g>`;
+    for (let b = 0; b < 4; b++) {
+      const a = t * (3 + r()) + b * 1.6 + i, bx = hx + Math.cos(a) * (90 + 30 * r()) * buzz, by = y - 240 + Math.sin(a * 1.7) * 70 * buzz - 40 * buzz;
+      s += `<ellipse cx="${n(bx - 4)}" cy="${n(by - 12)}" rx="9" ry="6" fill="#e8f7ff" stroke="${INK}" stroke-width="2"/><ellipse cx="${n(bx)}" cy="${n(by)}" rx="13" ry="9" fill="#ffd23f" stroke="${INK}" stroke-width="3"/><line x1="${n(bx)}" y1="${n(by - 8)}" x2="${n(bx)}" y2="${n(by + 8)}" stroke="${INK}" stroke-width="4"/>`;
+    }
+  }
+  return s;
+}
+// visionCone(x,y,len,ang,spread,col,op) translucent sight cone from an eye at (x,y), ang in degrees (0 = right, 90 = down)
+function visionCone(x, y, len, ang, spread = 40, col = '#7ee0ff', op = 0.35) {
+  const a0 = (ang - spread / 2) * D2R, a1 = (ang + spread / 2) * D2R;
+  return `<path d="M${n(x)},${n(y)} L${n(x + Math.cos(a0) * len)},${n(y + Math.sin(a0) * len)} A${n(len)},${n(len)} 0 0 1 ${n(x + Math.cos(a1) * len)},${n(y + Math.sin(a1) * len)} Z" fill="${col}" fill-opacity="${op}" stroke="${col}" stroke-width="6" stroke-dasharray="18 12"/>`;
+}
