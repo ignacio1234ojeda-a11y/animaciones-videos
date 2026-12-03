@@ -278,4 +278,9 @@ aftermath: faked death, found years later · loop back to the hook.
   drawn around the key line), juryBox (swap: the bribed jury slides out, a new one slides in), gavel (ang > 0 raises it), judgeBench,
   badge, roomKey, greyhound (racing, legs cycle), sigCards (a magnifier sweeps signature cards, the match lights gold), bgs "courtroom"
   and "hotelHall". Lessons: put door signs above the door frame (hats hide them); no move="push" on a shot with an 8-9 letter stamp.
+- 2026-12-03 video #8 Paso Diátlov (130 s, 50 shots, TikTok only): new lib.js pieces bgs "snowSlope", "snowForest", "tentInside" (+ tentSlits),
+  pineSnow, tent1959 (cut/sag/lit/snow), footprints, campfire, geiger, slopeSection (2021 avalanche diagram: load/wind/crack/slide), simScreen,
+  crashCar, clapper (red), ribXray, uralMap (MAPU), valenki, parkaPile, snowFall (fx), knitHat (wear, in WEAR); sfx wind(), rip(), geiger().
+  Improvement: new pieces checked first in ONE still.py test sheet with numeric anchors (no voice spent), then the real make. Lesson: Orus
+  read ~2.15 words/s here (296 words = 137 s): run vo_fix.py --squeeze (−7.5 s) and aim for ~260 words.
 - Improve one thing per video; note each improvement here in one line.

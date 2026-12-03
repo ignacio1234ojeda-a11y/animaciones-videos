@@ -466,6 +466,32 @@ def yikes():
     return norm(x)
 
 
+# ---- added 2026-12-03 (Historias Club #8, paso Diátlov): wind on a snowy slope, canvas tearing, Geiger counter clicks
+def wind(d=2.0):
+    """howling wind: band-passed noise with slow swells + a faint whistle"""
+    t = tt(d)
+    sw = 0.55 + 0.45 * np.sin(2 * np.pi * 0.45 * t + 1.0) * np.sin(2 * np.pi * 0.17 * t + 0.3)
+    x = bp(rs.standard_normal(len(t)), 250, 1400) * sw
+    x += 0.12 * np.sin(2 * np.pi * (620 + 90 * np.sin(2 * np.pi * 0.3 * t)) * t) * sw
+    return norm(x * np.minimum(1, t / 0.4) * np.minimum(1, (d - t) / 0.4))
+
+
+def rip(d=0.5):
+    """fabric (tent canvas) torn by a knife: a fast crackly noise burst"""
+    t = tt(d)
+    x = bp(rs.standard_normal(len(t)), 900, 6000) * (rs.random(len(t)) < 0.35)
+    return norm(lp(x, 7000) * np.minimum(1, t / 0.02) * np.exp(-t / (d * 0.6)))
+
+
+def geiger(d=1.5, rate=14):
+    """Geiger counter: random clicks, rate per second"""
+    out = np.zeros(int(d * SR))
+    k = tick()
+    for p in np.sort(rs.random(int(d * rate)) * (d - 0.02)):
+        i = int(p * SR); out[i:i + len(k)] += k[:len(out) - i]
+    return norm(out)
+
+
 # ====================================================== v4: background music bed (generated, original, no samples)
 MOODS = {
     # bpm, chords (root midi, quality), melody scale (semitones from key), key midi, style

@@ -164,7 +164,7 @@ GLASS_RE = re.compile(r"^\s*spyglass\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*,\s*([-\d.]
 WEAR = ("captainCap", "captainCoat", "spyglass", "hornHelmet", "ironHelmet", "eyePatch", "bandana", "rangerHat", "bicorne",
         "crown", "elderBeard", "cane", "stubble", "slouchHat", "trenchCoat", "fedora", "moustache", "glassesRound",
         "officerCap", "uniformTunic", "helmet", "longHair",
-        "sunglasses", "slickHair", "suitTie", "monkRobe", "prayerBeads", "scrubCap", "cigar", "bowTie")
+        "sunglasses", "slickHair", "suitTie", "monkRobe", "prayerBeads", "scrubCap", "cigar", "bowTie", "knitHat")
 CALL_RE = re.compile(r"(\w+)\(([^()]*)\)")
 
 def _num(s):

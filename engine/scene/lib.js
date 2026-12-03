@@ -4961,3 +4961,289 @@ function squeezeArrows(x, y, r = 260, t = 0, amt = 1, col = '#ff8a3d') {
   for (const a of [0, 90, 180, 270]) s += `<g transform="translate(${n(x)} ${n(y)}) rotate(${a}) translate(${n(rr)} 0)" opacity="${n(amt)}"><path d="M70,-26 L20,-26 L20,-52 L-40,0 L20,52 L20,26 L70,26 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/></g>`;
   return s;
 }
+
+// ---- Historias Club #8 paso Diátlov pieces (2026-12-03) ----
+// pineSnow(x, y, sc, col, trunk) pineTree with snow on every tier (foot at (x, y)).
+function pineSnow(x, y, sc, col = '#36506c', trunk = '#3a2a22') {
+  return pineTree(x, y, sc, col, trunk) + `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})" fill="#e6edf5">` +
+    `<path d="M0,-520 L-44,-428 Q-20,-416 0,-432 Q22,-414 44,-428 Z"/>` +
+    `<ellipse cx="-66" cy="-334" rx="28" ry="10"/><ellipse cx="66" cy="-334" rx="28" ry="10"/>` +
+    `<ellipse cx="-108" cy="-174" rx="36" ry="11"/><ellipse cx="108" cy="-174" rx="36" ry="11"/>` +
+    `<ellipse cx="-118" cy="-64" rx="62" ry="12"/><ellipse cx="118" cy="-64" rx="62" ry="12"/><ellipse cx="0" cy="-66" rx="44" ry="10"/></g>`;
+}
+// BG "snowSlope": night on a bare, wind-swept snowy mountain slope (Urals 1959): stars, moon (800, 330), jagged far ridges, the
+// rounded "dead mountain" dome, snow ground from y ~1470 (rises gently to the right). Mid values: light(moon) + darkness().
+BG4.snowSlope = (t) => {
+  const r = rng(1959);
+  let sky = `<rect width="${W}" height="${H}" fill="#2b3b5c"/><rect y="760" width="${W}" height="1200" fill="#364a6e" opacity="0.7"/>`;
+  for (let i = 0; i < 70; i++) sky += `<circle cx="${n(r() * W)}" cy="${n(r() * 900)}" r="${n(1.5 + r() * 3)}" fill="#eef3ff" opacity="${n(0.35 + 0.55 * r())}"/>`;
+  sky += glowRings(800, 330, 250, '#dfe9ff', 4, 0.08) + `<circle cx="800" cy="330" r="60" fill="#eef3ff" stroke="${INK}" stroke-width="5" stroke-opacity="0.4"/>`;
+  const pk = [[-560, 980], [-150, 900], [260, 940], [640, 920], [1080, 930], [1560, 960]];
+  let far = `<path d="M${BGX0},1120 L-560,980 L-380,1060 L-150,900 L60,1030 L260,940 L430,1040 L640,920 L860,1010 L1080,930 L1300,1040 L1560,960 L${BGX1},1060 L${BGX1},1600 L${BGX0},1600 Z" fill="#7287aa"/>`;
+  for (const [px, py] of pk) far += `<path d="M${px - 62},${py + 52} L${px},${py} L${px + 62},${py + 48} L${px + 30},${py + 38} L${px + 10},${py + 56} L${px - 20},${py + 40} Z" fill="#dfe7f2"/>`;
+  let mid = `<path d="M${BGX0},1330 Q-300,1200 0,1240 Q300,1060 620,1120 Q900,1060 1200,1180 Q1500,1260 ${BGX1},1250 L${BGX1},1800 L${BGX0},1800 Z" fill="#aebdd4" stroke="${INK}" stroke-opacity="0.35" stroke-width="6"/>`;
+  for (let i = 0; i < 9; i++) { const x = -400 + r() * 2000, y = 1190 + r() * 110; mid += `<path d="M${n(x)},${n(y)} l22,-26 l28,6 l14,24 Z" fill="#4e5668" opacity="0.8"/>`; }
+  let g = `<path d="M${BGX0},1540 Q100,1500 540,1470 Q1000,1440 ${BGX1},1390 L${BGX1},2300 L${BGX0},2300 Z" fill="#d6dfeb" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 0; i < 36; i++) { const x = BGX0 + r() * (BGX1 - BGX0), y = 1530 + r() * 420; g += `<path d="M${n(x)},${n(y)} q40,-9 84,0" stroke="#b4c3d8" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
+  return [[0, sky], [0.25, far], [0.5, mid], [1, g]];
+};
+BG_LIGHT.snowSlope = [800, 330];
+// BG "snowForest": snowy pine forest edge at night, moon (760, 300), snow ground from y ~1470, two dark trunks at the sides.
+BG4.snowForest = (t) => {
+  const r = rng(1502);
+  let sky = `<rect width="${W}" height="${H}" fill="#304464"/>` + glowRings(760, 300, 240, '#dfe9ff', 4, 0.08) + `<circle cx="760" cy="300" r="60" fill="#eef3ff" stroke="${INK}" stroke-width="5" stroke-opacity="0.4"/>`;
+  let far = '', mid = '';
+  for (let x = BGX0; x < BGX1; x += 140) far += pineSnow(x + r() * 60, 1330 - r() * 40, 0.85 + r() * 0.3, '#4a6282');
+  for (let x = BGX0 + 60; x < BGX1; x += 260) mid += pineSnow(x + r() * 90, 1450 - r() * 30, 1.3 + r() * 0.4, '#36506c');
+  let g = `<path d="M${BGX0},1480 Q540,1450 ${BGX1},1490 L${BGX1},2300 L${BGX0},2300 Z" fill="#d3dce8" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 0; i < 30; i++) { const x = BGX0 + r() * (BGX1 - BGX0), y = 1520 + r() * 380; g += `<path d="M${n(x)},${n(y)} q40,-8 80,0" stroke="#b4c3d8" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
+  for (const [x, w] of [[-80, 110], [1060, 130], [-460, 100], [1520, 120]]) g += `<rect x="${x}" y="-500" width="${w}" height="2000" fill="#3e3128" stroke="${INK}" stroke-width="8"/><rect x="${x + w - 30}" y="-500" width="16" height="2000" fill="#c9d4e2" opacity="0.55"/>`;
+  return [[0, sky], [0.25, far], [0.55, mid], [1, g]];
+};
+BG_LIGHT.snowForest = [760, 300];
+// BG "tentInside": inside the long canvas tent at night, looking down its length: sloping walls, ridge pole, blankets on the floor.
+// Light: a lantern under the ridge (BG_LIGHT.tentInside = [540, 560]). Pair with tentSlits(t, u) for the knife cuts (right wall).
+BG4.tentInside = (t) => {
+  let w = `<path d="M-300,-300 L540,-300 L540,640 L380,1000 L-300,1760 Z" fill="#9a8660" stroke="${INK}" stroke-width="7"/>` +
+    `<path d="M1380,-300 L540,-300 L540,640 L700,1000 L1380,1760 Z" fill="#8c7956" stroke="${INK}" stroke-width="7"/>` +
+    `<path d="M540,640 L380,1000 L700,1000 Z" fill="#6e5e40" stroke="${INK}" stroke-width="6"/>`;
+  for (const u of [0.25, 0.5, 0.75]) w += `<line x1="${n(540 - 840 * u)}" y1="-300" x2="${n(540 - 160 * u)}" y2="${n(640 + 360 * u)}" stroke="#7e6c4a" stroke-width="5"/><line x1="${n(540 + 840 * u)}" y1="-300" x2="${n(540 + 160 * u)}" y2="${n(640 + 360 * u)}" stroke="#74633f" stroke-width="5"/>`;
+  w += `<line x1="540" y1="-300" x2="540" y2="640" stroke="#4a3a2a" stroke-width="16"/>`;
+  let f = `<path d="M380,1000 L700,1000 L1380,1760 L1380,2300 L-300,2300 L-300,1760 Z" fill="#4e4236" stroke="${INK}" stroke-width="6"/>`;
+  const bl = ['#5a3e34', '#3e4a56', '#4e4e3a', '#4a3a4a', '#3a4a40'];
+  for (let i = 0; i < 5; i++) { const a = 400 + i * 56, b = -300 + i * 336; f += `<path d="M${a},1000 L${a + 56},1000 L${b + 336},2300 L${b},2300 Z" fill="${bl[i]}" opacity="0.85"/>`; }
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b0d12"/>`], [0.9, w], [1, f]];
+};
+BG_LIGHT.tentInside = [540, 560];
+// tentSlits(t, u, o) knife cuts opening in the right wall of BG "tentInside": u 0..1 opens three slits one after another (cold
+// moonlit snow shows through). o: {col (default cold blue)}
+function tentSlits(t, u = 1, o = {}) {
+  const col = o.col || '#d6e6ff', S = [[[760, 520], [900, 900]], [[880, 420], [1040, 820]], [[700, 820], [820, 1120]]];
+  let s = '';
+  S.forEach(([a, b], i) => {
+    const v = clamp(u * 3 - i); if (v <= 0) return;
+    const ex = a[0] + (b[0] - a[0]) * v, ey = a[1] + (b[1] - a[1]) * v, dx = ey - a[1], dy = -(ex - a[0]), L = Math.hypot(dx, dy) || 1, w = (40 + 10 * Math.sin(t * 3 + i)) * Math.min(1, v * 2);
+    const mx = (a[0] + ex) / 2 + dx / L * w, my = (a[1] + ey) / 2 + dy / L * w, mx2 = (a[0] + ex) / 2 - dx / L * w * 0.6, my2 = (a[1] + ey) / 2 - dy / L * w * 0.6;
+    s += `<path d="M${a[0]},${a[1]} Q${n(mx)},${n(my)} ${n(ex)},${n(ey)} Q${n(mx2)},${n(my2)} ${a[0]},${a[1]} Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  });
+  return s;
+}
+// tent1959(x, y, sc, t, o) long canvas ridge tent seen 3/4 from the front-left, sunk in snow; (x, y) = front bottom centre (spans
+// x-300..x+700 at sc 1). o: {cut 0..1 knife slits open on the long side (red-edged: the clue), sag 0..1 collapsed under snow,
+// lit 0..1 lantern glow through the canvas, snow 0..1 snow on the roof}
+function tent1959(x, y, sc = 1, t = 0, o = {}) {
+  const sag = o.sag || 0, cut = clamp(o.cut || 0), lit = o.lit || 0, sn = o.snow === undefined ? 0.4 : o.snow;
+  const C = [-40, -230 + 95 * sag], D = [470, -300 + 150 * sag], A = [-200, 0], B = [120, 0], E = [600, -70];
+  const P = (p) => `${n(p[0])},${n(p[1])}`, L = (p, q, u) => [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u];
+  const Q = (u, v) => L(L(C, D, u), L(B, E, u), v);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M${P(C)} L-320,40 M${P(D)} L720,-250 M${P(C)} L-150,60" stroke="#4a3d2e" stroke-width="4"/>`;
+  s += celShape({ d: `M${P(C)} L${P(D)} L${P(E)} L${P(B)} Z`, size: 120 }, '#b8a47a', { sw: 7 });
+  for (const u of [0.2, 0.4, 0.6, 0.8]) { const p = L(C, D, u), q = L(B, E, u); s += `<line x1="${n(p[0])}" y1="${n(p[1])}" x2="${n(q[0])}" y2="${n(q[1])}" stroke="#8f7d56" stroke-width="4"/>`; }
+  s += celShape({ d: `M${P(A)} L${P(B)} L${P(C)} Z`, size: 90 }, '#9c8a60', { sw: 7 });
+  s += `<path d="M${P(C)} L-40,0 M-40,-120 l-22,10 M-40,-70 l22,10" stroke="#6e5e40" stroke-width="5" fill="none"/>`;
+  if (lit > 0.01) s += `<path d="M${P(C)} L${P(D)} L${P(E)} L${P(B)} Z M${P(A)} L${P(B)} L${P(C)} Z" fill="#ffd27a" opacity="${n(0.4 * lit * (0.92 + 0.08 * Math.sin(t * 9)))}"/>`;
+  for (const p of [C, D]) s += `<line x1="${n(p[0])}" y1="${n(p[1] - 40)}" x2="${n(p[0])}" y2="${n(p[1] + 4)}" stroke="#2e2e36" stroke-width="9" stroke-linecap="round"/>`;
+  if (sn > 0.01) { const a = L(C, B, 0.16 * sn + 0.04), b = L(D, E, 0.16 * sn + 0.04); s += `<path d="M${P(C)} L${P(D)} L${P(b)} Q${n((a[0] + b[0]) / 2)},${n((a[1] + b[1]) / 2 + 14)} ${P(a)} Z" fill="#e9eff6" stroke="${INK}" stroke-width="4" stroke-opacity="0.5"/>`; }
+  [[0.32, 0.18], [0.52, 0.12], [0.72, 0.22]].forEach(([u, v0], i) => {
+    const k = clamp(cut * 3 - i); if (k <= 0) return;
+    const p = Q(u, v0), q = Q(u + 0.04, v0 + 0.62 * k);
+    s += `<path d="M${P(p)} L${P(q)}" stroke="#d7263d" stroke-width="22" stroke-linecap="round"/><path d="M${P(p)} L${P(q)}" stroke="#101219" stroke-width="11" stroke-linecap="round"/>`;
+  });
+  s += `<path d="M-330,22 Q-120,-34 120,-8 Q380,-96 700,-56 L700,60 L-330,60 Z" fill="#dfe7f1" stroke="${INK}" stroke-width="5" stroke-opacity="0.6"/>`;
+  return s + `</g>`;
+}
+// footprints(x0, y0, x1, y1, u, o) trail of bare / sock footprints in the snow from (x0, y0) (near, big) to (x1, y1) (far, small);
+// u 0..1 = how much of the trail shows. o: {n pairs (default 12), s0, s1 print scale near/far, col}
+function footprints(x0, y0, x1, y1, u = 1, o = {}) {
+  const N = o.n || 12, s0 = o.s0 || 1, s1 = o.s1 || 0.35, col = o.col || '#7f93b2';
+  const ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI + 90, px = -(y1 - y0), py = x1 - x0, L = Math.hypot(px, py) || 1;
+  let s = '';
+  for (let i = 0; i < N * 2; i++) {
+    const v = i / (N * 2 - 1); if (v > u) break;
+    const sc = s0 + (s1 - s0) * v, side = i % 2 ? 1 : -1, cx = x0 + (x1 - x0) * v + side * 22 * sc * px / L, cy = y0 + (y1 - y0) * v + side * 22 * sc * py / L;
+    s += `<g transform="translate(${n(cx)} ${n(cy)}) rotate(${n(ang)}) scale(${n(sc)} ${n(sc * 0.75)})" fill="${col}"><ellipse cx="0" cy="6" rx="15" ry="27"/>` +
+      `<circle cx="-10" cy="-29" r="5.5"/><circle cx="-1" cy="-33" r="5"/><circle cx="8" cy="-31" r="4.5"/><circle cx="15" cy="-25" r="4"/></g>`;
+  }
+  return s;
+}
+// campfire(x, y, sc, t, o) crossed logs in the snow, (x, y) = ground centre. o: {lit 0..1 flames, smoke 0..1 thin smoke (remains)}
+function campfire(x, y, sc = 1, t = 0, o = {}) {
+  const lit = o.lit || 0, sm = o.smoke === undefined ? 1 - lit : o.smoke;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><ellipse cx="0" cy="6" rx="130" ry="28" fill="#6b7890" opacity="0.6"/><ellipse cx="0" cy="0" rx="92" ry="18" fill="#2a2420"/>`;
+  for (const [a, c] of [[-18, '#5a4030'], [16, '#4a3426'], [-4, '#3c2a1e']]) s += `<rect x="-95" y="-14" width="190" height="26" rx="12" fill="${c}" stroke="${INK}" stroke-width="6" transform="rotate(${a})"/>`;
+  for (let i = 0; i < 6; i++) s += `<circle cx="${-60 + i * 24}" cy="${-4 + (i % 2) * 6}" r="5" fill="#ff8a3d" opacity="${n((lit > 0 ? 0.9 : 0.35 * sm) * (0.6 + 0.4 * Math.sin(t * 4 + i * 1.7)))}"/>`;
+  if (lit > 0.01) s += flame(-24, -8, 1.1 * lit, t, 0) + flame(26, -6, 0.9 * lit, t, 2) + flame(0, -14, 1.45 * lit, t, 4);
+  if (sm > 0.01) for (let i = 0; i < 6; i++) { const ph = (t * 0.32 + i / 6) % 1; s += `<circle cx="${n(12 * Math.sin(t * 0.8 + i) + ph * 50)}" cy="${n(-40 - ph * 400)}" r="${n(16 + ph * 44)}" fill="#9aa6b8" opacity="${n((1 - ph) * 0.45 * sm)}"/>`; }
+  return s + `</g>`;
+}
+// geiger(x, y, sc, t, o) 1950s Geiger counter: box with a dial (needle jitters around o.level 0..1, red zone at the top end),
+// trefoil plate and a probe on a cable to the right. (x, y) = box centre (~340*sc wide).
+function geiger(x, y, sc = 1, t = 0, o = {}) {
+  const lv = clamp((o.level || 0) + (o.level ? 0.06 * Math.sin(t * 37) + 0.05 * Math.sin(t * 23) : 0)), a = (-60 + 120 * lv) * D2R;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-120,-150 Q-120,-236 0,-236 Q120,-236 120,-150" fill="none" stroke="#2a2a30" stroke-width="20" stroke-linecap="round"/>`;
+  s += `<path d="M170,40 Q260,150 330,40 Q370,-20 360,-80" fill="none" stroke="#2a2a30" stroke-width="10"/><rect x="330" y="-240" width="56" height="170" rx="20" fill="#8a929c" stroke="${INK}" stroke-width="6" transform="rotate(10 358 -155)"/>`;
+  s += celShape({ x: -170, y: -160, w: 340, h: 270, rx: 22 }, '#c9b27a', { sw: 8 });
+  s += `<rect x="-132" y="-132" width="264" height="146" rx="12" fill="#f2efe6" stroke="${INK}" stroke-width="6"/>`;
+  const R = (r, ang) => `${n(r * Math.sin(ang))},${n(-5 - r * Math.cos(ang))}`;
+  s += `<path d="M${R(105, -60 * D2R)} A105,105 0 0 1 ${R(105, 60 * D2R)}" fill="none" stroke="${INK}" stroke-width="5"/><path d="M${R(105, 30 * D2R)} A105,105 0 0 1 ${R(105, 60 * D2R)}" fill="none" stroke="#d7263d" stroke-width="12"/>`;
+  for (let i = 0; i <= 10; i++) { const g = (-60 + 12 * i) * D2R; s += `<path d="M${R(92, g)} L${R(106, g)}" stroke="${INK}" stroke-width="4"/>`; }
+  s += `<path d="M0,-5 L${R(98, a)}" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><circle cx="0" cy="-5" r="11" fill="${INK}"/>`;
+  s += `<circle cx="0" cy="62" r="30" fill="#ffd23f" stroke="${INK}" stroke-width="5"/>`;
+  for (let k = 0; k < 3; k++) { const a0 = (k * 120 - 120) * D2R, a1 = a0 + 60 * D2R, p = (r, g) => `${n(r * Math.cos(g))},${n(62 + r * Math.sin(g))}`; s += `<path d="M${p(8, a0)} L${p(25, a0)} A25,25 0 0 1 ${p(25, a1)} L${p(8, a1)} A8,8 0 0 0 ${p(8, a0)} Z" fill="${INK}"/>`; }
+  s += `<circle cx="0" cy="62" r="4.5" fill="${INK}"/><circle cx="-110" cy="62" r="18" fill="#2a2a30" stroke="${INK}" stroke-width="4"/><circle cx="110" cy="62" r="18" fill="#2a2a30" stroke="${INK}" stroke-width="4"/>`;
+  return s + `</g>`;
+}
+// slopeSection(x, y, sc, t, o) diagram: cross-section of the snowy slope with the tent dug into a cut (the 2021 explanation),
+// centre (x, y), ~1040*sc wide. o: {load 0..1 wind-blown snow piling above the cut, wind 0..1 arrows + flying snow, crack 0..1,
+// slide 0..1 the slab drops onto the tent (it flattens), sleepers 1 little heads in the tent, angle 1 dashed horizontal + arc}
+function slopeSection(x, y, sc = 1, t = 0, o = {}) {
+  const ld = clamp(o.load || 0), sl = eio(clamp(o.slide || 0)), cr = clamp(o.crack || 0), wd = o.wind || 0;
+  const Y = (X) => 200 - 0.4 * (X + 480), cL = -230, cR = -20, py = Y(cL);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-520,${Y(-520)} L${cL},${py} L${cR},${py} L${cR},${Y(cR)} L520,${Y(520)} L520,420 L-520,420 Z" fill="#e3eaf3" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<path d="M-520,${Y(-520) + 125} L520,${Y(520) + 125} L520,420 L-520,420 Z" fill="#5d667a" stroke="${INK}" stroke-width="5"/>`;
+  if (o.angle) s += `<path d="M-500,${Y(-500)} L-180,${Y(-500)}" stroke="#ffd27a" stroke-width="6" stroke-dasharray="20 12"/><path d="M-330,${Y(-500)} A170,170 0 0 0 ${n(-500 + 170 * Math.cos(0.38))},${n(Y(-500) - 170 * Math.sin(0.38))}" fill="none" stroke="#ffd27a" stroke-width="7"/>`;
+  const ax = -125, ay = py - 112 + 80 * sl;
+  s += `<path d="M-215,${py} L${n(ax - 30 * sl)},${n(ay)} L-35,${py} Z" fill="#b8a47a" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  if (o.sleepers) ['#3f6f8a', '#8a5a3a', '#5a7a3a'].forEach((c, i) => { const hx = -170 + i * 45; s += `<circle cx="${hx}" cy="${py - 12}" r="12" fill="#e3cbb0" stroke="${INK}" stroke-width="4"/><path d="M${hx - 13},${py - 15} Q${hx},${py - 34} ${hx + 13},${py - 15} Z" fill="${c}" stroke="${INK}" stroke-width="3"/>`; });
+  if (ld > 0.02) {
+    const Lw = 330, p0 = [cR, Y(cR)], p1 = [cR + Lw, Y(cR + Lw)], dx = -175 * sl, dy = 95 * sl * sl + 35 * sl;
+    const top = [[cR + Lw, Y(cR + Lw) - 8 * ld], [cR + 60, Y(cR + 60) - 64 * ld], [cR - 6 * ld, Y(cR) - 56 * ld]];
+    if (sl > 0.01) s += `<path d="M${p0[0]},${p0[1]} L${p1[0]},${p1[1]}" stroke="#b9c6d8" stroke-width="12"/>`;
+    s += `<g transform="translate(${n(dx)} ${n(dy)}) rotate(${n(-12 * sl)} ${cR} ${Y(cR)})"><path d="M${p0[0]},${n(p0[1] + 22)} L${p1[0]},${n(p1[1] + 22)} L${n(top[0][0])},${n(top[0][1])} L${n(top[1][0])},${n(top[1][1])} L${n(top[2][0])},${n(top[2][1])} Z" fill="#f6f9fd" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+    if (cr > 0) s += `<path d="M${cR + Lw - 10},${n(Y(cR + Lw - 10) - 8)} l-12,14 l10,8 l-14,16" fill="none" stroke="${INK}" stroke-width="5" stroke-dasharray="${n(60 * cr)} 80"/><path d="M${cR + 10},${n(Y(cR + 10) + 20)} L${cR + Lw - 20},${n(Y(cR + Lw - 20) + 20)}" stroke="${INK}" stroke-width="4" stroke-dasharray="${n(16 * cr)} 12"/>`;
+    s += `</g>`;
+  }
+  if (wd > 0.01) {
+    for (let i = 0; i < 3; i++) { const ph = (t * 0.7 + i / 3) % 1, X = 480 - 420 * ph, yy = Y(X) - 90 - i * 55; s += `<g transform="translate(${n(X)} ${n(yy)}) rotate(${n(-21.8 + 180)})" opacity="${n(wd * Math.sin(ph * Math.PI))}"><path d="M-70,0 L50,0 M50,0 L28,-16 M50,0 L28,16" stroke="#9fc3ff" stroke-width="9" stroke-linecap="round" fill="none"/></g>`; }
+    const r = rng(7);
+    for (let i = 0; i < 26; i++) { const ph = (t * (0.5 + 0.3 * r()) + r()) % 1, X = 500 - 520 * ph, yy = Y(X) - 20 - r() * 170 + 60 * ph; s += `<circle cx="${n(X)}" cy="${n(yy)}" r="${n(3 + r() * 4)}" fill="#ffffff" opacity="${n(wd * 0.8)}"/>`; }
+  }
+  return s + `</g>`;
+}
+// simScreen(x, y, sc, t, o) computer monitor (2021) running a particle snow simulation: a block of white particles slides down
+// a slope onto a little tent. (x, y) = screen centre (~660*sc wide). o: {u 0..1 slide progress (default loops with t), code 1
+// shows scrolling code lines instead, title}
+function simScreen(x, y, sc = 1, t = 0, o = {}) {
+  const u = o.u === undefined ? (t * 0.3) % 1 : clamp(o.u);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-40,206 L-64,290 L64,290 L40,206 Z" fill="#33343c" stroke="${INK}" stroke-width="6"/><rect x="-150" y="284" width="300" height="24" rx="10" fill="#33343c" stroke="${INK}" stroke-width="6"/>`;
+  s += `<rect x="-330" y="-222" width="660" height="432" rx="22" fill="#26272e" stroke="${INK}" stroke-width="8"/><rect x="-302" y="-194" width="604" height="376" rx="8" fill="#0d2238"/>`;
+  if (o.code) {
+    const r = rng(11), cols = ['#7fd1ff', '#9fe8bf', '#ffd27a', '#c9b8ff'];
+    for (let i = 0; i < 12; i++) { const yy = -160 + i * 30 - (t * 30) % 30; if (yy < -175 || yy > 165) continue; let xx = -270 + (i % 3) * 30; for (let j = 0; j < 3; j++) { const w = 40 + r() * 120; s += `<rect x="${n(xx)}" y="${n(yy)}" width="${n(w)}" height="14" rx="6" fill="${cols[(i + j) % 4]}" opacity="0.85"/>`; xx += w + 16; } }
+  } else {
+    for (let gx = -280; gx < 300; gx += 56) s += `<line x1="${gx}" y1="-190" x2="${gx}" y2="178" stroke="#183450" stroke-width="2"/>`;
+    const Ys = (X) => 150 - (X + 280) * 0.375;
+    s += `<path d="M-300,${n(Ys(-300))} L300,${n(Ys(300))} L300,178 L-300,178 Z" fill="#1d3f60"/><path d="M-300,${n(Ys(-300))} L300,${n(Ys(300))}" stroke="#7fd1ff" stroke-width="4"/>`;
+    s += `<path d="M-232,${n(Ys(-232))} L-200,${n(Ys(-200) - 40)} L-168,${n(Ys(-168))} Z" fill="#ffd27a" stroke="#ffd27a" stroke-width="2" opacity="0.9"/>`;
+    const r = rng(2021);
+    for (let i = 0; i < 130; i++) {
+      const a = r(), b = r(), r1 = r(), r2 = r();
+      let X = -10 + a * 190 - 240 * eio(u) * (0.85 + 0.3 * r1); const pile = -228 + 70 * r2;
+      let h = b * 38 * (1 - 0.4 * u); if (X < pile) { h = Math.max(0, (X - pile) * -0.2) * 0 + b * 30 * (0.4 + 0.6 * r2) + 6; X = pile; }
+      s += `<circle cx="${n(X)}" cy="${n(Ys(X) - 5 - h)}" r="5" fill="#eaf4ff"/>`;
+    }
+  }
+  s += `<text x="-280" y="-160" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="24" fill="#7fd1ff">${o.title || 'SIM · NIEVE'}</text>`;
+  s += `<path d="M-302,-194 L-120,-194 L-302,40 Z" fill="#ffffff" opacity="0.05"/>`;
+  return s + `</g>`;
+}
+// crashCar(x, y, sc, t, o) 1970s crash-test sedan (side view, nose right) against a striped barrier; (x, y) = ground under the car
+// centre. o: {drive 0..1 approach from the left (eased), crush 0..1 the front crumples against the wall + debris}
+function crashCar(x, y, sc = 1, t = 0, o = {}) {
+  const cr = clamp(o.crush || 0), dv = o.drive === undefined ? 1 : clamp(o.drive), off = -560 * (1 - eo(dv));
+  const Rr = -320 + 95 * cr + off, N = 300 + off, Ln = N - Rr, cid = uid('cb');
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><line x1="-700" y1="0" x2="520" y2="0" stroke="${INK}" stroke-width="6"/>`;
+  s += `<defs><clipPath id="${cid}"><rect x="306" y="-330" width="100" height="330"/></clipPath></defs><rect x="306" y="-330" width="100" height="330" fill="#ffd23f"/><g clip-path="url(#${cid})">`;
+  for (let i = 0; i < 8; i++) s += `<path d="M306,${-330 + i * 60} l100,-60 l0,30 l-100,60 Z" fill="${INK}"/>`;
+  s += `</g><rect x="306" y="-330" width="100" height="330" fill="none" stroke="${INK}" stroke-width="7"/>`;
+  const hood = N - 140 + 60 * cr, zig = cr > 0.02 ? Array.from({ length: 6 }, (_, i) => `L${n(hood + (N - hood) * (i + 1) / 6)},${n(-150 + (i % 2 ? -14 : 10) * cr)}`).join(' ') : `L${n(N)},-150`;
+  s += celShape({ d: `M${n(Rr)},-50 L${n(Rr)},-140 Q${n(Rr)},-160 ${n(Rr + 30)},-160 L${n(Rr + 0.22 * Ln)},-160 L${n(Rr + 0.32 * Ln)},-250 L${n(Rr + 0.62 * Ln)},-250 L${n(hood - 10)},-160 L${n(hood)},-150 ${zig} L${n(N)},-60 Q${n(N)},-50 ${n(N - 20)},-50 Z`, size: 90 }, '#7a9cb8', { sw: 7 });
+  s += `<path d="M${n(Rr + 0.35 * Ln)},-236 L${n(Rr + 0.46 * Ln)},-236 L${n(Rr + 0.46 * Ln)},-168 L${n(Rr + 0.27 * Ln)},-168 Z M${n(Rr + 0.5 * Ln)},-236 L${n(Rr + 0.6 * Ln)},-236 L${n(Rr + 0.68 * Ln)},-168 L${n(Rr + 0.5 * Ln)},-168 Z" fill="#a9c6db" stroke="${INK}" stroke-width="5"/>`;
+  for (const [cx, cy] of [[Rr + 0.42 * Ln, -110], [Rr + 0.48 * Ln, -258]]) s += `<circle cx="${n(cx)}" cy="${cy}" r="22" fill="#ffd23f" stroke="${INK}" stroke-width="4"/><path d="M${n(cx)},${cy} L${n(cx)},${cy - 22} A22,22 0 0 1 ${n(cx + 22)},${cy} Z M${n(cx)},${cy} L${n(cx)},${cy + 22} A22,22 0 0 1 ${n(cx - 22)},${cy} Z" fill="${INK}"/>`;
+  for (const wx of [Rr + 0.2 * Ln, Rr + 0.8 * Ln]) s += `<circle cx="${n(wx)}" cy="-42" r="44" fill="#2a2a30" stroke="${INK}" stroke-width="6"/><circle cx="${n(wx)}" cy="-42" r="18" fill="#9aa2ac"/>`;
+  if (cr > 0.05) { const r = rng(5); for (let i = 0; i < 9; i++) { const k = clamp(cr * 1.3), dx = (r() * 160 - 40) * k, dy = (-r() * 200) * k + 120 * k * k; s += `<rect x="${n(N - 10 + dx)}" y="${n(-150 + dy)}" width="${n(10 + r() * 14)}" height="${n(6 + r() * 8)}" fill="#c9d4e2" stroke="${INK}" stroke-width="3" transform="rotate(${n(r() * 90)} ${n(N + dx)} ${n(-150 + dy)})"/>`; } }
+  return s + `</g>`;
+}
+// clapper(x, y, sc, t, o) film clapperboard, (x, y) = slate centre (~420*sc wide); red/white striped sticks (the red clue).
+// o: {open 0..1 stick angle (0 = shut), title, sub, take}
+function clapper(x, y, sc = 1, t = 0, o = {}) {
+  const ang = -30 * (o.open === undefined ? 0.6 : clamp(o.open)), c1 = uid('cl'), c2 = uid('cl');
+  const stripes = (y0, h) => Array.from({ length: 9 }, (_, i) => `<path d="M${-230 + i * 56},${y0} l30,0 l-30,${h} l-30,0 Z" fill="#d7263d"/>`).join('');
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += celShape({ x: -210, y: -120, w: 420, h: 280, rx: 12 }, '#24262c', { sw: 8 });
+  s += `<path d="M-190,-14 L190,-14 M-190,74 L190,74 M0,74 L0,150" stroke="#e8e4da" stroke-width="4"/>`;
+  s += `<text x="0" y="-38" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="62" fill="#f2efe6">${o.title || 'FROZEN'}</text>`;
+  s += `<text x="-95" y="126" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="32" fill="#e8e4da">${o.sub || '2013'}</text><text x="95" y="126" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="32" fill="#e8e4da">${o.take || 'NIEVE'}</text>`;
+  s += `<defs><clipPath id="${c1}"><rect x="-210" y="-162" width="420" height="42"/></clipPath><clipPath id="${c2}"><rect x="-210" y="-206" width="420" height="42"/></clipPath></defs>`;
+  s += `<rect x="-210" y="-162" width="420" height="42" fill="#f2efe6"/><g clip-path="url(#${c1})">${stripes(-162, 42)}</g><rect x="-210" y="-162" width="420" height="42" fill="none" stroke="${INK}" stroke-width="7"/>`;
+  s += `<g transform="rotate(${n(ang)} -210 -164)"><rect x="-210" y="-206" width="420" height="42" fill="#f2efe6"/><g clip-path="url(#${c2})">${stripes(-206, 42)}</g><rect x="-210" y="-206" width="420" height="42" fill="none" stroke="${INK}" stroke-width="7"/></g>`;
+  return s + `<circle cx="-198" cy="-164" r="10" fill="#9aa2ac" stroke="${INK}" stroke-width="4"/></g>`;
+}
+// ribXray(x, y, sc, t, o) x-ray film of a rib cage (no gore): pale ribs on blue-black film; o.crack 0..1 draws fracture zig-zags
+// (with a warm marker ring) on two ribs. (x, y) = film centre (~520*sc wide).
+function ribXray(x, y, sc = 1, t = 0, o = {}) {
+  const cr = clamp(o.crack || 0), bone = '#cfe6f5';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><rect x="-260" y="-330" width="520" height="660" rx="16" fill="#0e1a2a" stroke="${INK}" stroke-width="8"/><rect x="-236" y="-306" width="472" height="612" rx="10" fill="#14304a"/>`;
+  for (let i = 0; i < 12; i++) s += `<rect x="-15" y="${-262 + i * 46}" width="30" height="36" rx="9" fill="${bone}" opacity="0.85"/>`;
+  s += `<path d="M-16,-236 Q-110,-268 -200,-244 M16,-236 Q110,-268 200,-244" fill="none" stroke="${bone}" stroke-width="14" stroke-linecap="round"/>`;
+  for (let i = 0; i < 7; i++) { const y0 = -200 + i * 58; s += `<path d="M-18,${y0} C-120,${y0 - 34} -206,${y0 + 6} -192,${y0 + 72} M18,${y0} C120,${y0 - 34} 206,${y0 + 6} 192,${y0 + 72}" fill="none" stroke="${bone}" stroke-width="13" stroke-linecap="round" opacity="${n(0.95 - i * 0.05)}"/>`; }
+  if (cr > 0) for (const [cx, cy] of [[-176, -60], [168, 58]]) {
+    s += `<path d="M${cx - 14},${cy - 16} l10,8 l-8,7 l12,6 l-6,10" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-dasharray="${n(70 * cr)} 90"/>`;
+    if (cr > 0.6) s += `<circle cx="${cx}" cy="${cy}" r="${n(40 + 4 * Math.sin(t * 5))}" fill="none" stroke="#ffd27a" stroke-width="6" stroke-dasharray="14 10" opacity="${n((cr - 0.6) / 0.4)}"/>`;
+  }
+  return s + `<text x="-212" y="-268" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="28" fill="${bone}" opacity="0.7">1959</text></g>`;
+}
+// uralMap(t, o) sepia map insert of the northern Urals (generic shapes, no flags): mountain chain, river, places. o: {route [t0, t1]
+// draws the route Sverdlovsk -> Ivdel -> Vizhai -> the pass between t0 and t1, pin t0 (pin + rings at the pass)}
+const MAPU = { SVERDLOVSK: [610, 1300], IVDEL: [600, 840], VIZHAI: [660, 700], OTORTEN: [400, 470], PASS: [430, 590] };
+function uralMap(t, o = {}) {
+  let s = `<rect x="110" y="380" width="860" height="1060" rx="10" fill="#d8c8a0" stroke="${INK}" stroke-width="8"/>`;
+  s += `<path d="M760,400 Q700,560 740,700 Q790,860 700,1000 Q640,1120 730,1300 Q760,1380 740,1440" fill="none" stroke="#8fb0bc" stroke-width="9"/><path d="M600,840 Q660,900 700,1000" fill="none" stroke="#8fb0bc" stroke-width="6"/>`;
+  for (let i = 0; i < 18; i++) { const yy = 440 + i * 54, xx = 410 + 40 * Math.sin(i * 0.55) + Math.max(0, i - 9) * 10; s += `<path d="M${n(xx - 32)},${n(yy + 22)} L${n(xx)},${n(yy - 24)} L${n(xx + 32)},${n(yy + 22)}" fill="#b9a678" stroke="#6a5a40" stroke-width="5" stroke-linejoin="round"/>`; }
+  s += `<text x="0" y="0" transform="translate(290 930) rotate(-90)" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="36" fill="#4a3f30">MONTES URALES</text>`;
+  for (const nm of ['SVERDLOVSK', 'IVDEL', 'VIZHAI', 'OTORTEN']) { const [px, py] = MAPU[nm]; s += `<circle cx="${px}" cy="${py}" r="10" fill="#3a2f25"/><text x="${px + 20}" y="${py + 10}" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="30" fill="#2a2420">${nm}</text>`; }
+  if (o.route) {
+    const pts = ['SVERDLOVSK', 'IVDEL', 'VIZHAI', 'PASS'].map((k) => MAPU[k]); let Ltot = 0;
+    for (let i = 1; i < pts.length; i++) Ltot += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const u = clamp((t - o.route[0]) / Math.max(0.05, o.route[1] - o.route[0]));
+    if (u > 0) s += `<path d="M${pts.map((p) => p.join(',')).join(' L')}" fill="none" stroke="#1c1c1e" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${n(Ltot * u)} ${n(Ltot)}"/>`;
+  }
+  if (o.pin !== undefined && t >= o.pin) {
+    const [px, py] = MAPU.PASS, k = clamp((t - o.pin) / 0.25), ph = ((t - o.pin) * 0.8) % 1;
+    s += `<circle cx="${px}" cy="${py}" r="${n(20 + 90 * ph)}" fill="none" stroke="#d7263d" stroke-width="5" opacity="${n(1 - ph)}"/>`;
+    s += `<g transform="translate(${px} ${py}) scale(${n(k)})"><path d="M0,0 L-18,-44 A24,24 0 1 1 18,-44 Z" fill="#d7263d" stroke="${INK}" stroke-width="5"/><circle cx="0" cy="-58" r="9" fill="#f2efe6"/></g>`;
+  }
+  return s;
+}
+// valenki(x, y, sc, ang, col) Russian felt winter boot, (x, y) = sole centre
+function valenki(x, y, sc = 1, ang = 0, col = '#5e5248') {
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">` + celShape({ d: 'M-40,-200 L40,-200 L44,-40 Q92,-30 100,0 L100,20 L-44,20 Q-54,0 -46,-40 Z', size: 50 }, col, { sw: 7 }) +
+    `<path d="M-38,-190 L38,-190" stroke="${mixHex(col, '#ffffff', 0.3)}" stroke-width="10"/></g>`;
+}
+// parkaPile(x, y, sc, col) a winter coat left folded on the floor (fur collar), (x, y) = bottom centre
+function parkaPile(x, y, sc = 1, col = '#4a5a6a') {
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">` + celShape({ d: 'M-150,0 Q-170,-60 -120,-90 Q-40,-120 60,-100 Q150,-90 160,-30 L150,0 Z', size: 70 }, col, { sw: 7 }) +
+    `<path d="M-120,-88 Q-60,-140 10,-112 Q-40,-96 -110,-70 Z" fill="#d9c9a8" stroke="${INK}" stroke-width="5"/><path d="M40,-60 Q100,-70 140,-20 M-60,-40 L-60,-4" fill="none" stroke="${mixHex(col, '#000000', 0.3)}" stroke-width="6" stroke-linecap="round"/>` +
+    `<circle cx="-20" cy="-60" r="7" fill="#c9a24a" stroke="${INK}" stroke-width="3"/><circle cx="-20" cy="-30" r="7" fill="#c9a24a" stroke="${INK}" stroke-width="3"/></g>`;
+}
+// knitHat(gx, gy, sc, col) wool beanie with a pompom for a guy at (gx, gy, sc) (wear, attached by make.py)
+function knitHat(gx, gy, sc, col = '#3f6f8a') {
+  const lt = mixHex(col, '#ffffff', 0.35), dk = mixHex(col, '#000000', 0.25);
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-76,-330 Q-80,-404 0,-406 Q80,-404 78,-326 Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` +
+    `<path d="M-40,-392 Q-44,-366 -40,-344 M0,-404 L0,-344 M40,-392 Q44,-366 40,-344" stroke="${dk}" stroke-width="4" fill="none"/>` +
+    `<rect x="-82" y="-350" width="164" height="30" rx="13" fill="${lt}" stroke="${INK}" stroke-width="6"/><circle cx="0" cy="-414" r="22" fill="${lt}" stroke="${INK}" stroke-width="6"/></g>`;
+}
+// snowFall(density, o) wind-blown snow over the whole frame (drawn above the darkness, like rainStreaks).
+// o: {wind px/s sideways (default -260), speed px/s down (default 260), col}
+function snowFall(density = 1, o = {}) {
+  const rr = rng(29), t = LX.t, col = o.col || '#eef3ff', wind = o.wind === undefined ? -260 : o.wind, sp = o.speed || 260;
+  let s = '';
+  for (let i = 0; i < 80 * density; i++) {
+    const z = 0.5 + rr(), x0 = rr() * 2400, y0 = rr() * 2200;
+    const y = ((y0 + t * sp * z) % 2200) - 140, x = ((x0 + t * wind * z + 30 * Math.sin(t * 1.3 + i)) % 2400 + 2400) % 2400 - 660;
+    s += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(2.2 * z + 1)}"/>`;
+  }
+  return lightFx(`<g fill="${col}" opacity="0.75">${s}</g>`);
+}
