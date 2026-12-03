@@ -27,6 +27,7 @@ El motor (engine/) es compartido; si se cambia algo para este canal, no romper l
 | 6 | 2026-12-02 | D. B. Cooper: secuestró el vuelo 305 (Portland 1971), saltó en paracaídas con US$200.000 y nunca lo encontraron; en 1980 un niño halló US$5.800 podridos en el río Columbia; "D. B." fue un error de un periodista | (solo TikTok) | videos/cooper-1080p.mp4 (117 s), specs/cooper.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-02 08:15) |
 | 7 | 2026-12-02 | La caída de Al Capone (1931): no fue Eliot Ness — el agente de impuestos Frank Wilson encontró un cuaderno de cuentas («Frank pagó $17.500 por Al»), el contador de Capone declaró, el agente Mike Malone vivió casi 2 años infiltrado en la habitación 724 del hotel Lexington y el juez cambió el jurado sobornado; 11 años, Alcatraz, murió en 1947 | (solo TikTok) | videos/capone-1080p.mp4 (125 s), specs/capone.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-02 20:15) |
 | 8 | 2026-12-03 | El paso Diátlov (Urales, 1-2 feb 1959): nueve excursionistas cortaron su carpa desde adentro y huyeron sin botas a -25 °C; huesos rotos "como en un choque de auto" sin heridas por fuera, rastros de radiación, caso cerrado por "una fuerza natural irresistible"; en 2021 Gaume y Puzrin (EPFL / ETH Zúrich) lo explicaron con una avalancha de placa demorada usando el código de la nieve de "Frozen" (Disney) y pruebas de choque de GM de los 70 | (solo TikTok) | videos/dyatlov-1080p.mp4 (130 s), specs/dyatlov.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-03 08:15) |
+| 9 | 2026-12-03 | Frank Abagnale ("Atrápame si puedes"): decía que entre los 16 y 21 años fue piloto de Pan Am, médico en Georgia, abogado en Luisiana y cobró US$2,5 millones en cheques falsos; en 2020 el investigador Alan C. Logan halló en los archivos de Nueva York que fue el recluso n.º 25367 de Great Meadow del 26-07-1965 al 24-12-1968 (justo esos años); su caso federal: 10 cheques, < US$1.500; lo real: piloto falso de TWA (Baton Rouge 1969), ~3 meses preso en Francia; en 2002 admitió "médico y abogado unos días"; él niega haber mentido; hace de policía francés en la película | (solo TikTok) | videos/abagnale-1080p.mp4 (103 s), specs/abagnale.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-03 20:15) |
 
 Demanda (chequeo de outliers antes de elegir):
 - #3 Goto: "El jefe yakuza que consiguió un hígado nuevo gracias al FBI" (Conspiraciones Ocultas, 2,3K subs) 26,3K vistas, 2502x (vidIQ outliers, Shorts, es, 2026-11-30).
@@ -45,6 +46,10 @@ Demanda (chequeo de outliers antes de elegir):
   TikToks en español sobre el caso (p. ej. "El paso del diablo..." @manuelaperezl_) + notas de 2026 en El Imparcial y La República sobre las
   teorías que siguen circulando en redes; encaja con "historias sin resolver" (▲1.000%+) y "terror historias" (362K). Mary Celeste: poca
   evidencia en español en TikTok -> sigue pendiente.
+- #9 Frank Abagnale: vidIQ sin créditos (2026-12-03). Evidencia por búsqueda web: página de TikTok "atrapame si puedes" en español (lang=es) +
+  TikToks en español sobre la historia real (p. ej. @cinefiloboliviano, "la increíble historia de Frank Abagnale Jr.") + notas en español de 2026
+  (iProfesional, "Frank Abagnale: la historia que inspiró Atrápame si puedes"; Espinof: "el mayor engaño... hacer creer a Spielberg que su historia
+  era verdad"). Operación Mincemeat (Huelva 1943): en TikTok solo aparecieron videos del musical en inglés -> pendiente.
 
 Captions TikTok (los sube el usuario; YouTube ya no se usa desde 2026-11-30):
 - #4: "Este hombre vendió la Torre Eiffel… y después estafó a Al Capone 🗼 #historias #historiareal #estafador #alcapone #torreeiffel"
@@ -52,6 +57,7 @@ Captions TikTok (los sube el usuario; YouTube ya no se usa desde 2026-11-30):
 - #6: "Secuestró un avión, saltó con el dinero… y nunca lo encontraron ✈️ #historiassinresolver #dbcooper #misterio #historiareal #casosreales"
 - #7: "Eliot Ness no atrapó a Al Capone… lo hundió un cuaderno y un espía en su propio hotel 📒 #alcapone #historiareal #eliotness #historiasverdaderas #chicago"
 - #8: "Nueve excursionistas huyeron de su carpa sin botas… y la mejor explicación llegó gracias a Frozen ❄️ #historiassinresolver #pasodiatlov #misterio #historiasdeterror #historiareal"
+- #9: "El estafador más famoso del mundo… nos estafó a todos ✈️ #atrapamesipuedes #frankabagnale #historiareal #historiasverdaderas #dicaprio"
 
 Datos para publicar #3 (los sube el usuario a mano):
 - Título YouTube: "El jefe yakuza que cambió secretos por un hígado 🕵️ #shorts" · categoría 24 · público.
@@ -75,6 +81,7 @@ Volumen de búsqueda (llama) y tendencia. Solo lo que encaja con el canal:
   médico de fertilidad de Indiana con 94 hijos (los tres sin outliers en español todavía).
 - Para "historias sin resolver" (chequear demanda antes, como siempre): el Hombre de Somerton / "Tamam Shud" (Australia 1948, identificado recién en 2022; sin demanda en español vista el 2026-12-02),
   el Mary Celeste (barco hallado intacto y sin tripulación, 1872).
+- Otra candidata: Operación Mincemeat / "el hombre que nunca existió" (cadáver con documentos falsos en Huelva, 1943; identificado recién en 1996) — buscar demanda en español.
 
 ## Animación
 Receta completa en historias-club/PROMPT.md (estilo aprobado: historias-club/tests/test-office-1941.png).
