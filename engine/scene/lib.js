@@ -5963,3 +5963,194 @@ function markerSwipe(x, y, w, h, p = 1, col = '#fff04a') {
   if (p <= 0) return '';
   return `<rect x="${n(x)}" y="${n(y)}" width="${n(w * clamp(p))}" height="${n(h)}" rx="${n(h * 0.3)}" fill="${col}" opacity="0.55"/>`;
 }
+// ---- Historias Club #11: el robo de la Mona Lisa (2026-12-04): bgs "louvre", "stairs", "office1911", "office1913"; monaLisa, woodTrunk,
+// woodTable, thumbPrint, printCard, workSmock, beret, sailorStripes (wear: workSmock, beret, sailorStripes)
+// BG "louvre": museum gallery at night: deep red damask walls, gilded cornice, generic framed landscapes at the sides, dark
+// wainscot, parquet floor, skylight at the top. The centre wall (x 300..780, y 300..1100) is plain: hang monaLisa(540, 700, ...).
+BG4.louvre = (t) => {
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2100" fill="#8a3a38"/>`;
+  for (let r = 0, y = 230; y < 1120; y += 96, r++)
+    for (let x = BGX0 + (r % 2) * 48; x < BGX1; x += 96) w += `<path d="M${x},${y} l14,18 l-14,18 l-14,-18 Z" fill="#7a3230"/>`;
+  w += `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="780" fill="#3e3640"/>`;
+  w += `<rect x="250" y="-200" width="580" height="300" fill="#a9c0d8" stroke="${INK}" stroke-width="9"/>`;
+  for (const gx of [395, 540, 685]) w += `<path d="M${gx},-200 L${gx},100" stroke="${INK}" stroke-width="7"/>`;
+  w += `<path d="M250,-50 L830,-50" stroke="${INK}" stroke-width="7"/>`;
+  w += `<rect x="${BGX0}" y="168" width="${BGX1 - BGX0}" height="44" fill="#b8903e" stroke="${INK}" stroke-width="6"/><path d="M${BGX0},196 L${BGX1},196" stroke="#8a6a2a" stroke-width="5"/>`;
+  const land = (cx, cy, fw, fh, k) => {
+    let s = `<rect x="${cx - fw / 2}" y="${cy - fh / 2}" width="${fw}" height="${fh}" fill="#b8903e" stroke="${INK}" stroke-width="7"/>`;
+    s += `<rect x="${cx - fw / 2 + 26}" y="${cy - fh / 2 + 26}" width="${fw - 52}" height="${fh - 52}" fill="${['#8aa0a8', '#9aa88a', '#a8987a'][k % 3]}" stroke="${INK}" stroke-width="4"/>`;
+    s += `<path d="M${cx - fw / 2 + 26},${cy + fh * 0.12} Q${cx - fw * 0.1},${cy - fh * 0.12} ${cx + fw * 0.12},${cy + fh * 0.06} T${cx + fw / 2 - 26},${cy} L${cx + fw / 2 - 26},${cy + fh / 2 - 26} L${cx - fw / 2 + 26},${cy + fh / 2 - 26} Z" fill="${['#5e7050', '#6a6a48', '#4e6058'][k % 3]}"/>`;
+    return s + `<circle cx="${cx + fw * 0.22}" cy="${cy - fh * 0.2}" r="${fw * 0.06}" fill="#e8dcae"/>`;
+  };
+  w += land(40, 640, 300, 380, 0) + land(1040, 600, 280, 420, 1) + land(-420, 660, 360, 300, 2) + land(1500, 640, 340, 340, 0);
+  w += land(40, 980, 200, 150, 1) + land(1040, 990, 220, 160, 2);
+  w += `<rect x="${BGX0}" y="1120" width="${BGX1 - BGX0}" height="360" fill="#4a2a22"/><rect x="${BGX0}" y="1108" width="${BGX1 - BGX0}" height="24" fill="#b8903e" stroke="${INK}" stroke-width="6"/>`;
+  for (let x = BGX0 + 30; x < BGX1; x += 240) w += `<rect x="${x}" y="1170" width="200" height="270" rx="6" fill="#55302a" stroke="${INK}" stroke-opacity="0.45" stroke-width="5"/>`;
+  let f = `<rect x="${BGX0}" y="1480" width="${BGX1 - BGX0}" height="740" fill="#7a5434"/>`;
+  for (let r = 0, y = 1480; y < 2200; y += 60, r++)
+    for (let x = BGX0 + (r % 2) * 60; x < BGX1; x += 120) f += `<path d="M${x},${y} l60,0 l0,60 l-60,0 Z" fill="${r % 2 ? '#6e4a2e' : '#83603e'}" stroke="#5a3c24" stroke-width="3"/>`;
+  f += `<line x1="${BGX0}" y1="1480" x2="${BGX1}" y2="1480" stroke="${INK}" stroke-width="6"/>`;
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.88, w], [1, f]];
+};
+BG_LIGHT.louvre = [540, 230];
+// BG "stairs": stone service stairwell (blocks, a flight of steps rising left -> right with an iron railing, a small high window,
+// a wall lamp at (300, 560) = BG_LIGHT.stairs). Steps: the landing is y 1480; the flight rises from x 520 (y 1480) to x 1080 (y 1000).
+BG4.stairs = (t) => {
+  let w = `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="2100" fill="#8d877b"/>`;
+  for (let r = 0, y = -560; y < 1480; y += 80, r++) {
+    w += `<line x1="${BGX0}" y1="${y}" x2="${BGX1}" y2="${y}" stroke="#77716a" stroke-width="5"/>`;
+    for (let x = BGX0 + (r % 2) * 110; x < BGX1; x += 220) w += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 80}" stroke="#77716a" stroke-width="5"/>`;
+  }
+  w += `<rect x="700" y="200" width="160" height="230" rx="70" fill="#22304a" stroke="${INK}" stroke-width="9"/><path d="M780,200 L780,430 M700,320 L860,320" stroke="${INK}" stroke-width="6"/>`;
+  w += `<path d="M280,560 L320,560 L330,610 L270,610 Z" fill="#3a3f44" stroke="${INK}" stroke-width="5"/><circle cx="300" cy="546" r="18" fill="#fff2c4"/><path d="M300,610 L300,660" stroke="${INK}" stroke-width="6"/>`;
+  let st = '';
+  for (let i = 0; i < 8; i++) {
+    const x0 = 520 + i * 70, y0 = 1480 - i * 60;
+    st += `<path d="M${x0},${y0} L${x0},${y0 - 60} L${BGX1},${y0 - 60} L${BGX1},${y0} Z" fill="${i % 2 ? '#a39b8c' : '#9a9282'}" stroke="${INK}" stroke-width="5"/>`;
+  }
+  st += `<path d="M500,1250 L1100,730" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M500,1250 L1100,730" stroke="#3a3f44" stroke-width="6" stroke-linecap="round"/>`;
+  for (let i = 0; i < 8; i++) st += `<path d="M${540 + i * 70},${1216 - i * 60} L${540 + i * 70},${1424 - i * 60}" stroke="#3a3f44" stroke-width="7"/>`;
+  const f = bgFloor(1480, '#7e786c', '#706a60', 110);
+  return [[0, `<rect width="${W}" height="${H}" fill="#0b111c"/>`], [0.9, w + st], [1, f]];
+};
+BG_LIGHT.stairs = [300, 560];
+// BG "office1913": the office1940 room with the wall calendar set to DIC 1913 (Florence art dealer's office)
+BG4.office1913 = (t) => {
+  const L = BG4.office1940(t), cal = wallCalendar(520, 400, 0.85);
+  return L.map(([p, s]) => [p, s.replace(cal, wallCalendar(520, 400, 0.85, 'DIC', '1913'))]);
+};
+BG_LIGHT.office1913 = BG_LIGHT.office1940;
+// BG "office1911": the office1940 room with the wall calendar set to SEP 1911 (Paris police, 1911)
+BG4.office1911 = (t) => {
+  const L = BG4.office1940(t), cal = wallCalendar(520, 400, 0.85);
+  return L.map(([p, s]) => [p, s.replace(cal, wallCalendar(520, 400, 0.85, 'SEP', '1911'))]);
+};
+BG_LIGHT.office1911 = BG_LIGHT.office1940;
+// monaLisa(x, y, sc, o) cartoon of Leonardo's portrait (public domain): woman with dark centre-parted hair, dark dress, folded
+// hands, hazy landscape with a winding road, yellowed varnish. (x, y) = centre; painting 360x520 (*sc), the gilded frame adds 40.
+// o: {frame: 0 = bare panel, glass: 1 = glass case glare, pegs: 1 = four iron pegs on the wall, empty: 1 = ONLY the pegs and the
+// paler patch where it hung, frameOnly: 1 = only the empty gilded frame, smile 0..1, ang}
+function monaLisa(x, y, sc = 1, o = {}) {
+  if (sc <= 0.01) return '';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(o.ang || 0)}) scale(${n(sc)})">`;
+  const pegs = (o.pegs || o.empty) ? [[-150, -300], [150, -300], [-150, 300], [150, 300]].map(([px, py]) => `<rect x="${px - 9}" y="${py - 9}" width="18" height="18" fill="#2a2a30" stroke="${INK}" stroke-width="4"/><path d="M${px},${py} l0,${py < 0 ? 22 : -22}" stroke="#2a2a30" stroke-width="6"/>`).join('') : '';
+  if (o.empty) {
+    s += `<rect x="-200" y="-280" width="400" height="560" fill="#9a4a46" opacity="0.6"/><rect x="-200" y="-280" width="400" height="560" fill="none" stroke="#6a2a28" stroke-width="4" stroke-dasharray="14 10"/>`;
+    return s + pegs + `</g>`;
+  }
+  if (o.frameOnly) return s + celShape({ d: 'M-220,-300 L220,-300 L220,300 L-220,300 Z M-180,-260 L-180,260 L180,260 L180,-260 Z', size: 40 }, '#c9a04a', { sw: 8 }) + `</g>`;
+  if (o.frame !== 0) s += celShape({ x: -220, y: -300, w: 440, h: 600, rx: 6 }, '#c9a04a', { sw: 8 }) +
+    `<rect x="-200" y="-280" width="400" height="560" fill="none" stroke="#8a6a2a" stroke-width="8"/><rect x="-210" y="-290" width="420" height="580" fill="none" stroke="#f0d78a" stroke-width="3" opacity="0.7"/>`;
+  s += `<rect x="-180" y="-260" width="360" height="520" fill="#8fa08c" stroke="${INK}" stroke-width="6"/>`;
+  s += `<rect x="-180" y="-260" width="360" height="200" fill="#a8b4a0"/>`;
+  s += `<path d="M-180,-60 Q-140,-120 -100,-90 Q-60,-130 -30,-80 L-30,40 L-180,40 Z" fill="#6e8070"/><path d="M180,-90 Q140,-140 100,-100 Q60,-120 40,-70 L40,40 L180,40 Z" fill="#748468"/>`;
+  s += `<path d="M-170,-30 Q-130,-50 -120,-10 Q-110,20 -150,40" fill="none" stroke="#c4aa72" stroke-width="10" stroke-linecap="round"/><path d="M120,-60 Q150,-30 130,0" fill="none" stroke="#c4aa72" stroke-width="8"/>`;
+  s += `<path d="M-180,260 L-180,90 Q-150,40 -90,30 Q0,10 90,30 Q150,40 180,90 L180,260 Z" fill="#3a3324" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-70,40 Q0,90 70,40" fill="#cfa877" stroke="${INK}" stroke-width="4"/><path d="M-90,30 Q0,110 90,30" fill="none" stroke="#c8a24a" stroke-width="4" opacity="0.7"/>`;
+  s += `<path d="M-30,10 L-28,42 L28,42 L30,10 Z" fill="#d6ad78"/>`;
+  s += `<path d="M-80,-120 Q-92,-200 0,-206 Q92,-200 80,-120 Q92,-40 120,40 Q90,50 60,30 Q40,-60 0,-60 Q-40,-60 -60,30 Q-90,50 -120,40 Q-92,-40 -80,-120 Z" fill="#2e2418" stroke="${INK}" stroke-width="5"/>`;
+  s += `<ellipse cx="0" cy="-104" rx="56" ry="76" fill="#dcb37c" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-56,-130 Q0,-200 56,-130 Q30,-168 0,-170 Q-30,-168 -56,-130 Z" fill="#2e2418"/>`;
+  s += `<path d="M-30,-112 q10,-6 20,0 M10,-112 q10,-6 20,0" stroke="#3a2a1a" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  s += `<ellipse cx="-20" cy="-106" rx="7" ry="5" fill="#3a2a1a"/><ellipse cx="20" cy="-106" rx="7" ry="5" fill="#3a2a1a"/>`;
+  s += `<path d="M0,-100 Q-4,-80 4,-74" stroke="#a8804e" stroke-width="3" fill="none"/>`;
+  const sm = o.smile === undefined ? 0.6 : o.smile;
+  s += `<path d="M-18,-56 Q0,${n(-56 + 8 * sm)} 18,-56" stroke="#7a4a32" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M-90,210 Q-40,170 30,190 Q70,200 90,230 Q40,250 -20,240 Q-70,238 -90,210 Z" fill="#d9b07a" stroke="${INK}" stroke-width="4"/>`;
+  s += `<path d="M-10,196 Q30,180 80,206 M0,214 Q40,200 76,222" stroke="#a8804e" stroke-width="3" fill="none"/>`;
+  s += `<rect x="-180" y="-260" width="360" height="520" fill="#c9a24a" opacity="0.16"/>`;
+  if (o.glass) s += `<rect x="-196" y="-276" width="392" height="552" fill="#dfefff" opacity="0.08" stroke="#dfefff" stroke-opacity="0.5" stroke-width="4"/><path d="M-160,-150 L-40,-270 M-120,-90 L40,-250 M80,250 L170,160" stroke="#ffffff" stroke-width="10" opacity="0.35" stroke-linecap="round"/>`;
+  return s + pegs + `</g>`;
+}
+// woodTrunk(x, y, sc, o) old wooden travel trunk with iron bands, (x, y) = bottom centre, ~440*sc wide, 250 tall.
+// o: {open 0..1 (lid swings up and back), show: 1 = the Mona Lisa panel rises inside (wrap the call in redClue for the twist)}
+function woodTrunk(x, y, sc = 1, o = {}) {
+  if (sc <= 0.01) return '';
+  const op = clamp(o.open || 0);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  if (op > 0.02) {
+    const lh = 200 * op;
+    s += `<path d="M-220,-210 L-236,${n(-210 - lh)} L236,${n(-210 - lh)} L220,-210 Z" fill="#5a3c24" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>` +
+      `<path d="M-200,-216 L-212,${n(-204 - lh)} L212,${n(-204 - lh)} L200,-216 Z" fill="#8a2a2a" opacity="0.55"/>`;
+    s += `<rect x="-204" y="-210" width="408" height="30" fill="#1c1410"/>`;
+    if (o.show) s += monaLisa(10, -300, 0.42, { frame: 0, ang: -6 });
+  }
+  s += celShape({ x: -220, y: -210, w: 440, h: 210, rx: 8 }, '#7a5434', { sw: 8 });
+  for (const bx of [-120, 120]) s += `<rect x="${bx - 10}" y="-210" width="20" height="210" fill="#3a3f44" stroke="${INK}" stroke-width="4"/>`;
+  s += `<path d="M-220,-150 L220,-150" stroke="#5a3c24" stroke-width="6"/><rect x="-26" y="-196" width="52" height="58" rx="6" fill="#c9a04a" stroke="${INK}" stroke-width="5"/><circle cx="0" cy="-166" r="8" fill="${INK}"/>`;
+  for (const [cx, cy] of [[-220, -210], [220, -210], [-220, 0], [220, 0]]) s += `<rect x="${cx - 16}" y="${cy - 16}" width="32" height="32" fill="#3a3f44" stroke="${INK}" stroke-width="4"/>`;
+  if (op <= 0.02) s += `<path d="M-220,-210 L-220,-240 Q0,-290 220,-240 L220,-210 Z" fill="#83603e" stroke="${INK}" stroke-width="7"/><path d="M-120,-210 L-120,-262 M120,-210 L120,-262" stroke="#3a3f44" stroke-width="16"/>`;
+  return s + `</g>`;
+}
+// woodTable(x, y, sc, o) plain wooden table, (x, y) = floor centre, top at y - 300*sc, ~580*sc wide. Draw a woodTrunk under it
+// first (trunk at the same x, y, sc 0.9 fits between the legs). o: {cloth: col (short tablecloth), items}
+function woodTable(x, y, sc = 1, o = {}) {
+  if (sc <= 0.01) return '';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  for (const lx of [-260, 240]) s += celShape({ x: lx, y: -290, w: 26, h: 290, rx: 4 }, '#6a4a2e', { sw: 6 });
+  s += celShape({ x: -300, y: -330, w: 600, h: 44, rx: 6 }, '#8a6440', { sw: 7 });
+  if (o.cloth) s += `<path d="M-300,-330 L300,-330 L310,-250 Q150,-236 0,-254 Q-150,-236 -310,-250 Z" fill="${o.cloth}" stroke="${INK}" stroke-width="6"/>`;
+  return s + `</g>`;
+}
+// thumbPrint(x, y, sc, o) a fingerprint (whorl of broken ridges), (x, y) = centre, ~130x170 *sc. o: {col, p 0..1 drawn, ang}
+function thumbPrint(x, y, sc = 1, o = {}) {
+  if (sc <= 0.01) return '';
+  const col = o.col || '#2a2420', p = o.p === undefined ? 1 : clamp(o.p);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(o.ang || 0)}) scale(${n(sc)})">`;
+  for (let i = 0; i < 8; i++) {
+    const rx = 8 + i * 8, ry = 12 + i * 10.5, g = (i * 47) % 360;
+    const len = Math.PI * (rx + ry);
+    s += `<ellipse cx="0" cy="${n(i * 1.5)}" rx="${rx}" ry="${n(ry)}" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" pathLength="${n(len)}" ` +
+      `stroke-dasharray="${n(len * 0.82 * p)} ${n(len)}" transform="rotate(${g} 0 ${n(i * 1.5)})"/>`;
+  }
+  return s + `</g>`;
+}
+// printCard(x, y, sc, ang, o) 1909 police record card: dark header, front mugshot (moustache), typed name, and a row of five
+// finger boxes with prints. (x, y) = centre (~620*sc wide, 820 tall). o: {head, sub, name, year, hi 0..1 (red ring around the
+// thumb box = the match), paper}
+function printCard(x, y, sc = 1, ang = -3, o = {}) {
+  const mono = 'DejaVu Sans Mono, monospace', ink = '#2a2420', hi = clamp(o.hi || 0);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ x: -310, y: -410, w: 620, h: 820, rx: 8 }, o.paper || '#e9dfc6', { sw: 8, k: 0.5 });
+  s += `<rect x="-306" y="-406" width="612" height="96" fill="#3a3f48"/><text x="0" y="-366" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="34" fill="#f2efe6">${o.head || 'POLICÍA DE PARÍS'}</text>`;
+  s += `<text x="0" y="-326" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="22" fill="#cfc6b2">${o.sub || 'FICHA DE IDENTIFICACIÓN'}</text>`;
+  s += `<rect x="-280" y="-284" width="250" height="300" fill="#c9cdd0" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-260,16 Q-256,-78 -155,-84 Q-54,-78 -50,16 Z" fill="#5a5048" stroke="${INK}" stroke-width="5"/>`;
+  s += `<circle cx="-155" cy="-158" r="62" fill="#e8d4bc" stroke="${INK}" stroke-width="5"/><path d="M-217,-168 Q-220,-232 -155,-232 Q-92,-230 -90,-168 Q-102,-208 -150,-210 Q-198,-208 -217,-168 Z" fill="#2a2018" stroke="${INK}" stroke-width="4"/>`;
+  s += `<circle cx="-178" cy="-160" r="6" fill="${INK}"/><circle cx="-132" cy="-160" r="6" fill="${INK}"/><path d="M-186,-128 Q-170,-142 -155,-132 Q-140,-142 -124,-128 Q-140,-134 -155,-126 Q-170,-134 -186,-128 Z" fill="#2a1d16"/>`;
+  const row = (yy, k, v, fs = 30) => `<text x="10" y="${yy}" font-family="${mono}" font-weight="700" font-size="20" fill="#7a6a54">${k}</text><text x="10" y="${yy + 36}" font-family="${mono}" font-weight="700" font-size="${fs}" fill="${ink}">${v}</text>`;
+  s += row(-250, 'NOMBRE', o.name || 'PERUGGIA, V.', 30) + row(-160, 'NACIONALIDAD', o.nat || 'ITALIANA', 28) + row(-70, 'AÑO', o.year || '1909', 40);
+  s += `<text x="0" y="74" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="22" fill="#7a6a54">HUELLAS DACTILARES</text>`;
+  for (let i = 0; i < 5; i++) {
+    const bx = -280 + i * 114;
+    s += `<rect x="${bx}" y="96" width="104" height="150" fill="#f4eee0" stroke="${INK}" stroke-width="4"/>` + thumbPrint(bx + 52, 172, 0.55, { col: '#4a4038', ang: (i - 2) * 6 });
+  }
+  for (let i = 0; i < 3; i++) s += `<rect x="${-280 + i * 60}" y="${300 + (i % 2) * 8}" width="${400 - i * 100}" height="10" fill="#c2b494"/>`;
+  if (hi > 0) {
+    const len = 1000;
+    s += `<ellipse cx="-228" cy="171" rx="84" ry="108" fill="none" stroke="#d7263d" stroke-width="9" pathLength="${len}" stroke-dasharray="${n(len * hi)} ${len}"/>`;
+  }
+  return s + `</g>`;
+}
+// workSmock(gx, gy, sc) workman's white smock front (round collar, buttons, chest pocket) on a guy whose body is white (wear)
+function workSmock(gx, gy, sc) {
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-40,-224 Q0,-196 40,-224 L30,-206 Q0,-186 -30,-206 Z" fill="#e6e2d8" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="M0,-200 L0,-96" stroke="#c9c4b8" stroke-width="4"/>`;
+  for (const by of [-180, -150, -120]) s += `<circle cx="0" cy="${by}" r="5" fill="#b8b2a4" stroke="${INK}" stroke-width="3"/>`;
+  s += `<path d="M18,-176 L44,-176 L44,-150 L18,-150 Z" fill="none" stroke="#c9c4b8" stroke-width="4"/>`;
+  return s + `</g>`;
+}
+// beret(gx, gy, sc, col) painter's flat beret tilted to one side, with a small stalk (wear)
+function beret(gx, gy, sc, col = '#2a2a3a') {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-84,-338 Q-96,-392 -10,-400 Q78,-404 92,-352 Q60,-336 0,-340 Q-50,-344 -84,-338 Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` +
+    `<path d="M0,-400 l4,-16" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M-60,-380 Q-10,-394 50,-382" stroke="#fff" stroke-opacity="0.2" stroke-width="6" fill="none"/></g>`;
+}
+// sailorStripes(gx, gy, sc, col) horizontal navy stripes on a guy's white torso (a striped sailor shirt) (wear)
+function sailorStripes(gx, gy, sc, col = '#26365a') {
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  for (let y = -200; y <= -100; y += 22) {
+    const hw = y < -160 ? 46 + (y + 214) * 0.26 : y < -112 ? 60 : 52 + (y + 88) * -0.4;
+    s += `<path d="M${n(-hw + 6)},${y} L${n(hw - 6)},${y}" stroke="${col}" stroke-width="9" stroke-linecap="round"/>`;
+  }
+  return s + `</g>`;
+}

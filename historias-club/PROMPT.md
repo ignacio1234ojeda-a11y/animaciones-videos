@@ -296,4 +296,10 @@ aftermath: faked death, found years later · loop back to the hook.
   bayMap, oldPhoto. Improvement: a mid-shot event on a word = two copies of the item, art(..., at="shotword-0.6", out="word-0.22", sfx=None) + art(..., at="word",
   sfx=None) using A (the anchor time) in the second (out= only works on items that have at=), so the shot can start one word earlier. Lessons: stamps fit ~6 characters (longer -> label()); a 2-letter shot
   anchor ("La") hit "la" in the line before ("Y la inflan") -> anchor on a rarer word ("noche").
+- 2026-12-04 video #11 Robo de la Mona Lisa (99 s, 45 shots, TikTok only): new lib.js pieces bgs "louvre" (red gallery, skylight; hang monaLisa at 540,700),
+  "stairs" (stone service stairwell, wall lamp 300,560), "office1911"/"office1913" (office1940 with that calendar), monaLisa (pegs/glass/empty = 4 pegs + pale patch/
+  frameOnly/frame 0), woodTrunk (open, show = the painting inside), woodTable, thumbPrint, printCard (1909 police card, hi = red ring on the thumb box), workSmock,
+  beret, sailorStripes (wear, in WEAR). Improvement: the T.cut resolver in the spec also takes `T.cut[Pero#3]` (n-th shot with the same anchor word). Lessons: Gemini
+  read the style prompt aloud again (16 s, after "meses.", a line with no "…") -> vo_fix --cut; and when Gemini changes a word ("les" for "le") the aligner can
+  collapse the whole line to ~0 s (vo_fix reports it as EXTRA SPEECH): patch that line's word times in vo/take1.orig.json from the speech segments BEFORE --cut/--squeeze.
 - Improve one thing per video; note each improvement here in one line.
