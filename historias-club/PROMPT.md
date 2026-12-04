@@ -289,4 +289,11 @@ aftermath: faked death, found years later · loop back to the hook.
   guys on the screen. Lesson: Gemini READ THE STYLE PROMPT ALOUD ("...ritmo rápido, pero natural. No hay pausas largas") after a line ending in
   "…"; the aligner stretched one word over it (7 s) so the gap check missed it -> vo_fix.py now also flags stretched words (> 1.6 s).
   Avoid ending a mid-story line with "…" before a short follow-up line.
+- 2026-12-04 video #10 Fuga de Alcatraz (105 s, 47 shots, TikTok only): new lib.js pieces bg "bay" (SF Bay at night, city lights, moon path) +
+  alcatraz(x, y, sc, t, {lit, lamp}) island (lighthouse lamp at local (-240,-352) for a sweeping light cone), bg "police2013" (office1940 with a 2013
+  calendar), sinkWall (vent dug out: hole/open/card/stuck), spoon, drill, dummyHead (paint/hair), dummyBed (fall: the head rolls off), soapBar,
+  toiletRoll, accordion, raft (back/front parts: riders sit between, the water band hides their legs), paddle, handLetter (red letter, write 0..1),
+  bayMap, oldPhoto. Improvement: a mid-shot event on a word = two copies of the item, art(..., at="shotword-0.6", out="word-0.22", sfx=None) + art(..., at="word",
+  sfx=None) using A (the anchor time) in the second (out= only works on items that have at=), so the shot can start one word earlier. Lessons: stamps fit ~6 characters (longer -> label()); a 2-letter shot
+  anchor ("La") hit "la" in the line before ("Y la inflan") -> anchor on a rarer word ("noche").
 - Improve one thing per video; note each improvement here in one line.

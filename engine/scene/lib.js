@@ -5650,3 +5650,250 @@ function tasteBud(x, y, sc = 1, t = 0, o = {}) {
   if (o.face !== 0) s += `<circle cx="-50" cy="110" r="12" fill="${INK}"/><circle cx="50" cy="110" r="12" fill="${INK}"/><path d="M-25,145 Q0,170 25,145" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
   return s + `</g>`;
 }
+// ---- Historias Club #10 Alcatraz (2026-12-04): bg "bay", alcatraz island, sinkWall (dug vent), spoon, drill, dummyHead,
+// dummyBed, soapBar, toiletRoll, accordion, raft, paddle, handLetter, bayMap, oldPhoto ----
+// BG "bay": San Francisco Bay at night: starry navy sky, moon high right, far city lights on the horizon (y 900), dark water
+// with moving ripples and a moon path. Put alcatraz() / raft() on it. Light: the moon (BG_LIGHT.bay = [800, 300])
+BG4.bay = (t) => {
+  const r = rng(11);
+  let sky = `<rect width="${W}" height="${H}" fill="#0c1428"/><rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="1100" fill="#0f1830"/>` +
+    `<rect x="${BGX0}" y="500" width="${BGX1 - BGX0}" height="420" fill="#16223e"/><rect x="${BGX0}" y="760" width="${BGX1 - BGX0}" height="160" fill="#1c2a4a"/>`;
+  for (let i = 0; i < 70; i++) sky += `<circle cx="${n(BGX0 + r() * (BGX1 - BGX0))}" cy="${n(-500 + r() * 1200)}" r="${n(1.5 + r() * 2.5)}" fill="#dfe9ff" opacity="${n(0.3 + 0.5 * Math.abs(Math.sin(t * 1.3 + i)))}"/>`;
+  sky += glowRings(800, 300, 150, '#dfe9ff', 3, 0.08) + `<circle cx="800" cy="300" r="52" fill="#eef3ff"/><circle cx="782" cy="288" r="10" fill="#d6deea"/><circle cx="816" cy="318" r="7" fill="#d6deea"/>`;
+  let far = `<path d="M${BGX0},905 L${BGX0},850 L-500,846 L-430,830 L-300,836 L-200,820 L-120,842 L-40,880 L120,896 L700,900 L900,880 L1100,850 L1300,830 L1500,846 L1700,834 L${BGX1},850 L${BGX1},905 Z" fill="#141c30"/>`;
+  let x = -880;
+  while (x < -40) {
+    const bw = 30 + r() * 40, bh = 20 + r() * 90;
+    far += `<rect x="${n(x)}" y="${n(880 - bh)}" width="${n(bw)}" height="${n(bh + 25)}" fill="#1a2238"/>`;
+    for (let k = 0; k < 4; k++) if (r() < 0.6) far += `<rect x="${n(x + 6 + r() * (bw - 12))}" y="${n(890 - bh + r() * bh)}" width="4" height="4" fill="#ffd27a" opacity="0.85"/>`;
+    x += bw + 4;
+  }
+  for (let i = 0; i < 26; i++) far += `<circle cx="${n(1100 + r() * 800)}" cy="${n(850 + r() * 45)}" r="2.5" fill="#ffd27a" opacity="0.7"/>`;
+  let wat = `<rect x="${BGX0}" y="900" width="${BGX1 - BGX0}" height="${H + 400 - 900}" fill="#0f1b2e"/>`;
+  for (let row = 0, y = 920; y < H + 300; row++, y += 22 + row * 5) {
+    const len = 30 + row * 9, gap = 90 + row * 14, sh = ((t * (14 + row * 3)) % gap) - gap;
+    for (let xx = BGX0 + sh + (row % 2) * gap * 0.5; xx < BGX1; xx += gap) wat += `<path d="M${n(xx)},${n(y)} q${n(len / 2)},-${n(3 + row * 0.6)} ${n(len)},0" fill="none" stroke="#2a3e5c" stroke-width="${n(2 + row * 0.35)}" stroke-linecap="round"/>`;
+  }
+  for (let i = 0; i < 16; i++) { const y = 920 + i * i * 4.2, w = 20 + i * 6, j = Math.sin(t * 2 + i * 1.7) * (8 + i * 2); wat += `<rect x="${n(800 - w / 2 + j)}" y="${n(y)}" width="${n(w)}" height="${n(3 + i * 0.4)}" rx="2" fill="#cfdcf2" opacity="${n(0.5 - i * 0.022)}"/>`; }
+  return [[0, sky], [0.9, far], [1, wat]];
+};
+BG_LIGHT.bay = [800, 300];
+// alcatraz(x, y, sc, t, o) Alcatraz island at night: rock, the long cellhouse on top (rows of small windows, some lit), the
+// lighthouse (left, lamp at local (-240, -350)) and the water tower (right). (x, y) = waterline centre, ~780*sc wide.
+// o: {lit 0..1 = share of lit windows (0 = closed for good), lamp 0..1}
+function alcatraz(x, y, sc = 1, t = 0, o = {}) {
+  const lit = o.lit === undefined ? 0.45 : o.lit, lamp = o.lamp === undefined ? 1 : o.lamp, r = rng(23);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-390,4 L-350,-50 L-300,-84 L-230,-104 L-150,-140 L-60,-158 L60,-168 L170,-152 L250,-124 L320,-84 L372,-34 L400,4 Z" fill="#2b302e" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<path d="M-330,-40 L-280,-20 M-200,-90 L-170,-50 M-80,-130 L-60,-90 M120,-140 L100,-96 M260,-100 L280,-60 M-120,-70 L-90,-30 M200,-60 L230,-20" stroke="#3c4240" stroke-width="5"/>`;
+  s += `<rect x="-120" y="-150" width="90" height="46" fill="#4a4f56" stroke="${INK}" stroke-width="5"/><rect x="190" y="-150" width="80" height="40" fill="#4a4f56" stroke="${INK}" stroke-width="5"/>`;
+  s += `<rect x="-180" y="-262" width="350" height="112" fill="#5c626a" stroke="${INK}" stroke-width="6"/><path d="M-192,-262 L182,-262 L168,-286 L-178,-286 Z" fill="#3e434a" stroke="${INK}" stroke-width="5"/>`;
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 10; i++) {
+    const on = r() < lit, fl = on ? 0.75 + 0.25 * Math.sin(t * 3 + i * 2.1 + j) : 1;
+    s += `<rect x="${-164 + i * 33}" y="${-246 + j * 44}" width="17" height="28" fill="${on ? '#ffd27a' : '#1c2230'}" opacity="${n(fl)}"/>`;
+  }
+  s += `<path d="M228,-152 L236,-236 M292,-152 L284,-236 M232,-196 L288,-196" stroke="#3e434a" stroke-width="7"/><rect x="214" y="-300" width="92" height="66" rx="8" fill="#6a7078" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-264,-104 L-252,-330 L-228,-330 L-216,-104 Z" fill="#d6d3c8" stroke="${INK}" stroke-width="5"/><rect x="-262" y="-374" width="44" height="44" fill="${lamp > 0 ? '#fff2c4' : '#3a3f48'}" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-270,-374 L-240,-398 L-210,-374 Z" fill="#3e434a" stroke="${INK}" stroke-width="5"/>`;
+  if (lamp > 0) s += glowRings(-240, -352, 70, '#fff2c4', 3, 0.18 * lamp);
+  s += `<path d="M-420,6 Q-330,-6 -240,6 T-60,6 T120,6 T300,6 T440,6" fill="none" stroke="#6f8aa8" stroke-width="5" opacity="0.55"/>`;
+  return s + `</g>`;
+}
+// sinkWall(x, y, sc, o) the cell's back wall under the sink: porcelain sink + tap, and the small air vent grille (x, y) =
+// vent centre. o: {hole 0..1 = concrete chipped away around the grille (dark crumbly ring), open 0..1 = grille pulled out
+// (black hole behind), card: 1 = grille is painted cardboard, stuck 0..1 = grille jitters (won't come out)}
+function sinkWall(x, y, sc = 1, o = {}) {
+  const hole = clamp(o.hole || 0), open = clamp(o.open || 0), st = o.stuck ? Math.sin(LX.t * 60) * 4 * o.stuck : 0;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-30,-300 L-30,-200 Q-30,-170 0,-170 L150,-170 L150,-40" fill="none" stroke="#5f6772" stroke-width="16"/>`;
+  s += celShape({ x: -180, y: -330, w: 360, h: 96, rx: 34 }, '#e8eae4', { sw: 7 });
+  s += `<path d="M-150,-322 Q0,-300 150,-322" stroke="#c7cbc4" stroke-width="6" fill="none"/><path d="M-20,-330 L-20,-372 L44,-372 L44,-350" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M-20,-330 L-20,-372 L44,-372 L44,-350" fill="none" stroke="#a2aab4" stroke-width="10" stroke-linecap="round"/>`;
+  if (hole > 0 || open > 0) {
+    const k = 1 + 0.32 * Math.max(hole, open), pts = [];
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2, j = (i % 2 ? 0.9 : 1.06); pts.push(`${n(Math.cos(a) * 128 * k * j)},${n(Math.sin(a) * 92 * k * j)}`); }
+    s += `<path d="M${pts.join(' L')} Z" fill="${open > 0 ? '#05070c' : '#3a3f46'}" stroke="${INK}" stroke-width="5"/>`;
+    if (open <= 0) s += `<path d="M${pts.join(' L')} Z" fill="#05070c" opacity="${n(hole * 0.55)}" transform="scale(0.82)"/>`;
+  }
+  s += `<rect x="-96" y="-66" width="192" height="132" fill="#05070c"/>`;
+  const gx = -280 * open + st, gy = 160 * open, ga = -24 * open, gc = o.card ? '#8f8a7c' : '#8a929c';
+  s += `<g transform="translate(${n(gx)} ${n(gy)}) rotate(${n(ga)})"><rect x="-96" y="-66" width="192" height="132" rx="4" fill="${gc}" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 0; i < 6; i++) s += `<rect x="-78" y="${-52 + i * 20}" width="156" height="10" rx="3" fill="${o.card ? '#5e5a50' : '#3e4650'}"/>`;
+  s += `</g>`;
+  if (hole > 0) for (let i = 0; i < 9; i++) s += `<path d="M${-120 + i * 30},${n(150 + (i % 3) * 8)} l12,-10 l12,8 l-6,10 Z" fill="#9aa1aa" stroke="${INK}" stroke-width="3" opacity="${n(clamp(hole * 2 - i * 0.1))}"/>`;
+  return s + `</g>`;
+}
+// spoon(x, y, sc, ang) steel spoon with a filed (sharpened) bowl edge; (x, y) = handle end, bowl points up before rotate
+function spoon(x, y, sc = 1, ang = 0) {
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><path d="M0,0 L0,-180" stroke="${INK}" stroke-width="28" stroke-linecap="round"/><path d="M0,0 L0,-180" stroke="#b9c0c8" stroke-width="16" stroke-linecap="round"/>` +
+    celShape({ cx: 0, cy: -236, rx: 38, ry: 60 }, '#d3d9df', { sw: 7 }) + `<path d="M-30,-270 Q0,-300 30,-270" stroke="#f4f7fa" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-12,-236 L-8,-200" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity="0.7"/></g>`;
+}
+// drill(x, y, sc, ang, t, o) home-made drill: a vacuum-cleaner motor (grey can with vents), handle, steel bit to the right,
+// trailing cable. (x, y) = motor centre. o: {on: 1 = buzzing (jitter + dust puffs at the bit tip)}
+function drill(x, y, sc = 1, ang = 0, t = 0, o = {}) {
+  const on = o.on ? 1 : 0, j = on ? Math.sin(t * 95) * 3 : 0;
+  let s = `<g transform="translate(${n(x + j)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += `<path d="M-130,0 Q-220,40 -260,140" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>`;
+  s += `<rect x="-70" y="40" width="58" height="110" rx="14" fill="#3a3f46" stroke="${INK}" stroke-width="6"/>`;
+  s += celShape({ x: -140, y: -70, w: 230, h: 140, rx: 46 }, '#7a828c', { sw: 7 });
+  for (let i = 0; i < 4; i++) s += `<rect x="${-110 + i * 30}" y="-40" width="12" height="80" rx="6" fill="#4a525c"/>`;
+  s += `<path d="M90,-46 L150,-22 L150,22 L90,46 Z" fill="#5a626c" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<rect x="150" y="-9" width="170" height="18" fill="#c9ced4" stroke="${INK}" stroke-width="5"/>`;
+  for (let i = 0; i < 7; i++) s += `<path d="M${168 + i * 22 + (on ? (t * 300) % 22 : 0)},-9 l-10,18" stroke="#7d848c" stroke-width="4"/>`;
+  if (on) for (let i = 0; i < 6; i++) { const u = ((t * 2.2 + i / 6) % 1); s += `<circle cx="${n(330 + u * 60 + Math.sin(i * 3) * 20)}" cy="${n(-10 - u * 70 + Math.cos(i * 2) * 14)}" r="${n(8 + u * 18)}" fill="#b9bfc6" opacity="${n(0.6 * (1 - u))}"/>`; }
+  return s + `</g>`;
+}
+// dummyHead(x, y, sc, ang, o) the escapees' fake head (soap + toilet-paper papier-mâché, painted, real hair), sleeping face.
+// (x, y) = head centre (~170*sc wide). o: {paint 0..1 (white plaster -> painted skin), hair 0..1, skin}
+function dummyHead(x, y, sc = 1, ang = 0, o = {}) {
+  const p = o.paint === undefined ? 1 : clamp(o.paint), h = o.hair === undefined ? 1 : clamp(o.hair), hc = o.hairCol || '#3a2a1e';
+  const skin = mixHex('#eceae2', o.skin || '#e0b597', p);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ cx: 0, cy: 0, rx: 80, ry: 94 }, skin, { sw: 7 });
+  s += `<g opacity="${n(clamp(p * 1.4))}"><path d="M-48,-4 q17,12 34,0 M14,-4 q17,12 34,0" fill="none" stroke="#3a2a22" stroke-width="6" stroke-linecap="round"/>` +
+    `<path d="M-50,-30 q18,-8 34,0 M16,-30 q18,-8 34,0" fill="none" stroke="${hc}" stroke-width="7" stroke-linecap="round"/>` +
+    `<path d="M0,4 q12,26 -6,32" fill="none" stroke="#9a6a50" stroke-width="5" stroke-linecap="round"/><path d="M-20,54 q20,8 40,0" fill="none" stroke="#a85a50" stroke-width="6" stroke-linecap="round"/>` +
+    `<ellipse cx="-50" cy="24" rx="14" ry="8" fill="#e08a7a" opacity="0.45"/><ellipse cx="50" cy="24" rx="14" ry="8" fill="#e08a7a" opacity="0.45"/></g>`;
+  if (h > 0.55) s += `<path d="M-84,-26 Q-90,-112 0,-114 Q90,-112 84,-26 Q74,-74 0,-78 Q-74,-74 -84,-26 Z" fill="${hc}" stroke="${INK}" stroke-width="5" opacity="${n(clamp((h - 0.55) / 0.35))}"/>`;
+  const ns = Math.round(26 * h);
+  for (let i = 0; i < ns; i++) { const a = -Math.PI * (0.08 + 0.84 * (i / 25)), cx = Math.cos(a) * 84, cy = Math.sin(a) * 98; s += `<path d="M${n(cx)},${n(cy)} q${n(Math.cos(a) * 10 + 6)},${n(Math.sin(a) * 18)} ${n(Math.cos(a) * 14 - 4)},${n(Math.sin(a) * 26)}" stroke="${hc}" stroke-width="6" fill="none" stroke-linecap="round"/>`; }
+  return s + `</g>`;
+}
+// dummyBed(x, y, sc, t, o) side view of a cell bunk: steel frame, mattress, grey blanket over a body-shaped lump (towels), pillow
+// on the right with the dummy head lying on it. (x, y) = floor under the bunk centre (~880*sc wide).
+// o: {head: 0 = no head, fall 0..1 = the head rolls off the pillow onto the floor in front of the bunk, hairCol}
+function dummyBed(x, y, sc = 1, t = 0, o = {}) {
+  const f = clamp(o.fall || 0), ease = f * f * (3 - 2 * f);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-440,0 L-440,-214 M400,0 L400,-214" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="M-440,0 L-440,-214 M400,0 L400,-214" stroke="#5a626c" stroke-width="12" stroke-linecap="round"/>`;
+  s += `<rect x="-470" y="-224" width="900" height="26" rx="6" fill="#6a727c" stroke="${INK}" stroke-width="6"/>`;
+  s += celShape({ x: -460, y: -272, w: 880, h: 54, rx: 14 }, '#c9c3b0', { sw: 6 });
+  s += celShape({ cx: 270, cy: -300, rx: 110, ry: 40 }, '#ecebe4', { sw: 6 });
+  const hx = lerp(255, 340, ease), hy = lerp(-334, -64, ease) - Math.sin(Math.PI * f) * 110, ha = -70 + 300 * ease;
+  if (o.head !== 0 && f < 0.02) s += dummyHead(hx, hy, 0.72, ha, { hairCol: o.hairCol });
+  s += celShape({ d: 'M-470,-262 Q-470,-340 -330,-350 Q-150,-376 60,-352 Q170,-340 200,-306 L212,-262 Z', size: 300 }, '#6d7784', { sw: 7 });
+  s += `<path d="M-380,-300 Q-200,-330 -40,-318 M-20,-344 Q60,-330 120,-300" stroke="#58616d" stroke-width="7" fill="none"/>`;
+  s += `<path d="M190,-310 L212,-262" stroke="#58616d" stroke-width="7"/><rect x="150" y="-330" width="70" height="72" rx="10" fill="#7a8492" stroke="${INK}" stroke-width="5"/>`;
+  if (o.head !== 0 && f >= 0.02) s += dummyHead(hx, hy, 0.72, ha, { hairCol: o.hairCol });
+  return s + `</g>`;
+}
+// soapBar(x, y, sc, ang) bar of prison soap; toiletRoll(x, y, sc) roll of toilet paper; (x, y) = centre
+function soapBar(x, y, sc = 1, ang = -8) {
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">` + celShape({ x: -90, y: -44, w: 180, h: 88, rx: 26 }, '#efe6c8', { sw: 7 }) +
+    `<path d="M-60,-24 Q0,-36 60,-24" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.8"/></g>`;
+}
+function toiletRoll(x, y, sc = 1) {
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">` + celShape({ x: -80, y: -90, w: 160, h: 180, rx: 12 }, '#f4f2ec', { sw: 7 }) +
+    `<ellipse cx="0" cy="-90" rx="80" ry="22" fill="#ffffff" stroke="${INK}" stroke-width="6"/><ellipse cx="0" cy="-90" rx="26" ry="8" fill="#b9a988" stroke="${INK}" stroke-width="4"/>` +
+    `<path d="M80,40 Q96,90 70,140 L20,150 Q50,100 40,60 Z" fill="#f4f2ec" stroke="${INK}" stroke-width="5"/></g>`;
+}
+// accordion(x, y, sc, t, o) small concertina used as a bellows: two dark wooden end boards and pleated bellows that squeeze
+// in and out (o.speed, o.k 0..1 amplitude). (x, y) = centre, ~420*sc wide
+function accordion(x, y, sc = 1, t = 0, o = {}) {
+  const k = o.k === undefined ? 1 : o.k, w = 150 + 70 * k * Math.sin(t * (o.speed || 5));
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  const nf = 9;
+  let d = `M${n(-w)},-110`;
+  for (let i = 1; i <= nf; i++) { const xx = -w + (2 * w * i) / nf; d += ` L${n(xx - w / nf)},${i % 2 ? -124 : -110} L${n(xx)},-110`; }
+  s += `<rect x="${n(-w)}" y="-110" width="${n(2 * w)}" height="220" fill="#d8cdb2" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 1; i < nf; i++) { const xx = -w + (2 * w * i) / nf; s += `<path d="M${n(xx)},-110 L${n(xx)},110" stroke="${i % 2 ? '#8a7f66' : '#f2ead6'}" stroke-width="${i % 2 ? 6 : 4}"/>`; }
+  for (const sgn of [-1, 1]) {
+    const bx = sgn * w;
+    s += `<g transform="translate(${n(bx)} 0)">` + celShape({ x: sgn < 0 ? -70 : 0, y: -130, w: 70, h: 260, rx: 14 }, '#2e3a34', { sw: 7 });
+    for (let i = 0; i < 4; i++) s += `<circle cx="${sgn < 0 ? -35 : 35}" cy="${-84 + i * 56}" r="11" fill="#e9e2cc" stroke="${INK}" stroke-width="3"/>`;
+    s += `</g>`;
+  }
+  return s + `</g>`;
+}
+// raft(x, y, sc, t, o) the raincoat raft: a fat rubber tube ring (dark, stitched seams and patches). (x, y) = waterline centre,
+// ~680*sc wide. o: {part: 'back' | 'front' | 'both' (default), water: 0 = no water band (on a floor), inflate 0..1, bob: 0 off}
+// On water: draw part 'back', then the riders (guys), then part 'front' (its water band hides their legs).
+function raft(x, y, sc = 1, t = 0, o = {}) {
+  const part = o.part || 'both', inf = o.inflate === undefined ? 1 : clamp(o.inflate), bob = o.bob === 0 ? 0 : 1;
+  const dy = bob * 7 * Math.sin(t * 1.9), rot = bob * 2.2 * Math.sin(t * 1.3), th = 16 + 40 * inf, col = '#454a3e';
+  let s = `<g transform="translate(${n(x)} ${n(y + dy)}) rotate(${n(rot)}) scale(${n(sc)})">`;
+  if (part !== 'front') s += `<path d="M-300,-10 Q-300,-80 -190,-84 L190,-84 Q300,-80 300,-10" fill="none" stroke="${INK}" stroke-width="${n(th + 12)}" stroke-linecap="round"/><path d="M-300,-10 Q-300,-80 -190,-84 L190,-84 Q300,-80 300,-10" fill="none" stroke="#3a3e34" stroke-width="${n(th)}" stroke-linecap="round"/>`;
+  if (part !== 'back') {
+    s += `<rect x="-340" y="${n(-th * 0.6)}" width="680" height="${n(th * 1.5)}" rx="${n(th * 0.75)}" fill="${col}" stroke="${INK}" stroke-width="7"/>`;
+    s += `<path d="M-300,${n(-th * 0.3)} Q0,${n(-th * 0.5)} 300,${n(-th * 0.3)}" stroke="#6a705e" stroke-width="7" fill="none" stroke-linecap="round" opacity="0.8"/>`;
+    for (let i = 0; i < 9; i++) s += `<path d="M${-280 + i * 70},${n(-th * 0.55)} l0,${n(th * 1.35)}" stroke="#2c3028" stroke-width="4" stroke-dasharray="8 7"/>`;
+    s += `<rect x="-160" y="${n(-th * 0.2)}" width="90" height="${n(th * 0.8)}" rx="8" fill="#50564a" stroke="${INK}" stroke-width="4"/><rect x="120" y="${n(-th * 0.25)}" width="70" height="${n(th * 0.7)}" rx="8" fill="#3a3f34" stroke="${INK}" stroke-width="4"/>`;
+    if (o.water !== 0) {
+      s += `<rect x="-1200" y="${n(th * 0.55)}" width="2400" height="900" fill="#0f1b2e"/>`;
+      for (let i = 0; i < 5; i++) s += `<path d="M${n(-420 + i * 190 + Math.sin(t * 2 + i) * 20)},${n(th * 0.62 + (i % 2) * 6)} q40,-10 80,0" stroke="#7f9cc0" stroke-width="5" fill="none" stroke-linecap="round" opacity="0.6"/>`;
+    }
+  }
+  return s + `</g>`;
+}
+// paddle(x, y, sc, ang) home-made plywood paddle; (x, y) = centre, ~460*sc long, horizontal before rotate
+function paddle(x, y, sc = 1, ang = -10) {
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})"><path d="M-230,0 L60,0" stroke="${INK}" stroke-width="30" stroke-linecap="round"/><path d="M-230,0 L60,0" stroke="#b08a58" stroke-width="18" stroke-linecap="round"/>` +
+    celShape({ d: 'M50,-40 L210,-56 Q240,0 210,56 L50,40 Z', size: 120 }, '#c49a62', { sw: 7 }) + `<path d="M90,-20 L190,-28 M90,20 L190,28" stroke="#9a7444" stroke-width="5"/><path d="M200,-50 l14,24 l-10,20 l12,22" fill="none" stroke="${INK}" stroke-width="5"/></g>`;
+}
+// handLetter(x, y, sc, ang, o) handwritten letter on lined paper. (x, y) = centre (~540*sc wide, 720 tall). o: {lines: [...]
+// (handwritten text, rest = scribble lines), n: number of scribble lines, write 0..1 (lines appear in order), sign, red: 1 =
+// red paper with cream ink (the clue: wrap in redClue), head (small date line top right)}
+function handLetter(x, y, sc = 1, ang = -4, o = {}) {
+  const red = !!o.red, paper = red ? '#c92a3e' : '#f1ead6', ink = red ? '#fff1ee' : '#23304a', rule = red ? '#e57a88' : '#b9c4d6';
+  const L = o.lines || [], tot = Math.max(L.length + (o.n === undefined ? 5 : o.n), 1), wr = o.write === undefined ? 1 : clamp(o.write);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ x: -270, y: -360, w: 540, h: 720, rx: 6 }, paper, { sw: 8, k: 0.5 });
+  for (let i = 0; i < 11; i++) s += `<path d="M-236,${-250 + i * 52} L236,${-250 + i * 52}" stroke="${rule}" stroke-width="3"/>`;
+  s += `<path d="M-200,-340 L-200,340" stroke="${red ? '#f0a0aa' : '#e8a0a0'}" stroke-width="3"/>`;
+  if (o.head) s += `<text x="230" y="-296" text-anchor="end" font-family="DejaVu Serif, serif" font-style="italic" font-size="28" fill="${ink}">${o.head}</text>`;
+  for (let i = 0; i < tot; i++) {
+    const u = clamp(wr * tot - i), yy = -262 + i * 52;
+    if (u <= 0) break;
+    if (L[i]) s += `<text x="-186" y="${yy}" font-family="DejaVu Serif, serif" font-style="italic" font-size="32" fill="${ink}" opacity="${n(u)}">${L[i]}</text>`;
+    else { const w = 300 + ((i * 83) % 120); s += `<path d="M-186,${yy - 8} q20,-16 40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0" fill="none" stroke="${ink}" stroke-width="4" pathLength="1" stroke-dasharray="${n(u * w / 400)} 2" opacity="0.85"/>`; }
+  }
+  if (o.sign && wr >= 1) s += `<text x="210" y="320" text-anchor="end" font-family="DejaVu Serif, serif" font-style="italic" font-weight="700" font-size="44" fill="${ink}">${o.sign}</text>`;
+  return s + `</g>`;
+}
+// bayMap(x, y, sc, t, o) sepia map card of San Francisco Bay: city (bottom left), Marin (top left), East Bay (right), Angel
+// Island (top middle), Alcatraz (small, centre). (x, y) = centre (~900*sc). o: {arrow 0..1 dashed escape route Alcatraz ->
+// Angel Island, ping 0..1 rings at Angel Island, q: 1 = '?' at the arrow head}
+function bayMap(x, y, sc = 1, t = 0, o = {}) {
+  const ar = clamp(o.arrow || 0), mono = 'DejaVu Sans Mono, monospace';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += celShape({ x: -450, y: -450, w: 900, h: 900, rx: 10 }, '#e9dfc6', { sw: 8, k: 0.5 });
+  s += `<rect x="-420" y="-420" width="840" height="840" fill="#a9bcc6" stroke="#6a7a84" stroke-width="4"/>`;
+  const land = (d) => `<path d="${d}" fill="#d9c9a3" stroke="#6a5a44" stroke-width="5" stroke-linejoin="round"/>`;
+  s += land('M-420,140 L-320,120 L-220,150 L-100,176 L0,236 L40,420 L-420,420 Z');
+  s += land('M-420,-420 L-40,-420 L-70,-300 L-170,-206 L-270,-130 L-420,-70 Z');
+  s += land('M420,-420 L270,-420 L220,-250 L250,-60 L190,120 L230,420 L420,420 Z');
+  s += land('M-10,-300 Q40,-330 90,-300 Q120,-250 80,-200 Q30,-180 -10,-210 Q-40,-250 -10,-300 Z');
+  s += `<path d="M-80,-36 Q-60,-50 -40,-36 Q-36,-16 -60,-10 Q-82,-16 -80,-36 Z" fill="#4a4640" stroke="${INK}" stroke-width="4"/>`;
+  s += `<text x="-230" y="310" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="34" fill="#3a2f25">SAN FRANCISCO</text>`;
+  s += `<text x="-60" y="38" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="30" fill="#1c1d24">ALCATRAZ</text>`;
+  s += `<text x="40" y="-342" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="30" fill="#3a2f25">ISLA ÁNGEL</text>`;
+  s += `<text x="-390" y="40" font-family="${mono}" font-weight="700" font-size="22" fill="#4a5a64" transform="rotate(-90 -390 40)">GOLDEN GATE</text>`;
+  if (ar > 0) { const P = []; for (let i = 0; i <= 24; i++) { const u = ar * i / 24, a = (1 - u) * (1 - u), b = 2 * u * (1 - u), c = u * u; P.push(`${n(a * -54 + b * -40 + c * 10)},${n(a * -52 + b * -140 + c * -196)}`); }
+    s += `<path d="M${P.join(' L')}" fill="none" stroke="#1c1c1e" stroke-width="9" stroke-dasharray="22 14" stroke-linecap="round"/>`; }
+  if (ar >= 1) s += `<path d="M10,-196 l-34,6 M10,-196 l-8,32" stroke="#1c1c1e" stroke-width="9" stroke-linecap="round"/>`;
+  if (o.ping > 0) for (let i = 0; i < 3; i++) { const u = (t * 0.9 + i / 3) % 1; s += `<circle cx="40" cy="-250" r="${n(30 + u * 120)}" fill="none" stroke="#3a2f25" stroke-width="5" opacity="${n(clamp(o.ping) * (1 - u))}"/>`; }
+  if (o.q && ar >= 1) s += `<text x="120" y="-150" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="120" fill="#2a2420">?</text>`;
+  return s + `</g>`;
+}
+// oldPhoto(x, y, sc, ang, o) faded 1970s snapshot with a white border: two men standing side by side on a farm in the sun
+// (palm, mound), faces too blurry to be sure. (x, y) = centre (~440*sc wide, 540 tall). o: {cap: caption on the border, q 0..1}
+function oldPhoto(x, y, sc = 1, ang = 3, o = {}) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ x: -220, y: -270, w: 440, h: 540, rx: 6 }, '#f4f0e6', { sw: 7, k: 0.5 });
+  s += `<rect x="-190" y="-240" width="380" height="380" fill="#d9c49a"/><rect x="-190" y="40" width="380" height="100" fill="#a88a5a"/>`;
+  s += `<path d="M90,40 Q120,-60 150,40 Z" fill="#8a6a44"/><path d="M-160,40 L-150,-120" stroke="#6a5034" stroke-width="10"/><path d="M-150,-120 q-50,-10 -70,20 M-150,-120 q40,-30 70,-6 M-150,-120 q-20,-40 10,-60" stroke="#6a7a44" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+  for (const [mx, hc] of [[-50, '#5a4430'], [40, '#4a3828']]) {
+    s += `<path d="M${mx - 40},140 L${mx - 34},0 Q${mx},-20 ${mx + 34},0 L${mx + 40},140 Z" fill="#7a6a54" stroke="#4a3a2a" stroke-width="4"/>`;
+    s += `<circle cx="${mx}" cy="-38" r="30" fill="#c8a07a" stroke="#4a3a2a" stroke-width="4"/><path d="M${mx - 30},-46 Q${mx},-80 ${mx + 30},-46 Q${mx},-60 ${mx - 30},-46 Z" fill="${hc}"/>`;
+    s += `<path d="M${mx - 14},-38 l8,0 M${mx + 6},-38 l8,0" stroke="#4a3a2a" stroke-width="4" stroke-linecap="round" opacity="0.6"/>`;
+  }
+  s += `<rect x="-190" y="-240" width="380" height="380" fill="#e8d4a8" opacity="0.22"/>`;
+  if (o.cap) s += `<text x="0" y="214" text-anchor="middle" font-family="DejaVu Serif, serif" font-style="italic" font-size="38" fill="#3a2f25">${o.cap}</text>`;
+  if (o.q > 0) s += `<text x="0" y="-130" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="${n(130 * clamp(o.q))}" fill="#2a2420" opacity="0.85">?</text>`;
+  return s + `</g>`;
+}
+// BG "police2013": the office1940 room with the wall calendar set to JUN 2013 (modern police station scenes)
+BG4.police2013 = (t) => {
+  const L = BG4.office1940(t), cal = wallCalendar(520, 400, 0.85);
+  return L.map(([p, s]) => [p, s.replace(cal, wallCalendar(520, 400, 0.85, 'JUN', '2013'))]);
+};
+BG_LIGHT.police2013 = BG_LIGHT.office1940;
