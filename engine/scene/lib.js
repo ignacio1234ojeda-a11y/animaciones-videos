@@ -5897,3 +5897,69 @@ BG4.police2013 = (t) => {
   return L.map(([p, s]) => [p, s.replace(cal, wallCalendar(520, 400, 0.85, 'JUN', '2013'))]);
 };
 BG_LIGHT.police2013 = BG_LIGHT.office1940;
+// ---- Water myth (2026-12-04): waterGlass, waterDrop, thirstGauge, markerSwipe
+// waterGlass(x,y,sc,t,o) tall drinking glass, (x,y) = bottom centre, ~230*sc wide, ~320*sc tall.
+// o: {fill 0..1 water level, face: 'happy'|'surprised'|'worried'|'smug' (on the glass), slosh 0..1 wave size, tilt deg, col water colour}
+function waterGlass(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const f = o.fill === undefined ? 0.8 : clamp(o.fill), sl = (o.slosh === undefined ? 0.3 : o.slosh) * 12, wc = o.col || '#6fc8ff';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(o.tilt || 0)}) scale(${n(sc)})">`;
+  s += `<path d="M-115,-320 L-88,0 L88,0 L115,-320 Z" fill="#eaf8ff" opacity="0.55"/>`;
+  if (f > 0.01) {
+    const wy = -12 - f * 290, wx = 88 + 27 * (-wy / 320);
+    let top = `M${n(-wx)},${n(wy)}`;
+    for (let i = 1; i <= 8; i++) { const xx = -wx + (2 * wx * i) / 8; top += ` L${n(xx)},${n(wy + Math.sin(t * 7 + i * 1.3) * sl)}`; }
+    s += celShape({ d: `${top} L86,-10 L-86,-10 Z`, size: 120 }, wc, { sw: 0 });
+    s += `<path d="${top}" stroke="#ffffff" stroke-width="6" fill="none" opacity="0.8"/>`;
+  }
+  s += `<path d="M-115,-320 L-88,0 L88,0 L115,-320" fill="none" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>`;
+  s += `<ellipse cx="0" cy="-320" rx="115" ry="16" fill="none" stroke="${INK}" stroke-width="7"/>`;
+  s += `<path d="M-80,-280 L-64,-50" stroke="#ffffff" stroke-width="12" stroke-linecap="round" opacity="0.75"/>`;
+  if (o.face) {
+    const m = o.face, fy = -130;
+    if (m === 'smug') s += `<path d="M-48,${fy - 14} L-20,${fy - 6} M48,${fy - 14} L20,${fy - 6}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+    s += `<circle cx="-34" cy="${fy}" r="${m === 'surprised' ? 14 : 10}" fill="${INK}"/><circle cx="34" cy="${fy}" r="${m === 'surprised' ? 14 : 10}" fill="${INK}"/>`;
+    if (m === 'surprised') s += `<ellipse cx="0" cy="${fy + 48}" rx="16" ry="22" fill="${INK}"/>`;
+    else if (m === 'worried') s += `<path d="M-24,${fy + 52} Q0,${fy + 34} 24,${fy + 52}" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+    else s += `<path d="M-26,${fy + 36} Q0,${fy + 60} 26,${fy + 36}" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round"/>`;
+  }
+  return s + `</g>`;
+}
+// waterDrop(x,y,sc,t,mood) cute water droplet character, (x,y) = centre of the round part, ~120*sc wide. mood: 'happy'|'surprised'|'none'
+function waterDrop(x, y, sc = 1, t = 0, mood = 'happy') {
+  if (sc <= 0.01) return '';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += celShape({ d: 'M0,-110 C25,-60 60,-30 60,10 C60,45 33,62 0,62 C-33,62 -60,45 -60,10 C-60,-30 -25,-60 0,-110 Z', size: 70 }, '#5fc1ff', { sw: 7 });
+  s += `<path d="M-30,-10 Q-34,20 -18,36" stroke="#ffffff" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.8"/>`;
+  if (mood !== 'none') {
+    s += `<circle cx="-18" cy="8" r="7" fill="${INK}"/><circle cx="18" cy="8" r="7" fill="${INK}"/>`;
+    s += mood === 'surprised' ? `<ellipse cx="0" cy="34" rx="8" ry="11" fill="${INK}"/>` : `<path d="M-14,28 Q0,40 14,28" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  }
+  return s + `</g>`;
+}
+// thirstGauge(x,y,sc,v,t,label) round car-style dial (EMPTY..FULL arc red->green), needle at v 0..1 (0 = left/red),
+// alarm bulb on top blinks red when v < 0.25. (x,y) = dial centre, ~420*sc wide.
+function thirstGauge(x, y, sc = 1, v = 0.5, t = 0, lab = 'THIRST') {
+  if (sc <= 0.01) return '';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += celShape({ cx: 0, cy: 0, r: 210 }, '#2b3448', { sw: 10 });
+  s += `<circle cx="0" cy="0" r="180" fill="#f4efe2" stroke="${INK}" stroke-width="6"/>`;
+  const cols = ['#e8413a', '#ff8a3d', '#ffd23f', '#9ad94a', '#4fc36e'];
+  for (let i = 0; i < 5; i++) {
+    const a0 = Math.PI * (1 + i / 5), a1 = Math.PI * (1 + (i + 1) / 5), r = 150;
+    s += `<path d="M${n(Math.cos(a0) * r)},${n(Math.sin(a0) * r)} A${r},${r} 0 0 1 ${n(Math.cos(a1) * r)},${n(Math.sin(a1) * r)}" stroke="${cols[i]}" stroke-width="26" fill="none"/>`;
+  }
+  s += txt(-112, 50, 'E', 44, '#e8413a') + txt(112, 50, 'F', 44, '#2e9a4f') + txt(0, 110, lab, 40, INK);
+  const a = Math.PI * (1 + clamp(v)) + Math.sin(t * 20) * 0.02;
+  s += `<path d="M0,0 L${n(Math.cos(a) * 140)},${n(Math.sin(a) * 140)}" stroke="#d7263d" stroke-width="12" stroke-linecap="round"/><circle cx="0" cy="0" r="22" fill="${INK}"/>`;
+  const on = v < 0.25 && Math.floor(t * 4) % 2 === 0;
+  s += `<rect x="-30" y="-262" width="60" height="40" rx="8" fill="#555" stroke="${INK}" stroke-width="6"/>`;
+  s += `<circle cx="0" cy="-262" r="34" fill="${on ? '#ff3b30' : '#8a2a25'}" stroke="${INK}" stroke-width="7"/>`;
+  if (on) s += `<circle cx="0" cy="-262" r="70" fill="#ff3b30" opacity="0.25"/>`;
+  return s + `</g>`;
+}
+// markerSwipe(x,y,w,h,p,col) highlighter stroke sweeping left->right over text, (x,y) = top-left, p 0..1 progress
+function markerSwipe(x, y, w, h, p = 1, col = '#fff04a') {
+  if (p <= 0) return '';
+  return `<rect x="${n(x)}" y="${n(y)}" width="${n(w * clamp(p))}" height="${n(h)}" rx="${n(h * 0.3)}" fill="${col}" opacity="0.55"/>`;
+}
