@@ -6154,3 +6154,75 @@ function sailorStripes(gx, gy, sc, col = '#26365a') {
   }
   return s + `</g>`;
 }
+
+// ---- Added 2026-12-04 evening (stress turns hair gray myth)
+// puffyHair(gx, gy, sc, gray, t) short curly hair on a guy (wear at the guy's own x,y,sc). gray 0..1 turns the puffs grey one by one.
+function puffyHair(gx, gy, sc, gray = 0, t = 0) {
+  const P = [[-70, -318, 30], [-52, -356, 34], [-14, -376, 36], [26, -364, 34], [56, -330, 28], [-34, -380, 26], [6, -392, 24], [-82, -286, 20], [62, -296, 18]];
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  P.forEach(([x, y, r], i) => {
+    const g = clamp(gray * 1.4 - (((i * 37) % 9) / 9) * 0.5);
+    s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${mixHex('#4a3020', '#dcdce2', g)}" stroke="${INK}" stroke-width="6"/>`;
+  });
+  P.forEach(([x, y, r], i) => { const g = clamp(gray * 1.4 - (((i * 37) % 9) / 9) * 0.5); s += `<circle cx="${x}" cy="${y}" r="${r - 6}" fill="${mixHex('#4a3020', '#dcdce2', g)}"/>`; });
+  s += `<path d="M-40,-372 Q-20,-384 0,-378" fill="none" stroke="#fff" stroke-opacity="0.25" stroke-width="6" stroke-linecap="round"/></g>`;
+  return s;
+}
+// hairRoot(x, y, sc, t, o) cross-section of skin with ONE hair and its root (bulb) at (x, y + 200*sc); (x, y) = skin surface centre,
+// ~900*sc wide, hair rises to y - (520 + grow)*sc. o: {gray 0..1 new hair colour near the root, cells 0..1 pigment cells left (5 cute
+// brown cells around the bulb), nerve 0..1 yellow nerve from the left with travelling pulses + green "panic" droplets, dead 0..1 grey
+// "DEAD" tint on the part above the skin, grow px, face 1}
+function hairRoot(x, y, sc, t, o = {}) {
+  const gray = o.gray || 0, cells = o.cells === undefined ? 1 : o.cells, nerve = o.nerve || 0, grow = o.grow || 0;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-460" y="0" width="920" height="330" rx="26" fill="#f2c7a5" stroke="${INK}" stroke-width="9"/><rect x="-451" y="120" width="902" height="200" rx="18" fill="#e9a98a"/>`;
+  s += `<path d="M-460,22 Q-230,4 0,22 T460,22" fill="none" stroke="#d89a7c" stroke-width="7"/>`;
+  // follicle tube + bulb
+  s += `<path d="M-40,0 L-46,170 Q-80,250 0,262 Q80,250 46,170 L40,0" fill="#d98d74" stroke="${INK}" stroke-width="7"/>`;
+  // hair shaft: top (old) part dark, part near the root coloured by gray
+  const top = -520 - grow, mid = -140;
+  s += `<path d="M-16,${top + 30} Q0,${top} 16,${top + 30} L18,${mid} L-18,${mid} Z" fill="#3a2a1e" stroke="${INK}" stroke-width="6"/>`;
+  s += `<rect x="-18" y="${mid}" width="36" height="${-mid + 200}" fill="${mixHex('#3a2a1e', '#e4e4ea', gray)}" stroke="${INK}" stroke-width="6"/>`;
+  s += `<path d="M-6,${top + 50} L-6,${mid - 10}" stroke="#fff" stroke-opacity="0.25" stroke-width="6" stroke-linecap="round"/>`;
+  if (o.dead) s += `<rect x="-22" y="${top + 10}" width="44" height="${-top - 10}" fill="#9aa0a8" opacity="${n(0.55 * o.dead)}"/>`;
+  s += `<circle cx="0" cy="212" r="40" fill="${mixHex('#7a4a2a', '#c9b9b0', gray)}" stroke="${INK}" stroke-width="6"/>`;
+  // pigment cells
+  const CP = [[-92, 170], [-84, 250], [0, 300], [84, 250], [92, 170]];
+  CP.forEach(([cx, cy], i) => {
+    const k = clamp((cells * 5 - i) * 1.0);
+    if (k <= 0.02) { if (cells < 1) s += `<g opacity="0.5"><path d="M${cx - 12},${cy - 12} L${cx + 12},${cy + 12} M${cx + 12},${cy - 12} L${cx - 12},${cy + 12}" stroke="#8a6a60" stroke-width="5" stroke-linecap="round"/></g>`; return; }
+    const r = 26 * k, wob = Math.sin(t * 5 + i) * 2;
+    s += celShape({ cx, cy: cy + wob, r }, '#8b5a2b', { sw: 5 });
+    if (o.face !== 0 && k > 0.6) {
+      const scared = nerve > 0.3;
+      s += `<circle cx="${cx - 8}" cy="${cy - 4 + wob}" r="${scared ? 4.5 : 3.5}" fill="${INK}"/><circle cx="${cx + 8}" cy="${cy - 4 + wob}" r="${scared ? 4.5 : 3.5}" fill="${INK}"/>`;
+      s += scared ? `<ellipse cx="${cx}" cy="${cy + 9 + wob}" rx="5" ry="6" fill="${INK}"/>` : `<path d="M${cx - 7},${cy + 7 + wob} Q${cx},${cy + 13 + wob} ${cx + 7},${cy + 7 + wob}" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
+    }
+  });
+  // nerve
+  if (nerve > 0.01) {
+    const nd = `M-460,190 C-360,120 -300,280 -200,200 C-150,160 -120,230 -100,215`;
+    s += `<path d="${nd}" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round" opacity="${n(nerve)}"/><path d="${nd}" fill="none" stroke="#ffd23f" stroke-width="12" stroke-linecap="round" opacity="${n(nerve)}"/>`;
+    for (let i = 0; i < 3; i++) {
+      const u = (t * 1.6 + i / 3) % 1, px = -460 + u * 360, py = 190 + Math.sin(u * Math.PI * 2.2) * 40;
+      s += `<circle cx="${n(px)}" cy="${n(py)}" r="${n(14 * nerve)}" fill="#fff8c0" stroke="#ff9f1a" stroke-width="4"/>`;
+    }
+    for (let i = 0; i < 7; i++) {
+      const u = (t * 0.9 + i / 7) % 1, a = i * 0.9 + t * 0.6, rr = 50 + u * 90;
+      s += `<circle cx="${n(-60 + Math.cos(a) * rr * 0.8)}" cy="${n(220 + Math.sin(a) * rr * 0.5)}" r="${n(10 * nerve * (1 - u * 0.5))}" fill="#7be35a" stroke="${INK}" stroke-width="3" opacity="${n(nerve * (1 - u * 0.6))}"/>`;
+    }
+  }
+  return s + `</g>`;
+}
+// beachScene(t, y) sand + sea + sun + palm for a vacation shot (draw before characters; y = sand line, ~1480)
+function beachScene(t, y = 1480) {
+  let s = `<rect x="0" y="0" width="1080" height="${y - 260}" fill="#8fd6ff"/><circle cx="860" cy="380" r="110" fill="#ffe25a" stroke="${INK}" stroke-width="8"/>`;
+  s += `<rect x="0" y="${y - 260}" width="1080" height="260" fill="#2fa6d9"/>`;
+  for (let i = 0; i < 6; i++) { const wx = ((i * 220 + t * 40) % 1300) - 110; s += `<path d="M${n(wx)},${y - 180 + (i % 2) * 70} q30,-18 60,0 q30,18 60,0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity="0.8"/>`; }
+  s += `<path d="M0,${y} Q540,${y - 40} 1080,${y} L1080,1920 L0,1920 Z" fill="#f4d58d" stroke="${INK}" stroke-width="8"/>`;
+  // palm
+  const px = 150, sw = Math.sin(t * 1.5) * 6;
+  s += `<path d="M${px - 20},${y + 20} Q${px + 10},${y - 300} ${px + 60 + sw},${y - 560}" fill="none" stroke="${INK}" stroke-width="44" stroke-linecap="round"/><path d="M${px - 20},${y + 20} Q${px + 10},${y - 300} ${px + 60 + sw},${y - 560}" fill="none" stroke="#a8743f" stroke-width="30" stroke-linecap="round"/>`;
+  for (let i = 0; i < 5; i++) { const a = -2.6 + i * 0.75 + Math.sin(t * 2 + i) * 0.05, cx = px + 60 + sw, cy = y - 560; s += `<path d="M${cx},${cy} Q${n(cx + Math.cos(a) * 120)},${n(cy + Math.sin(a) * 120 - 40)} ${n(cx + Math.cos(a) * 240)},${n(cy + Math.sin(a) * 240 + 40)} Q${n(cx + Math.cos(a) * 110)},${n(cy + Math.sin(a) * 110 + 10)} ${cx},${cy} Z" fill="#3fae4f" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`; }
+  return s;
+}
