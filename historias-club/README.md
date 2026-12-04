@@ -28,6 +28,7 @@ El motor (engine/) es compartido; si se cambia algo para este canal, no romper l
 | 7 | 2026-12-02 | La caída de Al Capone (1931): no fue Eliot Ness — el agente de impuestos Frank Wilson encontró un cuaderno de cuentas («Frank pagó $17.500 por Al»), el contador de Capone declaró, el agente Mike Malone vivió casi 2 años infiltrado en la habitación 724 del hotel Lexington y el juez cambió el jurado sobornado; 11 años, Alcatraz, murió en 1947 | (solo TikTok) | videos/capone-1080p.mp4 (125 s), specs/capone.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-02 20:15) |
 | 8 | 2026-12-03 | El paso Diátlov (Urales, 1-2 feb 1959): nueve excursionistas cortaron su carpa desde adentro y huyeron sin botas a -25 °C; huesos rotos "como en un choque de auto" sin heridas por fuera, rastros de radiación, caso cerrado por "una fuerza natural irresistible"; en 2021 Gaume y Puzrin (EPFL / ETH Zúrich) lo explicaron con una avalancha de placa demorada usando el código de la nieve de "Frozen" (Disney) y pruebas de choque de GM de los 70 | (solo TikTok) | videos/dyatlov-1080p.mp4 (130 s), specs/dyatlov.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-03 08:15) |
 | 9 | 2026-12-03 | Frank Abagnale ("Atrápame si puedes"): decía que entre los 16 y 21 años fue piloto de Pan Am, médico en Georgia, abogado en Luisiana y cobró US$2,5 millones en cheques falsos; en 2020 el investigador Alan C. Logan halló en los archivos de Nueva York que fue el recluso n.º 25367 de Great Meadow del 26-07-1965 al 24-12-1968 (justo esos años); su caso federal: 10 cheques, < US$1.500; lo real: piloto falso de TWA (Baton Rouge 1969), ~3 meses preso en Francia; en 2002 admitió "médico y abogado unos días"; él niega haber mentido; hace de policía francés en la película | (solo TikTok) | videos/abagnale-1080p.mp4 (103 s), specs/abagnale.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-03 20:15) |
+| 10 | 2026-12-04 | La fuga de Alcatraz (11-12 jun 1962): Frank Morris y los hermanos John y Clarence Anglin (ladrones de bancos) cavaron con cucharas afiladas y un taladro hecho con un motor de aspiradora, taparon los agujeros con rejillas de cartón, dejaron cabezas falsas (jabón, papel higiénico, pelo real) y se fueron en una balsa de 50 impermeables inflada con un acordeón; Allen West no pudo sacar su rejilla; aparecieron un remo y fotos de la familia cerca de la isla Ángel; el FBI concluyó que se ahogaron; Alcatraz cerró en 1963; en 2013 llegó a la policía de San Francisco una carta firmada "John Anglin" (83 años, cáncer, "todos lo logramos esa noche, pero apenas", pedía 1 año de cárcel y médico); FBI (huellas, ADN, letra): inconcluso; foto de Brasil 1975 nunca confirmada; caso abierto (US Marshals) | (solo TikTok) | videos/alcatraz-1080p.mp4 (105 s), specs/alcatraz.py | listo — lo sube el usuario a TikTok (recordatorio 2026-12-04 08:15) |
 
 Demanda (chequeo de outliers antes de elegir):
 - #3 Goto: "El jefe yakuza que consiguió un hígado nuevo gracias al FBI" (Conspiraciones Ocultas, 2,3K subs) 26,3K vistas, 2502x (vidIQ outliers, Shorts, es, 2026-11-30).
@@ -50,6 +51,10 @@ Demanda (chequeo de outliers antes de elegir):
   TikToks en español sobre la historia real (p. ej. @cinefiloboliviano, "la increíble historia de Frank Abagnale Jr.") + notas en español de 2026
   (iProfesional, "Frank Abagnale: la historia que inspiró Atrápame si puedes"; Espinof: "el mayor engaño... hacer creer a Spielberg que su historia
   era verdad"). Operación Mincemeat (Huelva 1943): en TikTok solo aparecieron videos del musical en inglés -> pendiente.
+- #10 Fuga de Alcatraz: vidIQ sin créditos (2026-12-04). Evidencia por búsqueda web: TikToks en español sobre la fuga real de 1962 (@noticias.ilustradas
+  "La fuga de ALCATRAZ (1962)" partes 1 y 2, animado, re-subido por @cineclublatam; @eventosquemarcaron "La fuga de Alcatraz en 1962 #historiareal") + notas en
+  español sobre la carta de 2013 (BBC Mundo, Telemundo, La Nación "las 3 incógnitas que rodean la famosa fuga de Alcatraz 60 años después"); encaja con
+  "historias sin resolver" (▲1.000%+).
 
 Captions TikTok (los sube el usuario; YouTube ya no se usa desde 2026-11-30):
 - #4: "Este hombre vendió la Torre Eiffel… y después estafó a Al Capone 🗼 #historias #historiareal #estafador #alcapone #torreeiffel"
@@ -58,6 +63,7 @@ Captions TikTok (los sube el usuario; YouTube ya no se usa desde 2026-11-30):
 - #7: "Eliot Ness no atrapó a Al Capone… lo hundió un cuaderno y un espía en su propio hotel 📒 #alcapone #historiareal #eliotness #historiasverdaderas #chicago"
 - #8: "Nueve excursionistas huyeron de su carpa sin botas… y la mejor explicación llegó gracias a Frozen ❄️ #historiassinresolver #pasodiatlov #misterio #historiasdeterror #historiareal"
 - #9: "El estafador más famoso del mundo… nos estafó a todos ✈️ #atrapamesipuedes #frankabagnale #historiareal #historiasverdaderas #dicaprio"
+- #10: "50 años después de la fuga de Alcatraz, la policía recibió esta carta ✉️ #historiassinresolver #alcatraz #fugadealcatraz #historiareal #misterio"
 
 Datos para publicar #3 (los sube el usuario a mano):
 - Título YouTube: "El jefe yakuza que cambió secretos por un hígado 🕵️ #shorts" · categoría 24 · público.
