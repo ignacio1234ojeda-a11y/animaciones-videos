@@ -165,7 +165,7 @@ WEAR = ("captainCap", "captainCoat", "spyglass", "hornHelmet", "ironHelmet", "ey
         "crown", "elderBeard", "cane", "stubble", "slouchHat", "trenchCoat", "fedora", "moustache", "glassesRound",
         "officerCap", "uniformTunic", "helmet", "longHair",
         "sunglasses", "slickHair", "suitTie", "monkRobe", "prayerBeads", "scrubCap", "cigar", "bowTie", "knitHat",
-        "pilotCap", "pilotJacket", "labCoat", "kepi", "workSmock", "beret", "sailorStripes")
+        "pilotCap", "pilotJacket", "labCoat", "kepi", "workSmock", "beret", "sailorStripes", "dressSkirt", "clocheHat")
 CALL_RE = re.compile(r"(\w+)\(([^()]*)\)")
 
 def _num(s):

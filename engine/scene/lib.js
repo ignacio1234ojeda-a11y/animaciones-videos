@@ -6226,3 +6226,171 @@ function beachScene(t, y = 1480) {
   for (let i = 0; i < 5; i++) { const a = -2.6 + i * 0.75 + Math.sin(t * 2 + i) * 0.05, cx = px + 60 + sw, cy = y - 560; s += `<path d="M${cx},${cy} Q${n(cx + Math.cos(a) * 120)},${n(cy + Math.sin(a) * 120 - 40)} ${n(cx + Math.cos(a) * 240)},${n(cy + Math.sin(a) * 240 + 40)} Q${n(cx + Math.cos(a) * 110)},${n(cy + Math.sin(a) * 110 + 10)} ${cx},${cy} Z" fill="#3fae4f" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`; }
   return s;
 }
+// ---- Historias Club #12 Anastasia / Anna Anderson (2026-12-05): bgs "canal" (Berlin canal at night), "office1927"; dressSkirt,
+// clocheHat (wear), portraitPhoto, familyPhoto, grenade, sampleJar, dnaGel, urn, digPit ----
+// BG "canal": a Berlin canal at night (1920s): starry navy sky, far rooftops with lit windows, a dark iron bridge (deck y 630-700,
+// a wide arch over the water), dark water y 900-1390 with ripples and lamp reflections, a cobbled quay in front (curb at y 1380;
+// stand guys with their feet at 1480-1720) with a lamp post. Light: the quay lamp (BG_LIGHT.canal = [790, 520]).
+BG4.canal = (t) => {
+  const r = rng(31);
+  let sky = `<rect width="${W}" height="${H}" fill="#0b1226"/><rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="1520" fill="#101a32"/><rect x="${BGX0}" y="560" width="${BGX1 - BGX0}" height="380" fill="#16223e"/>`;
+  for (let i = 0; i < 50; i++) sky += `<circle cx="${n(BGX0 + r() * (BGX1 - BGX0))}" cy="${n(-500 + r() * 900)}" r="${n(1.5 + r() * 2.2)}" fill="#dfe9ff" opacity="${n(0.3 + 0.45 * Math.abs(Math.sin(t * 1.1 + i)))}"/>`;
+  let far = '';
+  for (let x = BGX0; x < BGX1;) {
+    const bw = 150 + r() * 130, bh = 240 + r() * 300, top = 930 - bh, peak = top - 50 - r() * 30;
+    far += `<path d="M${n(x)},${n(top)} L${n(x + bw / 2)},${n(peak)} L${n(x + bw)},${n(top)} L${n(x + bw)},960 L${n(x)},960 Z" fill="${r() < 0.5 ? '#1a2440' : '#1e2a4a'}" stroke="#0e1428" stroke-width="4"/>`;
+    if (r() < 0.6) far += `<rect x="${n(x + bw * 0.68)}" y="${n(top - 66)}" width="22" height="56" fill="#141c34"/>`;
+    for (let wy = top + 40; wy < 880; wy += 70) for (let wx = x + 22; wx < x + bw - 30; wx += 52) {
+      const lit = r() < 0.3;
+      far += `<rect x="${n(wx)}" y="${n(wy)}" width="24" height="34" fill="${lit ? '#ffd27a' : '#26324f'}" opacity="${lit ? 0.85 : 1}"/>`;
+    }
+    x += bw + 8;
+  }
+  let br = `<path d="M${BGX0},630 L${BGX1},630 L${BGX1},980 L1320,980 Q1300,724 540,716 Q-220,724 -240,980 L${BGX0},980 Z" fill="#1e2638" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  br += `<path d="M${BGX0},600 L${BGX1},600" stroke="#2c3650" stroke-width="10"/>`;
+  for (let x = BGX0; x < BGX1; x += 38) br += `<rect x="${x}" y="600" width="9" height="30" fill="#2c3650"/>`;
+  for (let x = -300; x < 1400; x += 70) br += `<circle cx="${x}" cy="666" r="5" fill="#2c3650"/>`;
+  for (const lx of [180, 900]) br += `<rect x="${lx - 6}" y="500" width="12" height="130" fill="#2c3650"/>` + glowRings(lx, 494, 60, '#ffd27a', 3, 0.12) + `<circle cx="${lx}" cy="494" r="14" fill="#ffe7a8"/>`;
+  let wat = `<rect x="${BGX0}" y="900" width="${BGX1 - BGX0}" height="${H + 400 - 900}" fill="#0e1a2c"/>`;
+  for (let row = 0, y = 916; y < 1400; row++, y += 20 + row * 4) {
+    const len = 30 + row * 9, gap = 90 + row * 14, sh = ((t * (12 + row * 3)) % gap) - gap;
+    for (let xx = BGX0 + sh + (row % 2) * gap * 0.5; xx < BGX1; xx += gap) wat += `<path d="M${n(xx)},${n(y)} q${n(len / 2)},-${n(3 + row * 0.6)} ${n(len)},0" fill="none" stroke="#24385a" stroke-width="${n(2 + row * 0.35)}" stroke-linecap="round"/>`;
+  }
+  for (const [lx, a] of [[180, 0.35], [900, 0.35], [790, 0.5]]) for (let i = 0; i < 12; i++) {
+    const y = 910 + i * i * 3.4, w = 14 + i * 4, j = Math.sin(t * 2 + i * 1.7 + lx) * (6 + i * 1.5);
+    wat += `<rect x="${n(lx - w / 2 + j)}" y="${n(y)}" width="${n(w)}" height="${n(3 + i * 0.35)}" rx="2" fill="#ffd27a" opacity="${n(a - i * 0.022)}"/>`;
+  }
+  let q = `<rect x="${BGX0}" y="1380" width="${BGX1 - BGX0}" height="44" fill="#6e6a64" stroke="${INK}" stroke-width="6"/><rect x="${BGX0}" y="1424" width="${BGX1 - BGX0}" height="900" fill="#343a46"/>`;
+  for (let row = 0, y = 1452; y < 2200; row++, y += 40 + row * 4) for (let x = BGX0 + (row % 2) * 45; x < BGX1; x += 92) q += `<ellipse cx="${x}" cy="${y}" rx="${36 + row * 2}" ry="${12 + row}" fill="#3e4552" stroke="#2a2f3a" stroke-width="3"/>`;
+  q += `<path d="M120,1400 L120,1330 Q155,1308 190,1330 L190,1400 Z" fill="#2a2f38" stroke="${INK}" stroke-width="6"/><ellipse cx="790" cy="1620" rx="170" ry="34" fill="#ffd27a" opacity="0.2"/>` + lampPost(720, 1480, 1);
+  return [[0, sky], [0.3, far], [0.55, br], [0.9, wat], [1, q]];
+};
+BG_LIGHT.canal = [790, 520];
+// BG "office1927": the office1940 room with the wall calendar set to MAR 1927 (the detective's office)
+BG4.office1927 = (t) => {
+  const L = BG4.office1940(t), cal = wallCalendar(520, 400, 0.85);
+  return L.map(([p, s]) => [p, s.replace(cal, wallCalendar(520, 400, 0.85, 'MAR', '1927'))]);
+};
+BG_LIGHT.office1927 = BG_LIGHT.office1940;
+// dressSkirt(gx, gy, sc, col) 1920s skirt over the guy's hips (wear: draw it at the guy's x, y, sc; body = same colour = a dress)
+function dressSkirt(gx, gy, sc, col = '#5a4a6a') {
+  const dk = mixHex(col, '#000000', 0.25);
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-52,-108 Q0,-96 52,-108 L72,-34 Q0,-20 -72,-34 Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` +
+    `<path d="M-22,-100 L-30,-30 M22,-100 L30,-30" stroke="${dk}" stroke-width="5" fill="none"/></g>`;
+}
+// clocheHat(gx, gy, sc, col) 1920s bell-shaped women's hat pulled low, with a band and a pin (wear)
+function clocheHat(gx, gy, sc, col = '#4a3a5a') {
+  const dk = mixHex(col, '#000000', 0.3);
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-86,-316 Q-94,-412 -6,-414 Q82,-412 76,-316 Q-6,-300 -86,-316 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>` +
+    `<path d="M-84,-338 Q-6,-322 74,-338" stroke="${dk}" stroke-width="14" fill="none"/><circle cx="46" cy="-338" r="12" fill="#c9a24a" stroke="${INK}" stroke-width="4"/></g>`;
+}
+// portraitPhoto(x, y, sc, ang, o) sepia studio portrait of a young woman on a card mount, (x, y) = centre (~360x470*sc).
+// o: {hair, dress ('#f2efe6' = the white-dress princess photo), pearls, scarf (worker headscarf colour), scar 0..1 (marks on the
+// forehead), cap (caption under the photo), q 0..1 (big "?"), red 0..1 (red mount = the clue), fade 0..1 (fades to a ghost)}
+function portraitPhoto(x, y, sc = 1, ang = 3, o = {}) {
+  const hair = o.hair || '#4a3424', dress = o.dress || '#6a5a48', red = clamp(o.red || 0), fade = clamp(o.fade || 0);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})" opacity="${n(1 - fade * 0.85)}">`;
+  s += celShape({ x: -180, y: -235, w: 360, h: 470, rx: 8 }, mixHex('#efe6d0', '#d7263d', red), { sw: 7, k: 0.5 });
+  s += `<rect x="-150" y="-205" width="300" height="350" fill="#c9b48e"/><ellipse cx="0" cy="-50" rx="140" ry="160" fill="#dccaa6"/>`;
+  if (!o.scarf) s += `<path d="M-74,-60 Q-92,-172 0,-178 Q92,-172 74,-60 L82,44 L-82,44 Z" fill="${hair}"/>`;
+  s += `<path d="M-132,145 Q-128,40 -42,28 L42,28 Q128,40 132,145 Z" fill="${dress}" stroke="#4a3a2a" stroke-width="4"/>`;
+  s += `<rect x="-18" y="-12" width="36" height="46" fill="#d2ad86"/><ellipse cx="0" cy="-72" rx="56" ry="68" fill="#e2c09a" stroke="#4a3a2a" stroke-width="4"/>`;
+  if (o.scarf) s += `<path d="M-66,-70 Q-74,-160 0,-162 Q74,-160 66,-70 Q60,-120 0,-124 Q-60,-120 -66,-70 Z" fill="${o.scarf}" stroke="#4a3a2a" stroke-width="4"/><path d="M-66,-70 L-80,20 L-40,10 Z M66,-70 L80,20 L40,10 Z" fill="${o.scarf}" stroke="#4a3a2a" stroke-width="4"/>`;
+  else s += `<path d="M-60,-92 Q-52,-152 0,-144 Q52,-152 60,-92 Q30,-126 0,-120 Q-30,-126 -60,-92 Z" fill="${hair}"/>`;
+  s += `<ellipse cx="-20" cy="-76" rx="6" ry="8" fill="#3a2a20"/><ellipse cx="20" cy="-76" rx="6" ry="8" fill="#3a2a20"/><path d="M-32,-94 q12,-6 24,0 M8,-94 q12,-6 24,0" stroke="#4a3a2a" stroke-width="4" fill="none"/>` +
+    `<path d="M-3,-62 q4,8 -2,12" stroke="#a8805a" stroke-width="3" fill="none"/><path d="M-14,-36 q14,7 28,0" stroke="#8a5a4a" stroke-width="4" fill="none"/>`;
+  if (o.pearls) for (let i = 0; i < 9; i++) { const a = Math.PI * (0.15 + 0.7 * i / 8); s += `<circle cx="${n(-Math.cos(a) * 46)}" cy="${n(32 + Math.sin(a) * 22)}" r="6" fill="#f8f4ea" stroke="#8a7a5a" stroke-width="2"/>`; }
+  if (o.scar > 0) s += `<g opacity="${n(clamp(o.scar))}"><path d="M14,-122 l30,12 M22,-130 l-5,18 M32,-126 l-5,18 M-40,-104 l-16,20" stroke="#7a3a2e" stroke-width="4" stroke-linecap="round"/></g>`;
+  s += `<rect x="-150" y="-205" width="300" height="350" fill="#e8d4a8" opacity="0.2"/>`;
+  if (o.cap) s += `<text x="0" y="200" text-anchor="middle" font-family="DejaVu Serif, serif" font-style="italic" font-size="34" fill="${red > 0.5 ? '#f2efe6' : '#3a2f25'}">${o.cap}</text>`;
+  if (o.q > 0) s += `<text x="0" y="-10" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="${n(230 * clamp(o.q))}" fill="#2a2420" opacity="0.82">?</text>`;
+  return s + `</g>`;
+}
+// familyPhoto(x, y, sc, ang, o) sepia group portrait of a family of seven (father with beard, mother, four daughters in white,
+// a small boy in a sailor suit), (x, y) = centre (~600x440*sc). o: {cap, fade 0..1 (all fade to ghosts), ring (index 0..6 of a
+// figure to circle: 0 father, 1 mother, 2-5 daughters, 6 boy), ringCol, gone (index of a figure that is cut out / blank)}
+function familyPhoto(x, y, sc = 1, ang = -3, o = {}) {
+  const fade = clamp(o.fade || 0);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ x: -300, y: -220, w: 600, h: 440, rx: 8 }, '#efe6d0', { sw: 7, k: 0.5 });
+  s += `<rect x="-270" y="-192" width="540" height="330" fill="#c9b48e"/><rect x="-270" y="70" width="540" height="68" fill="#b39c74"/>`;
+  const F = [[-80, -60, 1.15, '#4a4a40', '#4a3424', 1], [80, -60, 1.1, '#e8dcc0', '#6a4a30', 0], [-215, 0, 0.9, '#f2efe6', '#7a5a3a', 0], [-140, 10, 0.86, '#f2efe6', '#6a4a30', 0],
+    [140, 10, 0.86, '#f2efe6', '#8a6a44', 0], [215, 0, 0.88, '#f2efe6', '#7a5a3a', 0], [0, 40, 0.72, '#e8eef2', '#6a4a30', 0]];
+  F.forEach(([fx, fy, k, col, hc, beard], i) => {
+    const g = `<g transform="translate(${fx} ${fy}) scale(${k})" opacity="${n(1 - fade * 0.8)}">` +
+      `<path d="M-46,${n(130 / k)} L-44,10 Q0,-6 44,10 L46,${n(130 / k)} Z" fill="${col}" stroke="#4a3a2a" stroke-width="4"/>` +
+      (i >= 2 && i <= 5 ? `<path d="M-30,-34 Q-36,30 -26,40 L26,40 Q36,30 30,-34 Z" fill="${hc}"/>` : '') +
+      `<circle cx="0" cy="-30" r="28" fill="#e2c09a" stroke="#4a3a2a" stroke-width="4"/><path d="M-28,-36 Q-26,-66 0,-64 Q26,-66 28,-36 Q12,-52 0,-50 Q-12,-52 -28,-36 Z" fill="${hc}"/>` +
+      (beard ? `<path d="M-22,-24 Q-20,6 0,8 Q20,6 22,-24 Q0,-14 -22,-24 Z" fill="${hc}"/>` : `<path d="M-8,-18 q8,4 16,0" stroke="#8a5a4a" stroke-width="3" fill="none"/>`) +
+      (i === 6 ? `<path d="M-30,16 L0,34 L30,16" stroke="#3e5a7a" stroke-width="6" fill="none"/>` : '') + `</g>`;
+    if (o.gone === i) s += `<g transform="translate(${fx} ${fy}) scale(${k})"><path d="M-40,128 L-40,-60 Q0,-80 40,-60 L40,128 Z" fill="#e6d8b8" stroke="#8a7a5a" stroke-width="4" stroke-dasharray="12 8"/></g>`;
+    else s += g;
+    if (o.ring === i) s += `<ellipse cx="${fx}" cy="${n(fy - 10)}" rx="${n(48 * k)}" ry="${n(84 * k)}" fill="none" stroke="${o.ringCol || '#f2efe6'}" stroke-width="7" stroke-dasharray="16 9"/>`;
+  });
+  s += `<rect x="-270" y="-192" width="540" height="330" fill="#e8d4a8" opacity="0.2"/>`;
+  if (o.cap) s += `<text x="0" y="186" text-anchor="middle" font-family="DejaVu Serif, serif" font-style="italic" font-size="36" fill="#3a2f25">${o.cap}</text>`;
+  return s + `</g>`;
+}
+// grenade(x, y, sc, ang) WWI stick grenade (metal head, wooden handle), (x, y) = centre of the head
+function grenade(x, y, sc = 1, ang = 0) {
+  return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">` + celShape({ x: -16, y: 30, w: 32, h: 160, rx: 8 }, '#a8784a', { sw: 6 }) +
+    celShape({ x: -42, y: -44, w: 84, h: 84, rx: 14 }, '#5d6352', { sw: 6 }) + `<rect x="-42" y="-14" width="84" height="12" fill="#4a5044"/><circle cx="0" cy="196" r="10" fill="#c9a24a" stroke="${INK}" stroke-width="4"/></g>`;
+}
+// sampleJar(x, y, sc, o) hospital specimen jar with a typed label, (x, y) = bottom centre (~200x290*sc).
+// o: {label ('MUESTRA'), sub ('1979'), red 0..1 (the label turns red = the clue)}
+function sampleJar(x, y, sc = 1, o = {}) {
+  const red = clamp(o.red || 0), txt = red > 0.5 ? '#f2efe6' : '#2a2420', mono = 'DejaVu Sans Mono, monospace';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-80" y="-176" width="160" height="166" rx="18" fill="#e9e2b8" opacity="0.6"/><path d="M-30,-60 Q-42,-104 -6,-108 Q30,-114 34,-80 Q40,-46 4,-44 Q-24,-42 -30,-60 Z" fill="#d8b0a0" stroke="#8a6a5a" stroke-width="4"/>`;
+  s += `<rect x="-92" y="-250" width="184" height="250" rx="26" fill="#cfe3ef" fill-opacity="0.35" stroke="${INK}" stroke-width="7"/><path d="M-68,-232 L-68,-30" stroke="#fff" stroke-opacity="0.5" stroke-width="10" stroke-linecap="round"/>`;
+  s += `<rect x="-102" y="-292" width="204" height="48" rx="10" fill="#4a5058" stroke="${INK}" stroke-width="7"/>`;
+  s += `<rect x="-76" y="-232" width="152" height="64" rx="6" fill="${mixHex('#f2efe6', '#d7263d', red)}" stroke="${INK}" stroke-width="5"/>`;
+  s += `<text x="0" y="-206" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="24" fill="${txt}">${o.label || 'MUESTRA'}</text><text x="0" y="-178" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="22" fill="${txt}">${o.sub || '1979'}</text>`;
+  return s + `</g>`;
+}
+// dnaGel(x, y, sc, o) DNA comparison card: three lanes of glowing bands with a name under each, (x, y) = centre (~640x800*sc).
+// The base lane (o.base, default 1 = the middle one) is compared with lane o.cmp: o.p 0..1 grows connector lines band by band;
+// o.match = 1 -> straight red connectors + red frames on both lanes; else dashed grey lines + o.no 0..1 big X on the compared lane.
+// o: {lanes: ['ROMÁNOV', 'ANNA', 'FRANZISKA'], same: [1, 2] (lanes with identical bands), head}
+function dnaGel(x, y, sc = 1, o = {}) {
+  const lanes = o.lanes || ['ROMÁNOV', 'ANNA', 'FRANZISKA'], same = o.same || [1, 2], base = o.base === undefined ? 1 : o.base, p = clamp(o.p || 0), lw = 120, gap = 50;
+  const lx = (li) => -280 + gap + li * (lw + gap) + lw / 2, mono = 'DejaVu Sans Mono, monospace';
+  const bandsOf = (li) => { const r = rng(same.includes(li) ? 101 : 202 + li), b = []; for (let i = 0; i < 8; i++) b.push(-268 + i * 64 + r() * 30); return b; };
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += celShape({ x: -320, y: -400, w: 640, h: 800, rx: 18 }, '#1c2a3a', { sw: 8, k: 0.4 });
+  s += `<text x="0" y="-336" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="40" fill="#cfe3ef">${o.head || 'ADN · 1994'}</text>`;
+  lanes.forEach((nm, li) => {
+    const cx = lx(li);
+    s += `<rect x="${n(cx - lw / 2)}" y="-300" width="${lw}" height="580" rx="8" fill="#0f1a26" stroke="#3a5068" stroke-width="4"/>`;
+    for (const by of bandsOf(li)) s += `<rect x="${n(cx - lw / 2 + 14)}" y="${n(by)}" width="${lw - 28}" height="16" rx="6" fill="#9fe8ff" opacity="0.88"/>`;
+    s += `<text x="${n(cx)}" y="330" text-anchor="middle" font-family="${mono}" font-weight="700" font-size="25" fill="#f2efe6">${nm}</text>`;
+  });
+  const c = o.cmp;
+  if (c !== undefined && p > 0) {
+    const A = bandsOf(base), B = bandsOf(c), dir = c > base ? 1 : -1, x0 = lx(base) + dir * (lw / 2 - 8), x1 = lx(c) - dir * (lw / 2 - 8);
+    for (let i = 0; i < A.length; i++) {
+      const u = clamp(p * A.length - i); if (u <= 0) break;
+      const y0 = A[i] + 8, y1 = B[i] + 8;
+      s += `<path d="M${n(x0)},${n(y0)} L${n(x0 + (x1 - x0) * u)},${n(y0 + (y1 - y0) * u)}" stroke="${o.match ? '#d7263d' : '#c8d2dc'}" stroke-width="${o.match ? 8 : 5}" ${o.match ? '' : 'stroke-dasharray="9 7"'} stroke-linecap="round"/>`;
+    }
+    if (o.match && p >= 1) for (const li of [base, c]) s += `<rect x="${n(lx(li) - lw / 2 - 10)}" y="-312" width="${lw + 20}" height="604" rx="14" fill="none" stroke="#d7263d" stroke-width="10"/>`;
+  }
+  if (o.no > 0 && c !== undefined) { const cx = lx(c), k = clamp(o.no); s += `<g opacity="${n(k)}"><path d="M${cx - 80},-160 L${cx + 80},120 M${cx + 80},-160 L${cx - 80},120" stroke="#f2efe6" stroke-width="22" stroke-linecap="round"/></g>`; }
+  return s + `</g>`;
+}
+// urn(x, y, sc) plain funeral urn with a lid, (x, y) = bottom centre (~200x300*sc)
+function urn(x, y, sc = 1) {
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">` + celShape({ d: 'M-56,0 L-66,-30 Q-112,-120 -70,-200 L-46,-222 L46,-222 L70,-200 Q112,-120 66,-30 L56,0 Z', size: 100 }, '#5a5a6a', { sw: 7 }) +
+    `<rect x="-60" y="-250" width="120" height="32" rx="8" fill="#4a4a58" stroke="${INK}" stroke-width="6"/><circle cx="0" cy="-262" r="16" fill="#4a4a58" stroke="${INK}" stroke-width="6"/>` +
+    `<path d="M-90,-130 Q0,-112 90,-130" stroke="#c9a24a" stroke-width="10" fill="none"/></g>`;
+}
+// digPit(x, y, sc, o) excavation in the woods: dark pit with a mound of earth, stakes and a string line, (x, y) = pit centre
+// (~700x260*sc). o: {box 0..1 (a small wooden case rises from the pit)}
+function digPit(x, y, sc = 1, o = {}) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-380,40 Q-420,-60 -300,-80 Q-200,-110 -140,-50 Z" fill="#4a3626" stroke="${INK}" stroke-width="6"/>`;
+  s += `<ellipse cx="60" cy="0" rx="260" ry="80" fill="#5a4230" stroke="${INK}" stroke-width="7"/><ellipse cx="60" cy="10" rx="220" ry="58" fill="#1a120c"/>`;
+  if (o.box > 0) { const b = clamp(o.box); s += `<g transform="translate(60 ${n(30 - 70 * b)})">` + celShape({ x: -70, y: -50, w: 140, h: 70, rx: 6 }, '#8a6a44', { sw: 6 }) + `</g>`; }
+  for (const [sx, sy] of [[-210, -20], [330, -20], [-150, 70], [270, 70]]) s += `<path d="M${sx},${sy} L${sx},${sy - 110}" stroke="#a8784a" stroke-width="10" stroke-linecap="round"/>`;
+  s += `<path d="M-210,-110 L330,-110 M-150,-20 L270,-20" stroke="#f2efe6" stroke-width="3" opacity="0.8"/>`;
+  return s + `</g>`;
+}

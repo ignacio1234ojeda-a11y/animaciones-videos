@@ -302,4 +302,9 @@ aftermath: faked death, found years later · loop back to the hook.
   beret, sailorStripes (wear, in WEAR). Improvement: the T.cut resolver in the spec also takes `T.cut[Pero#3]` (n-th shot with the same anchor word). Lessons: Gemini
   read the style prompt aloud again (16 s, after "meses.", a line with no "…") -> vo_fix --cut; and when Gemini changes a word ("les" for "le") the aligner can
   collapse the whole line to ~0 s (vo_fix reports it as EXTRA SPEECH): patch that line's word times in vo/take1.orig.json from the speech segments BEFORE --cut/--squeeze.
+- 2026-12-05 video #12 Anna Anderson / Anastasia (111 s, 45 shots, TikTok only): new lib.js pieces bg "canal" (Berlin canal at night: bridge, water,
+  cobbled quay + lamp, light 790,520), bg "office1927", dressSkirt + clocheHat (women's wear, in WEAR), portraitPhoto (sepia portrait: pearls/scarf/scar/q/fade/red),
+  familyPhoto (family of 7, ring/fade/gone), grenade, sampleJar (red label = clue), dnaGel (DNA lanes: cmp/p/no X/match red), urn, digPit. A crown drawn at
+  (x, y - 392*sc, 0.85*sc) with at= pops onto a guy's head. Lesson: Gemini read the style prompt aloud AGAIN and then repeated the line before it; find exact cut
+  points with a 50 ms RMS scan of vo/take1.orig.wav (speech > -35 dB, silence < -60 dB) and cut from mid-silence to mid-silence.
 - Improve one thing per video; note each improvement here in one line.
