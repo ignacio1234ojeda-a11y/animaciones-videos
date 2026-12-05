@@ -6525,3 +6525,43 @@ BG4.office1916 = (t) => {
   return L.map(([p, s]) => [p, s.replace(cal, wallCalendar(520, 400, 0.85, 'DIC', '1916'))]);
 };
 BG_LIGHT.office1916 = BG_LIGHT.office1940;
+// ---- 2026-12-05 evening (sleepwalker myth) ----
+// nightcap(gx, gy, sc, col, t) floppy striped sleeping cap with a pompom, worn at a guy's own (x, y, sc)
+function nightcap(gx, gy, sc, col = '#5b7fd1', t = 0) {
+  const sw = 6 * Math.sin(t * 2.2);
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  s += `<path d="M-84,-372 Q-80,-470 10,-480 Q110,-478 150,${n(-410 + sw)} Q170,${n(-360 + sw)} 186,${n(-330 + sw)} Q120,-380 86,-376 Z" fill="${col}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<path d="M-40,-462 Q-30,-420 -20,-378 M30,-476 Q40,-430 40,-380 M100,-456 Q100,-420 80,-382" fill="none" stroke="#fff" stroke-width="10" opacity="0.55" stroke-linecap="round"/>`;
+  s += `<path d="M-92,-380 Q0,-396 94,-378 L96,-352 Q0,-368 -94,-352 Z" fill="#fbfbf7" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += celShape({ cx: 190, cy: -324 + sw, r: 26 }, '#fbfbf7', { sw: 6 });
+  return s + `</g>`;
+}
+// zzz(x, y, sc, t) three Z letters drifting up and fading (sleep)
+function zzz(x, y, sc = 1, t = 0, col = '#bfe0ff') {
+  let s = '';
+  for (let i = 0; i < 3; i++) {
+    const p = ((t * 0.55 + i / 3) % 1), sz = (40 + 26 * i) * sc;
+    s += `<text x="${n(x + p * 110 * sc + i * 30 * sc)}" y="${n(y - p * 220 * sc)}" font-family="Bangers, Impact, sans-serif" font-size="${n(sz)}" fill="${col}" stroke="${INK}" stroke-width="${n(5 * sc)}" paint-order="stroke" opacity="${n(Math.min(1, (1 - p) * 2.2))}">Z</text>`;
+  }
+  return s;
+}
+// staircase(x, y, sc, steps, dir) wooden stairs going DOWN from the top landing at (x, y); dir 1 = down to the right
+function staircase(x, y, sc = 1, steps = 6, dir = 1) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc * dir)} ${n(sc)})">`;
+  for (let i = 0; i < steps; i++) {
+    s += celShape({ x: i * 90, y: i * 70, w: (steps - i) * 90 + 60, h: 70, rx: 4 }, i % 2 ? '#a8693b' : '#b97a48', { sw: 6 });
+  }
+  s += `<path d="M-10,-200 L${steps * 90},${steps * 70 - 200}" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M-10,-200 L${steps * 90},${steps * 70 - 200}" stroke="#7a4a26" stroke-width="8" stroke-linecap="round"/>`;
+  for (let i = 0; i <= steps; i += 2) s += `<path d="M${i * 90 + 20},${i * 70 - 186} L${i * 90 + 20},${i * 70}" stroke="${INK}" stroke-width="8"/>`;
+  return s + `</g>`;
+}
+// stovetop(x, y, sc, t, on) little kitchen stove with a pan, burner flames when on (x, y) = floor centre, ~360*sc wide
+function stovetop(x, y, sc = 1, t = 0, on = 1) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += celShape({ x: -180, y: -360, w: 360, h: 360, rx: 14 }, '#e8e6df', { sw: 7 });
+  s += `<rect x="-130" y="-250" width="260" height="170" rx="10" fill="#3a3f48" stroke="${INK}" stroke-width="6"/>`;
+  s += `<circle cx="-110" cy="-320" r="14" fill="#555" stroke="${INK}" stroke-width="4"/><circle cx="110" cy="-320" r="14" fill="#555" stroke="${INK}" stroke-width="4"/>`;
+  if (on) s += flame(-40, -362, 0.7, t, 1) + flame(30, -362, 0.6, t, 2.5);
+  s += `<path d="M-120,-378 L80,-378 L66,-430 L-106,-430 Z" fill="#555c66" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M80,-410 L200,-418" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
