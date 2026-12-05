@@ -307,4 +307,8 @@ aftermath: faked death, found years later · loop back to the hook.
   familyPhoto (family of 7, ring/fade/gone), grenade, sampleJar (red label = clue), dnaGel (DNA lanes: cmp/p/no X/match red), urn, digPit. A crown drawn at
   (x, y - 392*sc, 0.85*sc) with at= pops onto a guy's head. Lesson: Gemini read the style prompt aloud AGAIN and then repeated the line before it; find exact cut
   points with a 50 ms RMS scan of vo/take1.orig.wav (speech > -35 dB, silence < -60 dB) and cut from mid-silence to mid-silence.
+- 2026-12-05 video #13 Mata Hari (109 s, 44 shots, TikTok only): new lib.js pieces headJewel (dancer headdress, wear, in WEAR), glassCase (museum bell jar, cloth 0..1 = exhibit/empty),
+  bgs "theatre" (operaStage red curtains, spotlight 540,140) and "office1916". Improvement: office(..., top=[...]) draws desk props AFTER desk1940 (cash, telegram, typewriter
+  placed before the desk were hidden) and blackout(word, offset) = black frame + one white flash for an off-screen death. Lesson: vo_fix flags "1917." as EXTRA SPEECH when
+  the aligner gives the year too little time (the gap is just "...diecisiete"): extend that word's end in vo/take1(.orig).json instead of cutting.
 - Improve one thing per video; note each improvement here in one line.

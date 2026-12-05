@@ -6489,3 +6489,39 @@ function hueHex(h, s = 0.72, l = 0.55) {
   const f = (k) => { const a = s * Math.min(l, 1 - l), kk = (k + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(kk - 3, 9 - kk, 1)))).toString(16).padStart(2, '0'); };
   return '#' + f(0) + f(8) + f(4);
 }
+
+// ---- Historias Club #13 Mata Hari (2026-12-05): headJewel (wear), glassCase, bgs "theatre" (red-curtain stage, spotlight 540,140) and "office1916" ----
+// headJewel(gx, gy, sc, col, gem) dancer's gold headdress: band over the forehead, small fan, a jewel and two hanging drops
+// (wear: draw it at the guy's own x, y, sc; registered in make.py WEAR)
+function headJewel(gx, gy, sc, col = '#c9a24a', gem = '#2fb3a6') {
+  const dk = mixHex(col, '#000000', 0.3);
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  s += `<path d="M-84,-352 Q-4,-376 78,-352" stroke="${INK}" stroke-width="22" fill="none" stroke-linecap="round"/><path d="M-84,-352 Q-4,-376 78,-352" stroke="${col}" stroke-width="12" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M-30,-372 L-4,-436 L22,-372 Z" fill="${col}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M-4,-426 L-4,-380" stroke="${dk}" stroke-width="4"/>`;
+  s += `<ellipse cx="-4" cy="-370" rx="16" ry="19" fill="${gem}" stroke="${INK}" stroke-width="5"/><ellipse cx="-9" cy="-377" rx="5" ry="6" fill="#ffffff" opacity="0.7"/>`;
+  for (const x of [-54, 44]) s += `<path d="M${x},-350 l0,18" stroke="${dk}" stroke-width="4"/><circle cx="${x}" cy="-326" r="7" fill="${col}" stroke="${INK}" stroke-width="3"/>`;
+  return s + `</g>`;
+}
+// glassCase(x, y, sc, o) museum glass bell on a wooden pedestal, (x, y) = pedestal foot (~300x620*sc).
+// o: {cloth 0..1 (a cloth-covered exhibit inside; fade it to 0 = the case is empty), tag (label on the pedestal)}
+function glassCase(x, y, sc = 1, o = {}) {
+  const cl = clamp(o.cloth === undefined ? 1 : o.cloth);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += celShape({ x: -120, y: -300, w: 240, h: 300, rx: 6 }, '#6b4a2e', { sw: 7 });
+  s += celShape({ x: -150, y: -334, w: 300, h: 40, rx: 6 }, '#7a5538', { sw: 7 });
+  s += `<rect x="-92" y="-236" width="184" height="70" fill="#efe6d0" stroke="${INK}" stroke-width="4"/><text x="0" y="-190" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="30" fill="#2a2420">${o.tag || 'N.º 1917'}</text>`;
+  if (cl > 0) s += `<g opacity="${n(cl)}"><path d="M-92,-334 Q-98,-472 0,-482 Q98,-472 92,-334 Z" fill="#6a5a6a" stroke="${INK}" stroke-width="5"/><path d="M-50,-342 Q-40,-430 0,-452 M30,-342 Q36,-410 52,-422" stroke="#4a3e4a" stroke-width="5" fill="none"/></g>`;
+  s += `<path d="M-130,-334 L-130,-500 Q-130,-610 0,-616 Q130,-610 130,-500 L130,-334 Z" fill="#cfe6ff" fill-opacity="0.16" stroke="#e8f3ff" stroke-width="6" stroke-opacity="0.8"/>`;
+  s += `<path d="M-102,-362 L-102,-500 Q-100,-568 -42,-590" stroke="#ffffff" stroke-width="10" stroke-opacity="0.45" fill="none" stroke-linecap="round"/>`;
+  s += `<ellipse cx="0" cy="-618" rx="22" ry="12" fill="#c9a24a" stroke="${INK}" stroke-width="4"/>`;
+  return s + `</g>`;
+}
+// BG "theatre": the operaStage (red curtains, wooden stage, floor line y 1480) on a dark house; light it with a spotlight from (540, 140)
+BG4.theatre = (t) => [[0, `<rect x="${BGX0}" y="-600" width="${BGX1 - BGX0}" height="3200" fill="#140c16"/>`], [1, operaStage(t, 1)]];
+BG_LIGHT.theatre = [540, 140];
+// BG "office1916": the office1940 room with the wall calendar set to DIC 1916
+BG4.office1916 = (t) => {
+  const L = BG4.office1940(t), cal = wallCalendar(520, 400, 0.85);
+  return L.map(([p, s]) => [p, s.replace(cal, wallCalendar(520, 400, 0.85, 'DIC', '1916'))]);
+};
+BG_LIGHT.office1916 = BG_LIGHT.office1940;
