@@ -6394,3 +6394,98 @@ function digPit(x, y, sc = 1, o = {}) {
   s += `<path d="M-210,-110 L330,-110 M-150,-20 L270,-20" stroke="#f2efe6" stroke-width="3" opacity="0.8"/>`;
   return s + `</g>`;
 }
+// chameleon(x,y,sc,t,o) cartoon chameleon gripping a branch, (x,y) = feet (branch top), faces right (flip = left), ~620*sc wide,
+// head top ~y-260*sc, eye ~(x+235*sc, y-165*sc). o: {col body colour, col2 stripe colour, mood:'happy'|'mad'|'sad'|'smug'|'surprised',
+// flip, puff 0..1 (inflates + lifts for a display), look (pupil angle rad; default wanders), wink 0..1, curl 0..1 tail wag, ring 0..1 gold mood ring}
+function chameleon(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const col = o.col || '#5fbf4a', col2 = o.col2 || mixHex(col, '#fff6a0', 0.45), mood = o.mood || 'happy', puff = o.puff || 0;
+  const dk = mixHex(col, '#1c1c1e', 0.35), br = Math.sin(t * 2.2) * 0.015;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n((o.flip ? -1 : 1) * sc)} ${n(sc)})">`;
+  // tail spiral
+  const w = Math.sin(t * 1.8) * 10 * (o.curl === undefined ? 1 : o.curl);
+  const tail = `M-180,-70 C-255,-62 ${n(-300 + w)},-15 ${n(-292 + w)},38 C${n(-282 + w)},92 -222,96 -214,52 C-208,22 -242,14 -250,40`;
+  s += `<path d="${tail}" fill="none" stroke="${INK}" stroke-width="40" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${col}" stroke-width="26" stroke-linecap="round"/>`;
+  // back legs
+  const leg = (x0, y0, x1, y1) => `<path d="M${x0},${y0} Q${n((x0 + x1) / 2 - 20)},${n((y0 + y1) / 2 + 10)} ${x1},${y1}" fill="none" stroke="${INK}" stroke-width="34" stroke-linecap="round"/><path d="M${x0},${y0} Q${n((x0 + x1) / 2 - 20)},${n((y0 + y1) / 2 + 10)} ${x1},${y1}" fill="none" stroke="${dk}" stroke-width="20" stroke-linecap="round"/>` +
+    `<ellipse cx="${x1 - 14}" cy="${y1 + 4}" rx="16" ry="12" fill="${dk}" stroke="${INK}" stroke-width="5"/><ellipse cx="${x1 + 16}" cy="${y1 + 4}" rx="16" ry="12" fill="${dk}" stroke="${INK}" stroke-width="5"/>`;
+  s += leg(-90, -50, -70, -6) + leg(130, -50, 150, -6);
+  // body
+  s += `<g transform="translate(0 ${n(-40 * puff)}) scale(1 ${n(1 + 0.16 * puff + br)})">`;
+  s += celShape({ d: 'M-192,-70 C-182,-172 -82,-222 8,-217 C92,-214 152,-182 172,-122 C178,-70 122,-30 42,-28 C-60,-24 -172,-20 -192,-70 Z', size: 110 }, col, { sw: 8 });
+  for (const [a, b] of [[-120, -195], [-50, -212], [20, -212], [88, -196]]) s += `<path d="M${a},${b + 8} Q${a + 10},-120 ${a + 4},-38" fill="none" stroke="${col2}" stroke-width="16" stroke-linecap="round" opacity="0.85"/>`;
+  s += `<path d="M-168,-62 C-80,-52 40,-50 150,-92" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round" opacity="0.55"/>`;
+  for (let i = 0; i < 9; i++) s += `<path d="M${-150 + i * 34},${n(-196 - Math.sin(i / 8 * Math.PI) * 26)} l12,-22 l12,22" fill="${dk}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  if (o.ring) { const r = o.ring; s += `<ellipse cx="-10" cy="-120" rx="${n(26 * r)}" ry="${n(104 * r)}" fill="none" stroke="${INK}" stroke-width="30"/><ellipse cx="-10" cy="-120" rx="${n(26 * r)}" ry="${n(104 * r)}" fill="none" stroke="#ffcf3a" stroke-width="18"/><circle cx="-10" cy="${n(-226 * r - 120 * (1 - r))}" r="${n(30 * r)}" fill="${mixHex('#ff4fa0', '#4fd0ff', (Math.sin(t * 3) + 1) / 2)}" stroke="${INK}" stroke-width="6"/>`; }
+  s += `</g>`;
+  // front legs
+  s += leg(-40, -40, -20, -4) + leg(90, -44, 110, -4);
+  // head + casque
+  s += `<g transform="translate(0 ${n(-30 * puff)})">`;
+  s += celShape({ d: 'M138,-168 C150,-262 228,-282 262,-228 C300,-178 334,-128 312,-96 C286,-66 196,-62 146,-92 C130,-110 128,-140 138,-168 Z', size: 80 }, col, { sw: 8 });
+  s += `<path d="M150,-190 C170,-246 220,-262 250,-232" fill="none" stroke="${col2}" stroke-width="12" stroke-linecap="round"/>`;
+  // mouth
+  const m = mood === 'mad' || mood === 'sad' ? 'M312,-98 Q262,-112 196,-88' : mood === 'surprised' ? '' : 'M312,-98 Q260,-70 196,-92';
+  if (m) s += `<path d="${m}" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>`;
+  else s += `<ellipse cx="292" cy="-96" rx="16" ry="20" fill="#7a2030" stroke="${INK}" stroke-width="5"/>`;
+  if (mood === 'smug') s += `<path d="M196,-92 q-12,-4 -14,-16" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  // turret eye
+  const ex = 228, ey = -168, la = o.look === undefined ? Math.sin(t * 1.3) * 1.6 + Math.sin(t * 3.1) * 0.6 : o.look;
+  s += celShape({ cx: ex, cy: ey, r: 40 }, col, { sw: 7 });
+  for (let i = 0; i < 3; i++) s += `<circle cx="${ex}" cy="${ey}" r="${28 - i * 8}" fill="none" stroke="${dk}" stroke-width="3" opacity="0.6"/>`;
+  const wink = o.wink || 0, px = ex + Math.cos(la) * 15, py = ey + Math.sin(la) * 15;
+  if (wink > 0.5) s += `<path d="M${ex - 24},${ey + 2} Q${ex},${ey + 16} ${ex + 24},${ey + 2}" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+  else s += `<circle cx="${n(px)}" cy="${n(py)}" r="${mood === 'surprised' ? 17 : 13}" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="${n(px + Math.cos(la) * 3)}" cy="${n(py + Math.sin(la) * 3)}" r="8" fill="${INK}"/><circle cx="${n(px - 3)}" cy="${n(py - 4)}" r="3" fill="#fff"/>`;
+  if (mood === 'mad') s += `<path d="M${ex - 40},${ey - 50} L${ex + 30},${ey - 30}" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>`;
+  if (mood === 'sad') s += `<path d="M${ex - 30},${ey - 30} L${ex + 34},${ey - 50}" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>`;
+  s += `</g>`;
+  return s + `</g>`;
+}
+// mossyBranch(x0,y0,x1,y1,sc,t) thick jungle branch between two points with bark lines and swaying leaves; the top surface sits ~24*sc above the line
+function mossyBranch(x0, y0, x1, y1, sc = 1, t = 0) {
+  const d = `M${n(x0)},${n(y0)} Q${n((x0 + x1) / 2)},${n((y0 + y1) / 2 + 30 * sc)} ${n(x1)},${n(y1)}`;
+  let s = `<path d="${d}" stroke="${INK}" stroke-width="${n(64 * sc)}" stroke-linecap="round" fill="none"/><path d="${d}" stroke="#8a5a2b" stroke-width="${n(48 * sc)}" stroke-linecap="round" fill="none"/>`;
+  s += `<path d="${d}" stroke="#a8743f" stroke-width="${n(12 * sc)}" stroke-linecap="round" fill="none" transform="translate(0 ${n(-12 * sc)})"/>`;
+  for (let i = 1; i < 6; i++) {
+    const u = i / 6, bx = x0 + (x1 - x0) * u, by = y0 + (y1 - y0) * u + Math.sin(u * Math.PI) * 15 * sc, sw = Math.sin(t * 2 + i) * 8;
+    s += `<g transform="translate(${n(bx)} ${n(by + 18 * sc)}) rotate(${n((i % 2 ? 30 : 150) + sw)}) scale(${n(sc)})"><path d="M0,0 C30,-30 90,-30 120,0 C90,30 30,30 0,0 Z" fill="#4fa43c" stroke="${INK}" stroke-width="6"/><path d="M6,0 L110,0" stroke="#2f7a28" stroke-width="4"/></g>`;
+  }
+  return s;
+}
+// jungleLeaves(t,seed,cnt) big framing leaves hanging from the top corners + side edges (draw on top of a bg)
+function jungleLeaves(t = 0, seed = 5, cnt = 7) {
+  const r = rng(seed);
+  let s = '';
+  for (let i = 0; i < cnt; i++) {
+    const left = i % 2 === 0, x = left ? -20 + r() * 80 : 1100 - r() * 80, y = 80 + r() * 1300, L = 220 + r() * 160, a = (left ? 10 : 170) + (r() - 0.5) * 60 + Math.sin(t * 1.5 + i) * 5;
+    const c = ['#3f8f34', '#4fa43c', '#2f7a28'][i % 3];
+    s += `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(a)})"><path d="M0,0 C${n(L * 0.3)},${n(-L * 0.35)} ${n(L * 0.8)},${n(-L * 0.3)} ${n(L)},0 C${n(L * 0.8)},${n(L * 0.3)} ${n(L * 0.3)},${n(L * 0.35)} 0,0 Z" fill="${c}" stroke="${INK}" stroke-width="7"/><path d="M8,0 L${n(L * 0.92)},0" stroke="#1f5a1c" stroke-width="5"/></g>`;
+  }
+  return s;
+}
+// crystalLattice(x,y,sc,t,{gap 0..1, label}) skin cross-section window with a grid of tiny crystals; gap 0 = packed (reflects blue),
+// gap 1 = spread (reflects orange/red); white light ray comes in top-left, coloured ray bounces out top-right. (x,y) = centre, ~760x520*sc
+function crystalLattice(x, y, sc = 1, t = 0, o = {}) {
+  const g = clamp(o.gap || 0), sp = 46 + 34 * g, out = mixHex('#3f8cff', '#ff6a1f', g);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-380" y="-200" width="760" height="420" rx="30" fill="#ffe6b0" stroke="${INK}" stroke-width="9"/>`;
+  s += `<rect x="-380" y="-200" width="760" height="60" rx="30" fill="#f7c77a" stroke="${INK}" stroke-width="6"/>`;
+  s += `<clipPath id="clat"><rect x="-370" y="-130" width="740" height="340" rx="20"/></clipPath><g clip-path="url(#clat)">`;
+  for (let iy = -4; iy <= 4; iy++) for (let ix = -9; ix <= 9; ix++) {
+    const cx = ix * sp + (iy % 2 ? sp / 2 : 0), cy = 40 + iy * sp * 0.82, j = Math.sin(t * 5 + ix * 1.3 + iy) * 2;
+    s += `<path d="M${n(cx)},${n(cy - 14 + j)} L${n(cx + 12)},${n(cy + j)} L${n(cx)},${n(cy + 14 + j)} L${n(cx - 12)},${n(cy + j)} Z" fill="#dff6ff" stroke="${INK}" stroke-width="3.5"/>`;
+  }
+  s += `</g>`;
+  const p = (Math.sin(t * 4) + 1) / 2;
+  s += `<path d="M-330,-470 L-40,-150" stroke="${INK}" stroke-width="30" stroke-linecap="round"/><path d="M-330,-470 L-40,-150" stroke="#fffbe8" stroke-width="18" stroke-linecap="round"/>`;
+  s += `<path d="M40,-150 L330,-470" stroke="${INK}" stroke-width="34" stroke-linecap="round"/><path d="M40,-150 L330,-470" stroke="${out}" stroke-width="${n(20 + 4 * p)}" stroke-linecap="round"/>`;
+  s += `<path d="M330,-470 l-70,18 l46,52 Z" fill="${out}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<path d="M-40,-150 l-12,-70 l-56,46 Z" fill="#fffbe8" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  return s + `</g>`;
+}
+// hueHex(h,s,l) HSL (h degrees, s/l 0..1) -> '#rrggbb' (use for colour-cycling pieces that mixHex their colour)
+function hueHex(h, s = 0.72, l = 0.55) {
+  h = ((h % 360) + 360) % 360;
+  const f = (k) => { const a = s * Math.min(l, 1 - l), kk = (k + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(kk - 3, 9 - kk, 1)))).toString(16).padStart(2, '0'); };
+  return '#' + f(0) + f(8) + f(4);
+}
