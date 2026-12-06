@@ -311,4 +311,10 @@ aftermath: faked death, found years later · loop back to the hook.
   bgs "theatre" (operaStage red curtains, spotlight 540,140) and "office1916". Improvement: office(..., top=[...]) draws desk props AFTER desk1940 (cash, telegram, typewriter
   placed before the desk were hidden) and blackout(word, offset) = black frame + one white flash for an off-screen death. Lesson: vo_fix flags "1917." as EXTRA SPEECH when
   the aligner gives the year too little time (the gap is just "...diecisiete"): extend that word's end in vo/take1(.orig).json instead of cutting.
+- 2026-12-06 video #14 Hiroo Onoda (117 s, 43 shots, TikTok only): new lib.js pieces bg "jungle" (night jungle, moon 760,330) + palmTree, fernClump; wear
+  fieldCap (cap with star + neck flaps), slungRifle, shaggyHair, packStraps (in WEAR); rifle, capProp (a cap lying on the ground), leaflet (o.red = the red
+  order), leafletRain, muzzleFlash + flashK (off-screen gunshot: use flashK as a light's k), nipaHut, bulletTrain, katana, panda, yeti ({sil} = dark with glinting
+  eyes), phMap (Tokio -> Lubang); sfx gunshot(n, gap). Lessons: small olive props on the dark jungle floor vanish at thumbnail size (two caps at sc 0.9) -> sc ≥ 1.3, a lighter
+  colour, keep them above y 1620 (captions); Gemini repeated two lines (vo_fix EXTRA SPEECH) -> RMS scan + --cut; a twist line that ends a line with no pause gets a 0.6 s shot ->
+  start the twist shot a few words earlier and let it run into the next line.
 - Improve one thing per video; note each improvement here in one line.
