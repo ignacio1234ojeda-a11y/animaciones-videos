@@ -31,7 +31,7 @@ def lookup(w):
     return None
 
 
-MANUAL = {"MRI": "ˌɛmˌɑɹˈI", "Mauna": "mˈWnə", "mumia": "mˈumiə", "mummies": "mˈʌmiz", "Archibald": "ˈɑɹʧəbˌɔld", "Bennett": "bˈɛnət", "thirties": "θˈɜɹtiz", "celebrities": "səlˈɛbɹətiz", "Rutgers": "ɹˈʌtɡəɹz", "TV": "tˌivˈi", "TVs": "tˌivˈiz", "MythBusters": "mˈɪθbˌʌstəɹz", "tiptoed": "tˈɪptˌOd", "scurrying": "skˈɜɹiɪŋ", "umami": "umˈɑmi", "Harvard": "hˈɑɹvəɹd", "copied": "kˈɑpid"}
+MANUAL = {"MRI": "ˌɛmˌɑɹˈI", "Mauna": "mˈWnə", "mumia": "mˈumiə", "mummies": "mˈʌmiz", "Archibald": "ˈɑɹʧəbˌɔld", "Bennett": "bˈɛnət", "thirties": "θˈɜɹtiz", "celebrities": "səlˈɛbɹətiz", "Rutgers": "ɹˈʌtɡəɹz", "TV": "tˌivˈi", "TVs": "tˌivˈiz", "MythBusters": "mˈɪθbˌʌstəɹz", "tiptoed": "tˈɪptˌOd", "scurrying": "skˈɜɹiɪŋ", "umami": "umˈɑmi", "Harvard": "hˈɑɹvəɹd", "copied": "kˈɑpid", "takotsubo": "tˌɑkOtsˈubO", "Takotsubo": "tˌɑkOtsˈubO"}
 
 
 def word_ph(w):

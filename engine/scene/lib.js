@@ -6776,3 +6776,56 @@ function phMap(t, o = {}) {
 function capProp(x, y, sc = 1, ang = 0, col = '#7d7347') {
   return `<g transform="rotate(${n(ang)} ${n(x)} ${n(y)})">` + fieldCap(x + 4 * sc, y + 370 * sc, sc, col, 0) + `</g>`;
 }
+
+// ---- Added 2026-12-06 (broken heart syndrome myth) ----
+// heartCrack(x, y, sc, p, col) jagged crack splitting a cartoonHeart at the same (x, y, sc); p 0..1 = how far it has run (top -> bottom)
+function heartCrack(x, y, sc = 1, p = 1, col = '#2b1b2e') {
+  if (sc <= 0.01 || p <= 0.01) return '';
+  const pts = [[-10, -120], [22, -70], [-18, -20], [26, 30], [-12, 80], [14, 130]], m = Math.max(1, Math.round(p * (pts.length - 1)));
+  const d = 'M' + pts.slice(0, m + 1).map(q => `${q[0]},${q[1]}`).join(' L');
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="${d}" fill="none" stroke="#fff" stroke-width="22" stroke-linejoin="round" stroke-linecap="round" opacity="0.6"/><path d="${d}" fill="none" stroke="${col}" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/></g>`;
+}
+// heartScan(x, y, sc, t, o) dark ultrasound-style screen with the heart's left ventricle; o.balloon 0..1 morphs the normal pointed
+// bottom into the round "octopus pot" bulge with a narrow neck (takotsubo); o.label screen caption. (x, y) = centre, ~600x620*sc
+function heartScan(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const b = clamp(o.balloon || 0), pulse = 1 + 0.025 * Math.sin(t * 7.5) * (1 - b * 0.8);
+  const nk = 70 - 22 * b, wd = 120 + 70 * b, bt = 170 + 30 * b, tip = 210 - 40 * b;
+  const d = `M${-nk},-200 C${-nk},-120 ${-wd},${-60 + 30 * b} ${-wd},${n(40 + 20 * b)} C${-wd},${n(bt)} ${-40 - 60 * b},${n(tip)} 0,${n(tip)} C${40 + 60 * b},${n(tip)} ${wd},${n(bt)} ${wd},${n(40 + 20 * b)} C${wd},${-60 + 30 * b} ${nk},-120 ${nk},-200`;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-300" y="-310" width="600" height="620" rx="34" fill="#11161f" stroke="${INK}" stroke-width="10"/>`;
+  s += `<path d="M-250,-260 L0,250 L250,-260 Z" fill="#2a3442" opacity="0.55"/>`;
+  s += `<g transform="scale(${n(pulse)})"><path d="${d}" fill="none" stroke="#cfd8e3" stroke-width="34" stroke-linecap="round" opacity="0.85"/><path d="${d}" fill="#05070b" stroke="#ffffff" stroke-width="8" stroke-linecap="round"/></g>`;
+  for (let i = 0; i < 26; i++) { const a = rng(i * 7.3), r2 = rng(i * 3.1); s += `<circle cx="${n(-230 + 460 * a)}" cy="${n(-240 + 480 * r2)}" r="${n(2 + 3 * rng(i))}" fill="#8a97a8" opacity="0.5"/>`; }
+  if (o.label) s += `<text x="0" y="285" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="34" fill="#7fe0ff">${o.label}</text>`;
+  return s + `</g>`;
+}
+// takoPot(x, y, sc, t, o) Japanese clay octopus trap pot (round belly, narrow neck, rope), o.octo 0..1 octopus peeks out of the neck,
+// o.tilt degrees. (x, y) = bottom centre, ~360*sc wide, ~470*sc tall
+function takoPot(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const oc = clamp(o.octo || 0);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(o.tilt || 0)}) scale(${n(sc)})">`;
+  if (oc > 0.01) {
+    const up = -380 - 90 * oc;
+    for (let i = 0; i < 3; i++) { const ax = -30 + i * 30, w = 26 * Math.sin(t * 4 + i * 1.7); s += `<path d="M${ax},-400 Q${n(ax + w - 70 + i * 60)},${n(-450 - 60 * oc)} ${n(ax + (i - 1) * 110 * oc)},${n(-420 - 40 * oc + w)}" fill="none" stroke="${INK}" stroke-width="30" stroke-linecap="round"/><path d="M${ax},-400 Q${n(ax + w - 70 + i * 60)},${n(-450 - 60 * oc)} ${n(ax + (i - 1) * 110 * oc)},${n(-420 - 40 * oc + w)}" fill="none" stroke="#e8789a" stroke-width="18" stroke-linecap="round"/>`; }
+    s += `<path d="M-70,-380 Q-74,${n(up - 70)} 0,${n(up - 74)} Q74,${n(up - 70)} 70,-380 Z" fill="#e8789a" stroke="${INK}" stroke-width="8"/><circle cx="-26" cy="${n(up - 20)}" r="15" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="26" cy="${n(up - 20)}" r="15" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="-22" cy="${n(up - 17)}" r="7" fill="${INK}"/><circle cx="30" cy="${n(up - 17)}" r="7" fill="${INK}"/>`;
+  }
+  s += celShape({ d: 'M-70,-400 L-62,-330 C-200,-300 -190,-20 -120,0 L120,0 C190,-20 200,-300 62,-330 L70,-400 Z', size: 170 }, '#c8743f');
+  s += `<rect x="-90" y="-420" width="180" height="34" rx="12" fill="#a85a2c" stroke="${INK}" stroke-width="8"/>`;
+  s += `<path d="M-160,-200 Q0,-170 160,-200" fill="none" stroke="#e0b070" stroke-width="12" stroke-dasharray="20 10"/><path d="M-172,-150 Q0,-120 172,-150" fill="none" stroke="#e0b070" stroke-width="10" stroke-dasharray="20 10"/>`;
+  s += `<path d="M70,-405 Q170,-470 200,-380" fill="none" stroke="#d9b878" stroke-width="12" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
+// adrenalineRush(x, y, r, t, amt, col) yellow "A" drops streaming in from a ring of radius r toward (x, y); amt 0..1 how many
+function adrenalineRush(x, y, r = 380, t = 0, amt = 1, col = '#ffd23f') {
+  if (amt <= 0.01) return '';
+  let s = '';
+  const cnt = Math.round(14 * clamp(amt));
+  for (let i = 0; i < cnt; i++) {
+    const a = i * 2.4 + rng(i) * 0.6, ph = ((t * 0.9 + rng(i * 5.7)) % 1), rr = r * (1 - ph * 0.72);
+    const px = x + rr * Math.cos(a), py = y + rr * Math.sin(a), op = Math.min(1, ph * 4) * (1 - Math.max(0, ph - 0.85) * 6);
+    s += `<g transform="translate(${n(px)} ${n(py)})" opacity="${n(Math.max(0, op))}"><path d="M0,-34 Q24,0 22,12 A22,22 0 1 1 -22,12 Q-24,0 0,-34 Z" fill="${col}" stroke="${INK}" stroke-width="5"/><text x="0" y="24" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="26" fill="${INK}">A</text></g>`;
+  }
+  return s;
+}
