@@ -6829,3 +6829,349 @@ function adrenalineRush(x, y, r = 380, t = 0, amt = 1, col = '#ffd23f') {
   }
   return s;
 }
+
+// ---- Added 2026-12-06 evening (Historias Club #15: Vuelo 19 / Triángulo de las Bermudas) ----
+// seaLayers(t, o) shared open-sea background (bgs "nightSea", "daySea", "duskSea"): sky bands, moon or sun, a cloud bank, horizon
+// at o.hz (1060), rows of moving wave strokes and a glittering light path under the moon/sun
+function seaLayers(t, o) {
+  const r = rng(o.seed || 41), hz = o.hz || 1060, X0 = BGX0, X1 = BGX1, L = o.moon || o.sun;
+  let sky = `<rect width="${W}" height="${H}" fill="${o.sky0}"/><rect x="${X0}" y="${hz - 560}" width="${X1 - X0}" height="560" fill="${o.sky1}"/>` +
+    `<rect x="${X0}" y="${hz - 220}" width="${X1 - X0}" height="220" fill="${o.sky2}"/>`;
+  if (o.stars) for (let i = 0; i < 60; i++) sky += `<circle cx="${n(X0 + r() * (X1 - X0))}" cy="${n(-500 + r() * (hz - 200))}" r="${n(1.5 + r() * 2.5)}" fill="#dfe9ff" opacity="${n(0.25 + 0.45 * Math.abs(Math.sin(t * 1.3 + i)))}"/>`;
+  if (o.moon) sky += glowRings(L[0], L[1], 160, '#dfe9ff', 3, 0.08) + `<circle cx="${L[0]}" cy="${L[1]}" r="54" fill="#eef3ff"/><circle cx="${L[0] - 18}" cy="${L[1] - 12}" r="10" fill="#d6deea"/><circle cx="${L[0] + 16}" cy="${L[1] + 18}" r="7" fill="#d6deea"/>`;
+  if (o.sun) sky += glowRings(L[0], L[1], 230, o.sunCol || '#fff4d6', 4, 0.12) + `<circle cx="${L[0]}" cy="${L[1]}" r="62" fill="${o.sunCol || '#fff4d6'}" opacity="0.9"/>`;
+  let cl = '';
+  for (let x = X0; x < X1; x += 210) cl += `<ellipse cx="${n(x + r() * 90)}" cy="${n(hz - 250 + r() * 120)}" rx="${n(170 + r() * 110)}" ry="${n(40 + r() * 30)}" fill="${o.cloud}" opacity="0.85"/>`;
+  for (let x = X0; x < X1; x += 330) cl += `<ellipse cx="${n(x + r() * 120 + ((t * 6) % 330))}" cy="${n(hz - 620 + r() * 260)}" rx="${n(150 + r() * 120)}" ry="${n(28 + r() * 22)}" fill="${o.cloud}" opacity="0.55"/>`;
+  let wat = `<rect x="${X0}" y="${hz}" width="${X1 - X0}" height="${H + 400 - hz}" fill="${o.sea}"/><rect x="${X0}" y="${hz}" width="${X1 - X0}" height="14" fill="${o.sky2}" opacity="0.5"/>`;
+  for (let row = 0, y = hz + 18; y < H + 300; row++, y += 22 + row * 5) {
+    const len = 30 + row * 9, gap = 90 + row * 14, sh = ((t * (14 + row * 3)) % gap) - gap;
+    for (let xx = X0 + sh + (row % 2) * gap * 0.5; xx < X1; xx += gap) wat += `<path d="M${n(xx)},${n(y)} q${n(len / 2)},-${n(3 + row * 0.6)} ${n(len)},0" fill="none" stroke="${o.wave}" stroke-width="${n(2 + row * 0.35)}" stroke-linecap="round"/>`;
+  }
+  if (L) for (let i = 0; i < 16; i++) { const y = hz + 16 + i * i * 4.2, w = 22 + i * 7, j = Math.sin(t * 2 + i * 1.7) * (8 + i * 2); wat += `<rect x="${n(L[0] - w / 2 + j)}" y="${n(y)}" width="${n(w)}" height="${n(3 + i * 0.4)}" rx="2" fill="${o.glint}" opacity="${n(0.5 - i * 0.022)}"/>`; }
+  return [[0, sky], [0.3, cl], [1, wat]];
+}
+BG4.nightSea = (t) => seaLayers(t, { sky0: '#0b1224', sky1: '#111b33', sky2: '#1a2847', sea: '#0e1a2e', wave: '#2a3e5c', cloud: '#18233d', glint: '#cfdcf2', moon: [760, 380], stars: 1 });
+BG_LIGHT.nightSea = [760, 380];
+BG4.daySea = (t) => seaLayers(t, { sky0: '#8d9fb0', sky1: '#a3b3c1', sky2: '#c2ccd4', sea: '#4d6c82', wave: '#86a3b6', cloud: '#d0d8de', glint: '#eef3f6', sun: [780, 420], seed: 43 });
+BG_LIGHT.daySea = [780, 420];
+BG4.duskSea = (t) => seaLayers(t, { sky0: '#1c1d38', sky1: '#4a3554', sky2: '#a85d45', sea: '#232642', wave: '#4a4a6a', cloud: '#3a2c48', glint: '#ffb98a', sun: [700, 1030], sunCol: '#ffb070', seed: 47 });
+BG_LIGHT.duskSea = [700, 1000];
+// BG "airfield": overcast 1945 naval air station on the coast: grey sky, the sea on the horizon, palms, an arched hangar (left),
+// a control tower (right), concrete apron from y ~1250 (planes and crews stand on it at y 1300-1650)
+BG4.airfield = (t) => {
+  const r = rng(1945);
+  let sky = `<rect width="${W}" height="${H}" fill="#8a98a6"/><rect x="${BGX0}" y="500" width="${BGX1 - BGX0}" height="600" fill="#9aa7b3"/><rect x="${BGX0}" y="860" width="${BGX1 - BGX0}" height="260" fill="#aab5bf"/>`;
+  for (let x = BGX0; x < BGX1; x += 260) sky += `<ellipse cx="${n(x + r() * 100)}" cy="${n(300 + r() * 380)}" rx="${n(200 + r() * 120)}" ry="${n(40 + r() * 30)}" fill="#b5bec7" opacity="0.7"/>`;
+  sky += `<rect x="${BGX0}" y="1080" width="${BGX1 - BGX0}" height="70" fill="#5f7a8c"/>`;
+  let far = '';
+  for (let x = BGX0; x < BGX1; x += 150) far += palmTree(x + r() * 60, 1150 + r() * 10, 0.5 + r() * 0.25, '#4e5e56', '#3e3c36', t);
+  far += `<path d="M-520,1250 L-520,900 Q-180,700 160,900 L160,1250 Z" fill="#6d7378" stroke="${INK}" stroke-width="8"/><path d="M-430,1250 L-430,960 Q-180,820 70,960 L70,1250 Z" fill="#3a3f46" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 0; i < 6; i++) far += `<path d="M${-390 + i * 85},1250 L${-390 + i * 85},${n(990 - Math.sin((i + 0.5) / 6 * Math.PI) * 110)}" stroke="#2c3036" stroke-width="5"/>`;
+  far += `<rect x="830" y="760" width="90" height="490" fill="#c9c6bc" stroke="${INK}" stroke-width="7"/><path d="M800,760 L950,760 L935,690 L815,690 Z" fill="#8c949c" stroke="${INK}" stroke-width="7"/>`;
+  far += `<rect x="815" y="700" width="120" height="40" fill="#2a3340" stroke="${INK}" stroke-width="5"/><path d="M875,690 L875,610" stroke="${INK}" stroke-width="6"/><circle cx="875" cy="606" r="9" fill="#ffd27a"/>`;
+  for (let i = 0; i < 4; i++) far += `<rect x="852" y="${800 + i * 100}" width="46" height="34" fill="#4a5563" stroke="${INK}" stroke-width="4"/>`;
+  let gr = `<rect x="${BGX0}" y="1250" width="${BGX1 - BGX0}" height="${H + 300 - 1250}" fill="#8d8f8a"/><rect x="${BGX0}" y="1250" width="${BGX1 - BGX0}" height="12" fill="${INK}" opacity="0.5"/>`;
+  for (let y = 1300, k = 0; y < H + 200; y += 60 + k * 22, k++) gr += `<path d="M${BGX0},${y} L${BGX1},${y}" stroke="#7a7c77" stroke-width="${3 + k}"/>`;
+  for (let i = -8; i < 18; i++) gr += `<path d="M${540 + i * 40},1262 L${540 + i * 260},${H + 200}" stroke="#7a7c77" stroke-width="4"/>`;
+  return [[0, sky], [0.5, far], [1, gr]];
+};
+BG_LIGHT.airfield = [780, 300];
+// BG "seabed": the dark sea floor 180 m down: blue-black water, faint light shafts, sand from y ~1380 with ripples and rocks,
+// drifting particles ("marine snow"). Light it with a moving ROV lamp: light(x, y, r, '#cfe8ff', {cone: [...]}).
+BG4.seabed = (t) => {
+  const r = rng(1991);
+  let wat = `<rect width="${W}" height="${H}" fill="#061a26"/><rect x="${BGX0}" y="700" width="${BGX1 - BGX0}" height="800" fill="#08222f"/>`;
+  for (let i = 0; i < 5; i++) wat += `<path d="M${n(-200 + i * 330)},-100 L${n(-120 + i * 330)},-100 L${n(160 + i * 330)},1500 L${n(40 + i * 330)},1500 Z" fill="#2a5a6e" opacity="${n(0.05 + 0.03 * Math.sin(t * 0.7 + i))}"/>`;
+  let snow = '';
+  for (let i = 0; i < 70; i++) { const x0 = BGX0 + r() * (BGX1 - BGX0), y0 = r() * 1900; snow += `<circle cx="${n(x0 + 20 * Math.sin(t * 0.6 + i))}" cy="${n((y0 + t * 22) % 1900)}" r="${n(1.5 + r() * 2.5)}" fill="#bfe0ee" opacity="${n(0.25 + r() * 0.35)}"/>`; }
+  let sand = `<path d="M${BGX0},1400 Q-300,1350 100,1385 T700,1370 T1300,1390 T${BGX1},1380 L${BGX1},2300 L${BGX0},2300 Z" fill="#33463f" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 0; i < 30; i++) { const x = BGX0 + r() * (BGX1 - BGX0), y = 1430 + r() * 450; sand += `<path d="M${n(x)},${n(y)} q40,-12 80,0 q40,12 80,0" stroke="#2a3a34" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
+  for (let i = 0; i < 9; i++) { const x = BGX0 + r() * (BGX1 - BGX0), y = 1420 + r() * 400, w = 50 + r() * 90; sand += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(w)}" ry="${n(w * 0.45)}" fill="#28332f" stroke="${INK}" stroke-width="5"/>`; }
+  return [[0, wat], [0.6, snow], [1, sand]];
+};
+BG_LIGHT.seabed = [540, 200];
+// avenger(x, y, sc, t, o) WWII Avenger torpedo bomber, side view, nose to the right; (x, y) = fuselage centre, ~700*sc long.
+// o: {flip, tilt (deg), lit: 0..1 amber glow in the long glass canopy, wreck: 1 = on the sea floor (dull, crusted, bent still
+// propeller, dark glass, half buried), ghost: 0..1 opacity, col: top colour}
+function avenger(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const wr = o.wreck ? 1 : 0, top = o.col || (wr ? '#6f817a' : '#3d5a7c'), low = wr ? '#8a968c' : '#aab7c3', dk = mixHex(top, '#000000', 0.32);
+  const bob = wr ? 0 : 7 * Math.sin(t * 1.6 + x * 0.013), rot = (o.tilt || 0) + (wr ? 0 : 1.4 * Math.sin(t * 1.1 + x * 0.01));
+  let s = `<g transform="translate(${n(x)} ${n(y + bob)}) scale(${n(o.flip ? -sc : sc)} ${n(sc)}) rotate(${n(rot)})"${o.ghost !== undefined ? ` opacity="${n(o.ghost)}"` : ''}>`;
+  s += `<path d="M-50,-40 L130,-40 L80,-96 L-80,-96 Z" fill="${dk}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<path d="M-305,-30 L-245,-30 L-270,-62 L-322,-62 Z" fill="${dk}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += celShape({ d: 'M-250,-46 L-292,-178 Q-318,-196 -340,-176 L-352,-34 Z', size: 50 }, top, { sw: 7 });
+  s += celShape({ d: 'M-358,-26 Q-300,-48 -150,-64 L120,-72 Q232,-74 262,-52 L262,50 Q220,72 120,74 L-60,72 Q-200,54 -358,8 Z', size: 70 }, top, { sw: 8 });
+  s += `<path d="M-344,6 Q-200,46 -60,60 L120,62 Q222,60 258,42 L258,50 Q220,72 120,74 L-60,72 Q-200,54 -352,12 Z" fill="${low}" opacity="0.9"/>`;
+  const gl = wr ? '#1f2e33' : mixHex('#9fc3ff', '#ffd27a', clamp(o.lit || 0));
+  s += `<path d="M190,-68 Q178,-120 124,-126 L-30,-124 Q-66,-120 -76,-66 Z" fill="${gl}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  for (const fx of [138, 84, 30, -24]) s += `<path d="M${fx},-124 L${fx + 4},-68" stroke="${INK}" stroke-width="5"/>`;
+  if (!wr) s += `<path d="M150,-112 Q120,-118 60,-118" stroke="#ffffff" stroke-width="5" opacity="0.5" fill="none" stroke-linecap="round"/>`;
+  s += `<path d="M-76,-66 Q-84,-138 -142,-138 Q-196,-134 -200,-64 Z" fill="${gl}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M-140,-138 L-140,-64" stroke="${INK}" stroke-width="5"/>`;
+  s += celShape({ d: 'M250,-64 Q302,-62 314,-22 L314,24 Q302,62 250,64 Z', size: 40 }, mixHex(top, '#000000', 0.12), { sw: 7 });
+  s += `<path d="M262,-50 L262,50" stroke="${INK}" stroke-width="5"/><path d="M214,58 L238,58" stroke="${INK}" stroke-width="5"/>`;
+  if (!wr) {
+    const pr = 100 * Math.abs(Math.cos(t * 31));
+    s += `<ellipse cx="326" cy="0" rx="11" ry="${n(Math.max(14, pr))}" fill="#3a3f47" stroke="${INK}" stroke-width="5"/><ellipse cx="326" cy="0" rx="9" ry="118" fill="#9aa3ad" opacity="0.22"/><circle cx="324" cy="0" r="17" fill="#cfd6df" stroke="${INK}" stroke-width="5"/>`;
+  } else s += `<path d="M326,0 Q350,-60 336,-112 L322,-108 Q332,-60 318,-4 Z M326,0 Q358,50 380,74 L370,84 Q344,58 318,6 Z" fill="#5a5f58" stroke="${INK}" stroke-width="5"/><circle cx="322" cy="0" r="17" fill="#6a6f68" stroke="${INK}" stroke-width="5"/>`;
+  s += celShape({ d: 'M-80,24 L160,24 L118,128 L-132,128 Z', size: 50 }, top, { sw: 8 });
+  s += `<path d="M-120,112 L122,112" stroke="${low}" stroke-width="10" opacity="0.6"/>`;
+  s += `<path d="M-306,4 L-238,4 L-262,50 L-334,50 Z" fill="${top}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  if (wr) {
+    const r = rng(77);
+    for (let i = 0; i < 26; i++) s += `<circle cx="${n(-320 + r() * 600)}" cy="${n(-60 + r() * 120)}" r="${n(4 + r() * 9)}" fill="${['#9aa486', '#a8987e', '#7f8c74'][i % 3]}" stroke="${INK}" stroke-width="2" opacity="0.85"/>`;
+    s += `<path d="M-420,92 Q-200,40 0,70 Q200,40 420,90 L420,150 L-420,150 Z" fill="#33463f" stroke="${INK}" stroke-width="6"/>`;
+  }
+  return s + `</g>`;
+}
+// mariner(x, y, sc, t, o) PBM Mariner flying boat, side view, nose to the right: deep boat hull, gull wing high on top with an
+// engine nacelle, a wing float, twin tail; (x, y) = hull centre, ~780*sc long. o: {flip, tilt, lit: window glow, beam: 1 = the
+// nose searchlight shines (light the cone with light(..., {cone}) in the spec)}
+function mariner(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const top = '#3d5a7c', low = '#aab7c3', dk = mixHex(top, '#000000', 0.32), bob = 8 * Math.sin(t * 1.4 + 0.7);
+  let s = `<g transform="translate(${n(x)} ${n(y + bob)}) scale(${n(o.flip ? -sc : sc)} ${n(sc)}) rotate(${n((o.tilt || 0) + 1.2 * Math.sin(t * 0.9))})">`;
+  s += `<path d="M-380,-96 L-400,-210 L-370,-214 L-340,-100 Z" fill="${dk}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<path d="M20,-80 L60,-170 L90,-170 L70,-80 Z" fill="${dk}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += celShape({ d: 'M370,-12 Q368,-62 300,-72 L-200,-80 Q-330,-90 -400,-118 L-410,-84 Q-330,-40 -200,6 L-40,52 L-36,34 L150,74 Q300,70 352,38 Q372,18 370,-12 Z', size: 70 }, top, { sw: 8 });
+  s += `<path d="M-200,6 L-40,52 L-36,34 L150,74 Q300,70 352,38 Q366,24 368,10 L360,14 Q300,54 150,58 L-30,22 L-34,40 L-196,-6 Z" fill="${low}" opacity="0.9"/>`;
+  s += `<path d="M330,-44 Q300,-62 250,-62 L250,-36 L326,-30 Z" fill="${mixHex('#9fc3ff', '#ffd27a', clamp(o.lit || 0))}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 5; i++) s += `<circle cx="${180 - i * 70}" cy="-38" r="11" fill="${o.lit ? '#ffd27a' : '#6a8aa8'}" stroke="${INK}" stroke-width="4"/>`;
+  s += `<path d="M-60,-184 L210,-184 Q236,-178 232,-164 L-70,-160 Z" fill="${top}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += celShape({ d: 'M110,-200 L290,-196 Q318,-184 300,-166 L110,-160 Z', size: 40 }, mixHex(top, '#000000', 0.1), { sw: 7 });
+  const pr = 90 * Math.abs(Math.cos(t * 29));
+  s += `<ellipse cx="312" cy="-180" rx="10" ry="${n(Math.max(12, pr))}" fill="#3a3f47" stroke="${INK}" stroke-width="5"/><ellipse cx="312" cy="-180" rx="8" ry="100" fill="#9aa3ad" opacity="0.2"/>`;
+  s += `<path d="M-370,-104 L-388,-220 L-356,-224 L-330,-108 Z" fill="${top}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M-420,-200 L-320,-204" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>`;
+  s += `<path d="M60,-162 L40,40 M100,-162 L80,40" stroke="${INK}" stroke-width="6"/><path d="M-10,40 Q50,26 130,38 Q110,64 20,62 Q-6,56 -10,40 Z" fill="${top}" stroke="${INK}" stroke-width="6"/>`;
+  if (o.beam) s += glowRings(362, 0, 70, '#fff6d8', 3, 0.25) + `<circle cx="364" cy="0" r="16" fill="#fff6d8" stroke="${INK}" stroke-width="4"/>`;
+  return s + `</g>`;
+}
+// tankerShip(x, y, sc, t, o) 1940s oil tanker on the sea, bow to the right; (x, y) = waterline centre, ~920*sc long. Midship bridge,
+// stern engine house + funnel, masts, catwalk. o: {lit: 0..1 window glow, flip}
+function tankerShip(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const lit = o.lit === undefined ? 1 : o.lit, hull = '#262a33', sup = '#4a4f58', bob = 3 * Math.sin(t * 1.2);
+  let s = `<g transform="translate(${n(x)} ${n(y + bob)}) scale(${n(o.flip ? -sc : sc)} ${n(sc)}) rotate(${n(0.6 * Math.sin(t * 0.8))})">`;
+  s += `<path d="M-330,-80 L-330,-250 L-310,-250 L-310,-80 M250,-90 L250,-260 L268,-260 L268,-90" fill="#3a3f48" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-460,-84 L-446,-150 L-260,-150 L-260,-84 Z" fill="${sup}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<path d="M-400,-150 L-392,-236 L-330,-236 L-326,-150 Z" fill="#2e3138" stroke="${INK}" stroke-width="6"/><rect x="-396" y="-226" width="66" height="14" fill="#8a8f98"/>`;
+  s += `<path d="M20,-84 L20,-176 L40,-196 L170,-196 L170,-84 Z" fill="${sup}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><rect x="10" y="-206" width="170" height="14" fill="#3a3f48" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-470,-84 L470,-104 L500,-110 L450,10 L-440,10 L-470,-30 Z" fill="${hull}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
+  s += `<path d="M-460,-60 L480,-80" stroke="#3a3f48" stroke-width="6"/><path d="M-260,-96 L20,-100 M170,-100 L460,-108" stroke="#5a5f68" stroke-width="4"/>`;
+  const fl = (i) => n(lit * (0.75 + 0.25 * Math.sin(t * 3 + i * 1.9)));
+  for (let i = 0; i < 5; i++) s += `<rect x="${36 + i * 26}" y="-172" width="16" height="20" fill="#ffd27a" opacity="${fl(i)}"/>`;
+  for (let i = 0; i < 4; i++) s += `<rect x="${-440 + i * 44}" y="-132" width="18" height="18" fill="#ffd27a" opacity="${fl(i + 5)}"/>`;
+  if (lit) s += glowRings(100, -160, 110, '#ffd27a', 3, 0.07 * lit);
+  s += `<path d="M-450,12 Q-300,0 -150,12 T150,12 T460,10" fill="none" stroke="#8fa8c4" stroke-width="6" opacity="0.6"/>`;
+  return s + `</g>`;
+}
+// fireBurst(x, y, sc, t, t0) a mid-air explosion seen from far away at t0: a fireball swells (0.3 s), fades into falling sparks and a
+// smoke smudge (~3 s). Pair it with light(x, y, r, '#ffb347', {k: flashK(t, [t0], 0.8)}) so it lights the night
+function fireBurst(x, y, sc, t, t0) {
+  const u = t - t0;
+  if (u < 0 || sc <= 0.01) return '';
+  const g = clamp(u / 0.3), f = clamp(1 - (u - 0.4) / 1.6), sm = clamp(u / 1.2) * clamp(1 - (u - 2.2) / 2);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  for (let i = 0; i < 5; i++) s += `<circle cx="${n(-40 + i * 22 + u * 10 * i)}" cy="${n(-u * 30 - i * 14)}" r="${n(40 + u * 26 + i * 8)}" fill="#3a3a42" opacity="${n(0.45 * sm)}"/>`;
+  if (f > 0) {
+    s += glowRings(0, 0, 260 * g, '#ffb347', 4, 0.22 * f);
+    let d = '';
+    for (let i = 0; i < 18; i++) { const a = i * Math.PI / 9, rr = (i % 2 ? 60 : 120) * g * (1 + 0.1 * Math.sin(t * 30 + i)); d += (i ? 'L' : 'M') + n(rr * Math.cos(a)) + ',' + n(rr * Math.sin(a)); }
+    s += `<path d="${d}Z" fill="#ffb347" opacity="${n(f)}"/><circle r="${n(50 * g)}" fill="#fff2c4" opacity="${n(f)}"/>`;
+  }
+  for (let i = 0; i < 16; i++) {
+    const a = i * 2.39, v = 140 + (i * 37) % 120, px = Math.cos(a) * v * u, py = Math.sin(a) * v * u * 0.7 + 180 * u * u, op = clamp(1 - u / 2.4);
+    if (op > 0) s += `<path d="M${n(px)},${n(py)} l${n(Math.cos(a) * 12)},${n(10 + Math.sin(a) * 8)}" stroke="#ffb347" stroke-width="6" stroke-linecap="round" opacity="${n(op)}"/>`;
+  }
+  return s + `</g>`;
+}
+// compassDial(x, y, sc, t, o) round aircraft compass: dark face, ticks, N E S O letters, a needle. (x, y) = centre, r ~130*sc.
+// o: {head: needle angle in degrees, spin: 0..1 the needle swings wildly, lit: 0..1 amber glow, label: text under it}
+function compassDial(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const sp = clamp(o.spin || 0), a = (o.head || 0) * (1 - sp) + sp * (t * 260 + 120 * Math.sin(t * 5.3) + 60 * Math.sin(t * 13.1));
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  if (o.lit) s += glowRings(0, 0, 170, '#ffd27a', 3, 0.09 * o.lit);
+  s += `<circle r="132" fill="#2a2d33" stroke="${INK}" stroke-width="10"/><circle r="110" fill="#101216" stroke="#5a5f68" stroke-width="5"/>`;
+  for (let i = 0; i < 36; i++) { const an = i * Math.PI / 18, l = i % 9 === 0 ? 0 : i % 3 === 0 ? 18 : 10; if (l) s += `<path d="M${n(98 * Math.sin(an))},${n(-98 * Math.cos(an))} L${n((98 - l) * Math.sin(an))},${n(-(98 - l) * Math.cos(an))}" stroke="#e9e4d6" stroke-width="4"/>`; }
+  for (const [lt, an] of [['N', 0], ['E', 90], ['S', 180], ['O', 270]]) { const r2 = an * Math.PI / 180; s += `<text x="${n(84 * Math.sin(r2))}" y="${n(-84 * Math.cos(r2) + 12)}" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="34" fill="#e9e4d6">${lt}</text>`; }
+  s += `<g transform="rotate(${n(a)})"><path d="M0,-74 L16,0 L-16,0 Z" fill="#f2ecd8" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M0,74 L16,0 L-16,0 Z" fill="#6a6f78" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>`;
+  s += `<circle r="12" fill="#c9c2ae" stroke="${INK}" stroke-width="4"/><path d="M-70,-62 Q-30,-96 30,-92" stroke="#ffffff" stroke-width="7" fill="none" opacity="0.25" stroke-linecap="round"/>`;
+  if (o.label) s += `<text x="0" y="178" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="36" fill="#e9e4d6">${o.label}</text>`;
+  return s + `</g>`;
+}
+// cockpitPanel(x, y, sc, t, o) 1940s instrument panel seen from the pilot's seat; draw it AFTER a guy so it hides his chest.
+// (x, y) = centre of its top edge, ~1060*sc wide, ~460 tall. Two compasses (o.spin 0..1), a fuel gauge (o.fuel 1 = full .. 0 = empty,
+// amber warning lamp blinks under 0.25), o.lit 0..1 amber dial glow, o.frame: 1 also draws the canopy frame (posts + top bow) around it
+function cockpitPanel(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const lit = o.lit === undefined ? 0.6 : o.lit, fu = o.fuel === undefined ? 0.8 : clamp(o.fuel);
+  let s = '';
+  if (o.frame) {
+    s += `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})"><path d="M-560,60 Q-600,-500 -470,-1080 L-420,-1070 Q-540,-500 -490,60 Z M560,60 Q600,-500 470,-1080 L420,-1070 Q540,-500 490,60 Z" fill="#2c3138" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>`;
+    s += `<path d="M-470,-1080 Q0,-1240 470,-1080 L460,-1030 Q0,-1180 -460,-1030 Z" fill="#2c3138" stroke="${INK}" stroke-width="9"/><path d="M-300,-1100 L-280,-1160 M0,-1150 L0,-1200 M300,-1100 L280,-1160" stroke="${INK}" stroke-width="10"/></g>`;
+  }
+  s += `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-540,60 Q-520,-30 -400,-40 L400,-40 Q520,-30 540,60 L540,480 L-540,480 Z" fill="#2b2f36" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>`;
+  s += `<path d="M-400,-40 Q0,-70 400,-40" stroke="#3c424b" stroke-width="14" fill="none"/>`;
+  s += compassDial(-250, 170, 0.78, t, { spin: o.spin, head: 70, lit }) + compassDial(250, 170, 0.78, t + 3.7, { spin: o.spin, head: 75, lit });
+  const fa = -60 + 120 * fu;
+  s += `<g transform="translate(0 190)"><circle r="92" fill="#101216" stroke="${INK}" stroke-width="8"/><path d="M-70,-40 A80,80 0 0 1 70,-40" stroke="#e9e4d6" stroke-width="5" fill="none"/>`;
+  s += `<text x="-62" y="-50" text-anchor="middle" font-family="Arial Black, Arial" font-size="24" fill="#e9e4d6">0</text><text x="62" y="-50" text-anchor="middle" font-family="Arial Black, Arial" font-size="24" fill="#e9e4d6">1</text>`;
+  s += `<text x="0" y="56" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="20" fill="#e9e4d6">GASOLINA</text>`;
+  s += `<g transform="rotate(${n(fa)})"><path d="M0,8 L-5,0 L0,-74 L5,0 Z" fill="#f2ecd8" stroke="${INK}" stroke-width="3"/></g><circle r="9" fill="#c9c2ae"/></g>`;
+  if (fu < 0.25) { const on = Math.sin(t * 10) > 0 ? 1 : 0.25; s += glowRings(0, 330, 60, '#ffb347', 3, 0.18 * on) + `<circle cx="0" cy="330" r="22" fill="#ffb347" opacity="${on}" stroke="${INK}" stroke-width="5"/>`; }
+  else s += `<circle cx="0" cy="330" r="22" fill="#5a4a30" stroke="${INK}" stroke-width="5"/>`;
+  for (const [gx, gy] of [[-440, 330], [440, 330], [-170, 380], [170, 380]]) {
+    const na = -40 + 30 * Math.sin(t * 1.3 + gx);
+    s += `<g transform="translate(${gx} ${gy})"><circle r="52" fill="#101216" stroke="${INK}" stroke-width="7"/><g transform="rotate(${n(na)})"><path d="M0,-40 L4,0 L-4,0 Z" fill="#e9e4d6"/></g><circle r="6" fill="#c9c2ae"/></g>`;
+  }
+  if (lit) s += glowRings(0, 220, 520, '#ffd27a', 3, 0.05 * lit);
+  return s + `</g>`;
+}
+// radio1945(x, y, sc, t, o) 1940s radio set on a desk: metal cabinet, glowing round dial, speaker grille, knobs, a desk microphone.
+// (x, y) = bottom centre, ~600*sc wide, ~420 tall. o: {on: 0..1 dial glow, talk: 1 = sound waves from the speaker, stat: 1 = static flicker}
+function radio1945(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const on = (o.on === undefined ? 1 : o.on) * (o.stat ? (0.6 + 0.4 * Math.abs(Math.sin(t * 23))) : 1);
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += celShape({ x: -260, y: -380, w: 520, h: 380, rx: 18 }, '#4a5048', { sw: 8 });
+  s += `<rect x="-230" y="-350" width="460" height="70" rx="8" fill="#2e332e" stroke="${INK}" stroke-width="5"/>`;
+  s += `<text x="0" y="-302" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="30" fill="#c9c2ae">RADIO · MARINA</text>`;
+  if (on > 0.05) s += glowRings(-110, -170, 130, '#ffd27a', 3, 0.12 * on);
+  s += `<circle cx="-110" cy="-170" r="78" fill="${mixHex('#2a2418', '#ffd27a', on)}" stroke="${INK}" stroke-width="7"/>`;
+  for (let i = 0; i < 9; i++) { const an = (-70 + i * 17.5) * Math.PI / 180; s += `<path d="M${n(-110 + 64 * Math.sin(an))},${n(-170 - 64 * Math.cos(an))} L${n(-110 + 52 * Math.sin(an))},${n(-170 - 52 * Math.cos(an))}" stroke="#3a2f20" stroke-width="4"/>`; }
+  s += `<path d="M-110,-170 L${n(-110 + 60 * Math.sin(0.4 + 0.1 * Math.sin(t)))},${n(-170 - 60 * Math.cos(0.4))}" stroke="#3a2f20" stroke-width="5"/>`;
+  s += `<rect x="20" y="-250" width="200" height="160" rx="10" fill="#2e332e" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 0; i < 7; i++) s += `<path d="M36,${-232 + i * 22} L204,${-232 + i * 22}" stroke="#5a6058" stroke-width="7" stroke-linecap="round"/>`;
+  for (const kx of [-190, -30, 70, 170]) s += `<circle cx="${kx}" cy="-48" r="22" fill="#25282a" stroke="${INK}" stroke-width="5"/><path d="M${kx},-48 L${kx},-66" stroke="#c9c2ae" stroke-width="4"/>`;
+  s += `<path d="M300,0 L300,-150 Q300,-180 330,-190" stroke="#3a3f44" stroke-width="10" fill="none"/><rect x="270" y="-8" width="70" height="14" rx="5" fill="#2e332e" stroke="${INK}" stroke-width="4"/>`;
+  s += `<rect x="320" y="-236" width="44" height="70" rx="20" fill="#3a3f44" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-260,0 Q-340,-10 -380,30" stroke="#1c1c1e" stroke-width="7" fill="none"/>`;
+  if (o.talk && on > 0.3) for (let i = 0; i < 3; i++) { const u = (t * 1.4 + i / 3) % 1; s += `<path d="M${n(240 + 50 * u)},${n(-230 - 10 * u)} Q${n(270 + 70 * u)},-170 ${n(240 + 50 * u)},${n(-110 + 10 * u)}" stroke="#ffd27a" stroke-width="${n(7 * (1 - u))}" fill="none" opacity="${n(1 - u)}" stroke-linecap="round"/>`; }
+  return s + `</g>`;
+}
+// flightHelmet(gx, gy, sc, col, gog) WWII leather flying helmet with ear flaps, chin straps and goggles pushed up on the forehead
+// (wear: draw it at the guy's own x, y, sc). gog: 1 goggles (default), 0 none
+function flightHelmet(gx, gy, sc, col = '#6b4a32', gog = 1) {
+  const dk = mixHex(col, '#000000', 0.35), lt = mixHex(col, '#ffffff', 0.18);
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  for (const sx of [-1, 1]) s += `<path d="M${-4 + sx * 60},-330 Q${-4 + sx * 92},-320 ${-4 + sx * 90},-270 Q${-4 + sx * 88},-238 ${-4 + sx * 66},-236 Q${-4 + sx * 56},-260 ${-4 + sx * 56},-300 Z" fill="${col}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="M-60,-240 Q-30,-214 -4,-214 Q22,-214 52,-240" stroke="${dk}" stroke-width="6" fill="none"/>`;
+  s += `<path d="M-84,-318 Q-88,-396 -4,-400 Q80,-396 76,-318 Q40,-340 -4,-342 Q-48,-340 -84,-318 Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<path d="M-4,-398 L-4,-344" stroke="${dk}" stroke-width="4"/><path d="M-56,-384 Q-20,-398 30,-390" stroke="${lt}" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.6"/>`;
+  if (gog) {
+    s += `<path d="M-86,-352 Q-4,-370 78,-352" stroke="#2a2420" stroke-width="12" fill="none"/>`;
+    for (const cx of [-38, 30]) s += `<circle cx="${cx}" cy="-360" r="25" fill="#b9d6e8" stroke="${INK}" stroke-width="6"/><circle cx="${cx}" cy="-360" r="16" fill="none" stroke="#8a7a5a" stroke-width="4"/><path d="M${cx - 12},-368 Q${cx - 4},-376 ${cx + 6},-374" stroke="#ffffff" stroke-width="4" fill="none" opacity="0.8"/>`;
+    s += `<rect x="-14" y="-366" width="20" height="10" rx="4" fill="#2a2420"/>`;
+  }
+  return s + `</g>`;
+}
+// geo helper for the Florida maps: lon/lat -> map px inside the box 110..970 x 380..1440
+function flGeo(lat, lon, b) { return [110 + (lon - b[0]) / (b[1] - b[0]) * 860, 380 + (b[3] - lat) / (b[3] - b[2]) * 1060]; }
+// floridaMap(t, o) sepia map of south Florida, the Keys and the Bahamas (bg "dossier"). o: {route: [t0, t1] the planned training
+// triangle (dashed), path: [t0, t1] the real flight (base -> east -> north -> lost -> east out to sea, off the map), keys: t0 ('?'
+// ring on the Keys = where Taylor thought he was), cross: t0 (X over the Keys), here: t0 (pulsing ring on the Bahamas = where he was),
+// find: t0 (ring 16 km NE of the base = the 1991 wrecks), only: [...] place labels}
+function floridaMap(t, o = {}) {
+  const B = [-82.5, -76.5, 23.0, 28.5], P = (la, lo) => flGeo(la, lo, B), pt = (a) => a.map(([la, lo]) => P(la, lo)).map(([px, py], i) => `${i ? 'L' : 'M'}${n(px)},${n(py)}`).join(' ');
+  const land = '#d6c494', edge = '#7a6a4e', ink = '#3a2f25';
+  let s = `<rect x="110" y="380" width="860" height="1060" rx="10" fill="#a9c0c4" stroke="${INK}" stroke-width="8"/>`;
+  s += `<path d="${pt([[28.5, -82.5], [28.5, -80.6], [28.0, -80.55], [27.5, -80.3], [27.0, -80.1], [26.5, -80.05], [26.0, -80.12], [25.5, -80.25], [25.25, -80.35], [25.15, -80.6], [25.12, -81.1], [25.5, -81.25], [25.8, -81.45], [26.1, -81.8], [26.5, -82.0], [27.0, -82.4], [27.3, -82.5]])} Z" fill="${land}" stroke="${edge}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<ellipse cx="${n(P(26.95, -80.8)[0])}" cy="${n(P(26.95, -80.8)[1])}" rx="30" ry="38" fill="#a9c0c4" stroke="${edge}" stroke-width="4"/>`;
+  for (const [la, lo, a] of [[25.05, -80.5, -40], [24.85, -80.8, -30], [24.75, -81.1, -15], [24.68, -81.45, -8], [24.58, -81.75, 0]]) { const [px, py] = P(la, lo); s += `<ellipse cx="${n(px)}" cy="${n(py)}" rx="22" ry="7" transform="rotate(${a} ${n(px)} ${n(py)})" fill="${land}" stroke="${edge}" stroke-width="3"/>`; }
+  const isl = [[[26.75, -79.0], [26.7, -78.3], [26.55, -77.9], [26.5, -78.6], [26.6, -79.0]], [[27.0, -77.2], [26.5, -77.0], [25.9, -77.15], [26.3, -77.3], [26.8, -77.45]], [[25.2, -78.2], [25.0, -77.75], [24.3, -77.6], [23.75, -77.65], [24.1, -78.2], [24.7, -78.4]], [[25.1, -77.5], [25.05, -77.25], [24.98, -77.45]], [[25.75, -79.3], [25.68, -79.24], [25.7, -79.32]], [[24.9, -76.8], [24.4, -76.6], [24.0, -76.5], [24.5, -76.75]]];
+  for (const q of isl) s += `<path d="${pt(q)} Z" fill="${land}" stroke="${edge}" stroke-width="4" stroke-linejoin="round"/>`;
+  const PL = { 'FORT LAUDERDALE': [26.12, -80.14, -1], 'CAYOS': [24.62, -81.3, 0], 'BAHAMAS': [24.6, -77.2, 0] };
+  for (const [nm, [la, lo, al]] of Object.entries(PL)) {
+    if (o.only && !o.only.includes(nm)) continue;
+    const [px, py] = P(la, lo);
+    if (nm === 'FORT LAUDERDALE') s += `<circle cx="${n(px)}" cy="${n(py)}" r="11" fill="${ink}"/>`;
+    s += `<text x="${n(al < 0 ? px - 22 : px)}" y="${n(al < 0 ? py - 18 : py + 62)}" text-anchor="${al < 0 ? 'end' : 'middle'}" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="${nm === 'FORT LAUDERDALE' ? 28 : 34}" fill="${ink}">${nm}</text>`;
+  }
+  s += `<text x="${n(P(27.6, -81.6)[0])}" y="${n(P(27.6, -81.6)[1])}" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="32" fill="#5a4a36" letter-spacing="4">FLORIDA</text>`;
+  s += `<text x="${n(P(28.0, -78.2)[0])}" y="${n(P(28.0, -78.2)[1])}" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="28" fill="#4a6a74" letter-spacing="3">OCÉANO</text><text x="${n(P(27.7, -78.2)[0])}" y="${n(P(27.7, -78.2)[1])}" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="28" fill="#4a6a74" letter-spacing="3">ATLÁNTICO</text>`;
+  const draw = (pts, tw, dash, col, w) => {
+    const u = clamp((t - tw[0]) / Math.max(0.05, tw[1] - tw[0])); if (u <= 0) return '';
+    const seg = []; let tot = 0; for (let i = 1; i < pts.length; i++) { const l = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); seg.push(l); tot += l; }
+    let left = u * tot, d = `M${n(pts[0][0])},${n(pts[0][1])}`, end = pts[0];
+    for (let i = 1; i < pts.length && left > 0; i++) { const f = Math.min(1, left / seg[i - 1]); end = [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f]; d += ` L${n(end[0])},${n(end[1])}`; left -= seg[i - 1]; }
+    let r = `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${dash ? 'stroke-dasharray="20 14"' : ''} stroke-linecap="round" stroke-linejoin="round"/>`;
+    if (u < 1) r += `<g transform="translate(${n(end[0])} ${n(end[1])})"><path d="M-20,0 L20,0 M0,-8 L0,8 M-8,12 L8,12" stroke="${INK}" stroke-width="7" stroke-linecap="round"/></g>`;
+    return r;
+  };
+  const base = P(26.12, -80.14);
+  if (o.route) s += draw([base, P(26.05, -79.0), P(26.0, -78.2), P(27.05, -78.45), base], o.route, true, '#5a4a36', 7);
+  if (o.path) s += draw([base, P(26.05, -79.0), P(26.0, -78.2), P(26.9, -78.4), P(26.5, -78.9), P(26.9, -78.2), P(27.4, -77.6), P(27.75, -76.75)], o.path, false, '#1c1c1e', 9);
+  const ring = (la, lo, t0, col) => { let r = ''; if (t0 !== undefined && t >= t0) { const [px, py] = P(la, lo); for (let i = 0; i < 3; i++) { const u = ((t - t0) * 0.8 + i / 3) % 1; r += `<circle cx="${n(px)}" cy="${n(py)}" r="${n(20 + 90 * u)}" fill="none" stroke="${col}" stroke-width="${n(8 * (1 - u))}" opacity="${n(1 - u)}"/>`; } } return r; };
+  if (o.keys !== undefined && t >= o.keys) { const [px, py] = P(24.75, -81.1), k = clamp((t - o.keys) / 0.25); s += `<circle cx="${n(px)}" cy="${n(py)}" r="${n(95 * k)}" fill="none" stroke="${ink}" stroke-width="7" stroke-dasharray="14 10"/><text x="${n(px)}" y="${n(py - 110)}" text-anchor="middle" font-family="Arial Black, Arial" font-weight="900" font-size="${n(80 * k)}" fill="${ink}">?</text>`; }
+  if (o.cross !== undefined && t >= o.cross) { const [px, py] = P(24.75, -81.1), k = clamp((t - o.cross) / 0.2); s += `<path d="M${n(px - 70 * k)},${n(py - 70 * k)} L${n(px + 70 * k)},${n(py + 70 * k)} M${n(px + 70 * k)},${n(py - 70 * k)} L${n(px - 70 * k)},${n(py + 70 * k)}" stroke="#1c1c1e" stroke-width="16" stroke-linecap="round"/>`; }
+  s += ring(26.6, -78.4, o.here, '#1c1c1e') + ring(26.25, -79.97, o.find, '#1c1c1e');
+  return s;
+}
+// bermudaMap(t, o) wide sepia map: Florida, Cuba, Hispaniola, Puerto Rico, the Bahamas and Bermuda (bg "dossier").
+// o: {tri: [t0, t1] the triangle Miami - Bermudas - Puerto Rico draws itself, then fills dark}
+function bermudaMap(t, o = {}) {
+  const B = [-86, -60, 14, 36], P = (la, lo) => flGeo(la, lo, B), pt = (a) => a.map(([la, lo]) => P(la, lo)).map(([px, py], i) => `${i ? 'L' : 'M'}${n(px)},${n(py)}`).join(' ');
+  const land = '#d6c494', edge = '#7a6a4e', ink = '#3a2f25';
+  let s = `<rect x="110" y="380" width="860" height="1060" rx="10" fill="#a9c0c4" stroke="${INK}" stroke-width="8"/>`;
+  s += `<path d="${pt([[36, -86], [36, -75.5], [35, -76.5], [34, -77.8], [33, -79.3], [32, -80.8], [30.5, -81.4], [29, -80.9], [27.5, -80.3], [26, -80.1], [25.2, -80.4], [25.3, -81.1], [26.5, -82.0], [28, -82.7], [29.8, -83.6], [30.0, -84.3], [30.2, -86]])} Z" fill="${land}" stroke="${edge}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="${pt([[21.9, -86], [22.9, -84.0], [23.1, -82.0], [23.2, -80.5], [22.5, -78.5], [21.5, -76.5], [20.5, -74.2], [19.9, -75.5], [19.9, -77.5], [20.8, -78.5], [21.6, -80.5], [22.0, -82.5], [21.6, -84.5], [21.4, -86]])} Z" fill="${land}" stroke="${edge}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="${pt([[19.9, -73.4], [19.7, -70.0], [19.0, -68.4], [18.3, -68.6], [18.2, -71.0], [18.0, -72.8], [18.4, -74.4], [19.3, -72.8]])} Z" fill="${land}" stroke="${edge}" stroke-width="5" stroke-linejoin="round"/>`;
+  s += `<path d="${pt([[18.5, -67.2], [18.45, -65.7], [18.0, -65.8], [17.95, -67.2]])} Z" fill="${land}" stroke="${edge}" stroke-width="4" stroke-linejoin="round"/>`;
+  for (const [la, lo] of [[26.6, -78.4], [26.3, -77.2], [24.5, -78.0], [25.05, -77.4], [24.2, -76.4], [23.4, -75.4], [22.4, -73.9], [21.2, -71.6]]) { const [px, py] = P(la, lo); s += `<ellipse cx="${n(px)}" cy="${n(py)}" rx="12" ry="7" fill="${land}" stroke="${edge}" stroke-width="3"/>`; }
+  const M = P(25.77, -80.19), Bm = P(32.3, -64.8), Pr = P(18.45, -66.1);
+  s += `<ellipse cx="${n(Bm[0])}" cy="${n(Bm[1])}" rx="10" ry="6" fill="${land}" stroke="${edge}" stroke-width="3"/>`;
+  if (o.tri) {
+    const u = clamp((t - o.tri[0]) / Math.max(0.05, o.tri[1] - o.tri[0])), V = [M, Bm, Pr, M];
+    const L = [0, 1, 2].map((i) => Math.hypot(V[i + 1][0] - V[i][0], V[i + 1][1] - V[i][1])), tot = L[0] + L[1] + L[2];
+    let left = u * tot, d = `M${n(M[0])},${n(M[1])}`;
+    for (let i = 0; i < 3 && left > 0; i++) { const f = Math.min(1, left / L[i]); d += ` L${n(V[i][0] + (V[i + 1][0] - V[i][0]) * f)},${n(V[i][1] + (V[i + 1][1] - V[i][1]) * f)}`; left -= L[i]; }
+    const fill = clamp((t - o.tri[1]) / 0.6);
+    if (fill > 0) s += `<path d="M${n(M[0])},${n(M[1])} L${n(Bm[0])},${n(Bm[1])} L${n(Pr[0])},${n(Pr[1])} Z" fill="#1c1c2a" opacity="${n(0.35 * fill)}"/>`;
+    s += `<path d="${d}" fill="none" stroke="#1c1c1e" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>`;
+  }
+  for (const [nm, p, dx, dy, an] of [['MIAMI', M, -20, 40, 'end'], ['BERMUDAS', Bm, 0, -30, 'middle'], ['PUERTO RICO', Pr, 0, 52, 'middle']]) s += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="11" fill="${ink}"/><text x="${n(p[0] + dx)}" y="${n(p[1] + dy)}" text-anchor="${an}" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="32" fill="${ink}">${nm}</text>`;
+  return s;
+}
+// sonarScreen(x, y, sc, t, o) 1990s side-scan sonar monitor: green-on-black sea-floor trace, a sweep bar, and o.hits plane-shaped
+// echoes that light up one by one from o.t0 (0.35 s apart). (x, y) = centre, ~700x560*sc. o: {t0, hits (5), label, depth}
+function sonarScreen(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const t0 = o.t0 === undefined ? 0 : o.t0, hits = o.hits || 5, gC = '#7dffb0';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-350" y="-290" width="700" height="580" rx="40" fill="#2b2f36" stroke="${INK}" stroke-width="10"/><rect x="-310" y="-250" width="620" height="440" rx="24" fill="#041a10" stroke="${INK}" stroke-width="6"/>`;
+  s += glowRings(0, -30, 330, gC, 2, 0.04);
+  let d = 'M-300,80';
+  for (let i = 0; i <= 60; i++) { const xx = -300 + i * 10; d += ` L${xx},${n(80 + 14 * Math.sin(i * 0.5 + 1.3) + 8 * Math.sin(i * 1.7))}`; }
+  s += `<path d="${d}" fill="none" stroke="${gC}" stroke-width="5" opacity="0.8"/>`;
+  for (let i = 0; i < 40; i++) s += `<circle cx="${n(-300 + rng(i * 3.3) * 600)}" cy="${n(100 + rng(i * 1.7) * 80)}" r="3" fill="${gC}" opacity="0.35"/>`;
+  for (let k = 0; k < hits; k++) {
+    const tk = t0 + k * 0.35; if (t < tk) continue;
+    const a = clamp((t - tk) / 0.25), hx = -230 + k * 115 + (k % 2) * 14, hy = 40 - (k % 3) * 22;
+    s += `<g transform="translate(${hx} ${hy}) scale(${n(0.6 + 0.4 * a)})" opacity="${n(a)}">` + glowRings(0, 0, 50, gC, 2, 0.12) +
+      `<path d="M-40,0 L40,0 M-6,-30 L-6,30 M-36,-10 L-36,10" stroke="${gC}" stroke-width="9" stroke-linecap="round"/></g>`;
+  }
+  const sw = ((t * 0.5) % 1) * 600 - 300;
+  s += `<rect x="${n(sw)}" y="-250" width="6" height="440" fill="${gC}" opacity="0.35"/>`;
+  s += `<text x="-290" y="-210" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="30" fill="${gC}">${o.label || 'SONAR · 1991'}</text>`;
+  s += `<text x="290" y="-210" text-anchor="end" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="30" fill="${gC}">${o.depth || '-180 M'}</text>`;
+  for (const kx of [-220, -120, 200]) s += `<circle cx="${kx}" cy="240" r="18" fill="#1c1f24" stroke="${INK}" stroke-width="5"/>`;
+  return s + `</g>`;
+}
+// serialCard(x, y, sc, ang, o) typed comparison sheet: two columns of five serial numbers ('VUELO 19' vs 'HALLAZGO 1991', digits as
+// grey bars) and a verdict row. o.red: 1 = a big red ≠ between the columns (the twist: wrap it in redClue). (x, y) = centre, ~660x780*sc
+function serialCard(x, y, sc = 1, ang = 3, o = {}) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += `<rect x="-330" y="-390" width="660" height="780" fill="#efe4c8" stroke="${INK}" stroke-width="8"/><rect x="-330" y="-390" width="660" height="780" fill="#c9b48a" opacity="0.18"/>`;
+  s += `<text x="0" y="-320" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="40" fill="#2a2420">N.º DE SERIE</text><path d="M-280,-296 L280,-296" stroke="#2a2420" stroke-width="4"/>`;
+  s += `<text x="-160" y="-240" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="32" fill="#2a2420">VUELO 19</text><text x="160" y="-240" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="32" fill="#2a2420">HALLAZGO 1991</text>`;
+  for (let i = 0; i < 5; i++) for (const cx of [-160, 160]) {
+    const yy = -170 + i * 82; let bx = cx - 110;
+    for (let j = 0; j < 5; j++) { const w = 28 + ((i * 7 + j * 3 + (cx > 0 ? 5 : 0)) % 4) * 4; s += `<rect x="${bx}" y="${yy - 26}" width="${w}" height="34" rx="4" fill="#5a5048" opacity="0.8"/>`; bx += w + 12; }
+  }
+  s += `<path d="M0,-200 L0,240" stroke="#2a2420" stroke-width="3" stroke-dasharray="10 8"/>`;
+  if (o.red) s += `<g transform="translate(0 40)"><circle r="90" fill="#efe4c8" stroke="#d7263d" stroke-width="10"/><path d="M-50,-22 L50,-22 M-50,22 L50,22 M30,-62 L-30,62" stroke="#d7263d" stroke-width="18" stroke-linecap="round"/></g>`;
+  return s + `</g>`;
+}
