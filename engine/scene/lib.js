@@ -6565,3 +6565,214 @@ function stovetop(x, y, sc = 1, t = 0, on = 1) {
   s += `<path d="M-120,-378 L80,-378 L66,-430 L-106,-430 Z" fill="#555c66" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M80,-410 L200,-418" stroke="${INK}" stroke-width="14" stroke-linecap="round"/>`;
   return s + `</g>`;
 }
+
+// ---- Historias Club #14 Hiroo Onoda (2026-12-06): bg "jungle" (night jungle, moon 760,330) + palmTree, fernClump; wear fieldCap,
+// slungRifle, shaggyHair, packStraps (registered in make.py WEAR); rifle, leaflet, leafletRain, muzzleFlash + flashK, nipaHut,
+// bulletTrain, katana, panda, yeti, phMap (Japan -> Lubang) ----
+// palmTree(x, y, sc, col, trunk, t) leaning palm, foot at (x, y), crown ~(x + 32*sc, y - 520*sc)
+function palmTree(x, y, sc, col = '#244a3c', trunk = '#3a3226', t = 0) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-16,0 Q-30,-260 20,-520 L44,-516 Q2,-260 16,0 Z" fill="${trunk}" stroke="${INK}" stroke-opacity="0.45" stroke-width="5"/>`;
+  for (let i = 0; i < 7; i++) {
+    const a = -172 + i * 27 + Math.sin(t * 1.2 + i) * 3;
+    s += `<g transform="translate(32 -520) rotate(${n(a)})"><path d="M0,0 C80,-50 200,-40 280,30 C200,10 90,12 0,0 Z" fill="${col}" stroke="${INK}" stroke-opacity="0.45" stroke-width="5"/></g>`;
+  }
+  return s + `</g>`;
+}
+// fernClump(x, y, sc, col, t) fan of big leaves growing from (x, y)
+function fernClump(x, y, sc, col = '#2a5a3a', t = 0) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  for (let i = 0; i < 6; i++) {
+    const a = -152 + i * 25 + Math.sin(t * 1.5 + i + x * 0.01) * 3;
+    s += `<g transform="rotate(${n(a)})"><path d="M0,0 C60,-26 150,-24 210,10 C150,6 60,14 0,0 Z" fill="${col}" stroke="${INK}" stroke-opacity="0.5" stroke-width="5"/></g>`;
+  }
+  return s + `</g>`;
+}
+// BG "jungle": tropical jungle at night (Lubang, Philippines): palms, ferns, muddy path, two vine-wrapped trunks at the sides. Light: moon (760, 330)
+BG4.jungle = (t) => {
+  const r = rng(1944);
+  let sky = `<rect width="${W}" height="${H}" fill="#1f3c44"/>` + glowRings(760, 330, 260, '#dfe9ff', 4, 0.08) + `<circle cx="760" cy="330" r="66" fill="#eef3ff" stroke="${INK}" stroke-width="5" stroke-opacity="0.4"/>`;
+  let far = `<path d="M${BGX0},1250 Q-400,1120 0,1180 Q300,1080 600,1150 Q900,1060 1300,1160 Q1700,1100 ${BGX1},1180 L${BGX1},1600 L${BGX0},1600 Z" fill="#2c5048"/>`;
+  for (let x = BGX0; x < BGX1; x += 210) far += palmTree(x + r() * 90, 1270 - r() * 50, 0.8 + r() * 0.3, '#2f5a4c', '#33423a', t);
+  let mid = '';
+  for (let x = BGX0 + 80; x < BGX1; x += 300) mid += palmTree(x + r() * 120, 1460 - r() * 30, 1.25 + r() * 0.35, '#24463a', '#3a3226', t);
+  for (let x = BGX0; x < BGX1; x += 170) mid += fernClump(x + r() * 80, 1480, 0.9 + r() * 0.5, '#2a5040', t);
+  let g = `<rect x="${BGX0}" y="1480" width="${BGX1 - BGX0}" height="740" fill="#33402c"/><path d="M380,1480 Q520,1600 300,1920 L800,1920 Q640,1600 700,1480 Z" fill="#5a4a36"/>` +
+    `<line x1="${BGX0}" y1="1480" x2="${BGX1}" y2="1480" stroke="${INK}" stroke-width="6"/>`;
+  for (let i = 0; i < 40; i++) { const x = BGX0 + r() * (BGX1 - BGX0), y = 1500 + r() * 380; g += `<path d="M${n(x)},${n(y)} l-10,-22 M${n(x)},${n(y)} l0,-28 M${n(x)},${n(y)} l10,-22" stroke="#24301f" stroke-width="5" stroke-linecap="round"/>`; }
+  for (const [x, w] of [[-70, 120], [1070, 140], [-430, 110], [1510, 130]]) g += `<rect x="${x}" y="-500" width="${w}" height="2000" fill="#3a3226" stroke="${INK}" stroke-width="8"/><path d="M${x + w / 2},-500 q30,500 -10,1000 q-30,400 20,1000" stroke="#2f5a3a" stroke-width="12" fill="none"/>`;
+  return [[0, sky], [0.25, far], [0.55, mid], [1, g]];
+};
+BG_LIGHT.jungle = [760, 330];
+// fieldCap(gx, gy, sc, col, flaps) soft WWII field cap with a short visor, a plain yellow star and cloth neck flaps (wear)
+function fieldCap(gx, gy, sc, col = '#7d7347', flaps = 1) {
+  const dk = mixHex(col, '#000000', 0.3), lt = mixHex(col, '#ffffff', 0.15);
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  if (flaps) for (const sx of [-1, 1]) s += `<path d="M${-4 + sx * 66},-338 L${-4 + sx * 94},-240 Q${-4 + sx * 80},-230 ${-4 + sx * 64},-242 L${-4 + sx * 54},-332 Z" fill="${lt}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/><path d="M${-4 + sx * 68},-322 L${-4 + sx * 80},-254" stroke="${dk}" stroke-width="3"/>`;
+  s += `<path d="M-80,-336 Q-84,-406 -4,-410 Q76,-406 76,-334 Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<path d="M-58,-392 Q-4,-414 54,-390" stroke="${lt}" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.6"/>`;
+  s += `<rect x="-82" y="-352" width="160" height="18" rx="6" fill="${dk}" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-56,-338 Q-4,-320 48,-338 L42,-330 Q-4,-312 -50,-330 Z" fill="#2a2a20" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  let d = '';
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? 6 : 15; d += (i ? 'L' : 'M') + n(-4 + rr * Math.cos(a)) + ',' + n(-376 + rr * Math.sin(a)); }
+  return s + `<path d="${d}Z" fill="#e9c46a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/></g>`;
+}
+// rifle(x, y, sc, ang, o) WWII bolt-action rifle, (x, y) = centre (~560*sc long), muzzle to the right. o: {bayonet}
+function rifle(x, y, sc = 1, ang = 0, o = {}) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += `<path d="M-280,-6 L-120,-14 L-60,-14 L-40,4 L-120,6 L-250,30 Q-286,30 -284,10 Z" fill="#7a4a26" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<rect x="-70" y="-28" width="350" height="11" rx="4" fill="#3a3c40" stroke="${INK}" stroke-width="4"/>`;
+  s += `<rect x="-60" y="-19" width="250" height="19" rx="4" fill="#8a5a2e" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-40,-28 L-28,-42 L-18,-28 Z" fill="#3a3c40" stroke="${INK}" stroke-width="3"/><path d="M-52,-2 Q-58,12 -44,16" stroke="${INK}" stroke-width="5" fill="none"/>`;
+  if (o.bayonet) s += `<path d="M272,-26 L392,-23 L272,-16 Z" fill="#cfd6de" stroke="${INK}" stroke-width="4"/>`;
+  return s + `</g>`;
+}
+// slungRifle(gx, gy, sc, strap) rifle slung on the right shoulder (muzzle up past the head) + strap across the chest (wear)
+function slungRifle(gx, gy, sc, strap = '#5a4a2e') {
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">` + rifle(98, -290, 0.62, -78);
+  s += `<path d="M44,-226 L-46,-112" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="M44,-226 L-46,-112" stroke="${strap}" stroke-width="8" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
+// shaggyHair(gx, gy, sc, col) 1970s mop haircut with a fringe (wear)
+function shaggyHair(gx, gy, sc, col = '#2a2018') {
+  return `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})"><path d="M-86,-248 Q-102,-300 -84,-352 Q-60,-406 -4,-406 Q56,-406 80,-354 Q98,-300 82,-246 L66,-262 Q72,-300 62,-330 Q40,-322 20,-338 Q0,-320 -22,-336 Q-44,-320 -66,-330 Q-74,-296 -70,-262 Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>` +
+    `<path d="M-50,-384 Q-4,-398 44,-380" fill="none" stroke="#fff" stroke-opacity="0.18" stroke-width="6" stroke-linecap="round"/></g>`;
+}
+// packStraps(gx, gy, sc, col) backpack shoulder straps with buckles (wear; the traveller's trait)
+function packStraps(gx, gy, sc, col = '#a0522d') {
+  let s = `<g transform="translate(${n(gx)} ${n(gy)}) scale(${n(sc)})">`;
+  for (const sx of [-1, 1]) s += `<path d="M${-4 + sx * 30},-230 L${-4 + sx * 40},-128" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M${-4 + sx * 30},-230 L${-4 + sx * 40},-128" stroke="${col}" stroke-width="12" stroke-linecap="round"/><rect x="${-4 + sx * 35 - 9}" y="-176" width="18" height="14" rx="3" fill="#c9a24a" stroke="${INK}" stroke-width="3"/>`;
+  return s + `</g>`;
+}
+// leaflet(x, y, sc, ang, o) printed leaflet dropped from a plane, (x, y) = centre (~380x500*sc). o: {head, hs, lines: [...], size, red (red paper)}
+function leaflet(x, y, sc = 1, ang = -4, o = {}) {
+  const paper = o.red ? '#c4323f' : '#efe6cf', ink = o.red ? '#fff3dc' : '#2a2420';
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += celShape({ x: -190, y: -250, w: 380, h: 500, rx: 6 }, paper, { sw: 7 }) + `<rect x="-162" y="-222" width="324" height="444" fill="none" stroke="${ink}" stroke-opacity="0.5" stroke-width="4"/>`;
+  if (o.head) s += `<text x="0" y="-150" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="${o.hs || 40}" fill="${ink}">${o.head}</text>`;
+  if (o.lines) o.lines.forEach((l, i) => { s += `<text x="0" y="${-70 + i * 58}" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="${o.size || 34}" fill="${ink}">${l}</text>`; });
+  else for (let i = 0; i < 6; i++) s += `<rect x="-130" y="${-60 + i * 46}" width="${260 - (i % 3) * 40}" height="14" fill="${ink}" opacity="0.35"/>`;
+  return s + `</g>`;
+}
+// leafletRain(t, t0, cnt, o) small leaflets fluttering down over the whole frame from t0; they settle at o.floor (default 1560)
+function leafletRain(t, t0, cnt = 18, o = {}) {
+  if (t < t0) return '';
+  const r = rng(o.seed || 45), fl = o.floor || 1560;
+  let s = '';
+  for (let i = 0; i < cnt; i++) {
+    const x0 = 60 + r() * 960, dl = r() * 1.6, sp = 240 + r() * 160, ph = r() * 6, tt = t - t0 - dl;
+    if (tt < 0) continue;
+    let y = -80 + tt * sp, x = x0 + Math.sin(tt * 2.2 + ph) * 60, a = Math.sin(tt * 3 + ph) * 35, w = Math.cos(tt * 4 + ph), hh = 1;
+    if (y > fl + (i % 5) * 50) { y = fl + (i % 5) * 50; x = x0; a = (ph - 3) * 12; w = 1; hh = 0.45; }
+    s += `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(a)}) scale(${n(Math.max(0.15, Math.abs(w)))} ${hh})"><rect x="-28" y="-36" width="56" height="72" fill="#efe6cf" stroke="${INK}" stroke-width="4"/><rect x="-18" y="-22" width="36" height="7" fill="#2a2420" opacity="0.5"/><rect x="-18" y="-6" width="28" height="5" fill="#2a2420" opacity="0.35"/><rect x="-18" y="6" width="32" height="5" fill="#2a2420" opacity="0.35"/></g>`;
+  }
+  return s;
+}
+// flashK(t, ts, dur) 0..1 intensity of short flashes starting at the times ts (use as a light's k for gunshot flashes)
+function flashK(t, ts = [], dur = 0.2) {
+  let k = 0;
+  for (const t0 of ts) { const u = (t - t0) / dur; if (u >= 0 && u <= 1) k = Math.max(k, 1 - u); }
+  return k;
+}
+// muzzleFlash(x, y, sc, t, ts) off-screen gunshot: a star-shaped flash among the leaves at each time in ts (no shooter shown)
+function muzzleFlash(x, y, sc, t, ts = []) {
+  const k = flashK(t, ts, 0.14);
+  if (k <= 0) return '';
+  let d = '';
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, rr = (i % 2 ? 40 : 110) * (0.6 + 0.4 * k); d += (i ? 'L' : 'M') + n(rr * Math.cos(a)) + ',' + n(rr * Math.sin(a)); }
+  return `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})" opacity="${n(k)}">` + glowRings(0, 0, 220, '#ffd27a', 4, 0.14) + `<path d="${d}Z" fill="#fff2b0" stroke="#ffb347" stroke-width="6"/></g>`;
+}
+// nipaHut(x, y, sc, o) bamboo hut on stilts with a thatched roof, (x, y) = ground centre (~620*sc wide, 700 tall). o: {lit: window glows}
+function nipaHut(x, y, sc = 1, o = {}) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  for (const px of [-200, -70, 70, 200]) s += `<rect x="${px - 12}" y="-210" width="24" height="210" fill="#6a4a2a" stroke="${INK}" stroke-width="5"/>`;
+  s += celShape({ x: -240, y: -480, w: 480, h: 280, rx: 6 }, '#b08a52', { sw: 7 });
+  for (let i = 1; i < 8; i++) s += `<line x1="${-240 + i * 60}" y1="-476" x2="${-240 + i * 60}" y2="-204" stroke="#8a6a3a" stroke-width="4"/>`;
+  s += `<rect x="-60" y="-420" width="120" height="110" fill="${o.lit ? '#ffd27a' : '#1a1a22'}" stroke="${INK}" stroke-width="6"/><path d="M0,-420 L0,-310 M-60,-365 L60,-365" stroke="${INK}" stroke-width="5"/>`;
+  s += `<path d="M-320,-466 L0,-700 L320,-466 Z" fill="#8a7a4a" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 10; i++) s += `<path d="M${-300 + i * 66},-470 l${-8 + (i % 2) * 16},30" stroke="#6a5a34" stroke-width="5"/>`;
+  s += `<path d="M150,-200 L190,0 M200,-200 L240,0 M160,-150 L205,-150 M170,-100 L215,-100 M180,-50 L225,-50" stroke="#6a4a2a" stroke-width="8" stroke-linecap="round"/>`;
+  return s + `</g>`;
+}
+// bulletTrain(x, y, sc, t, o) 1960s bullet train side view, nose to the left, (x, y) = rail level at the nose base. o: {lit: windows lit}
+function bulletTrain(x, y, sc = 1, t = 0, o = {}) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-520,0 Q-640,-10 -700,-90 Q-640,-176 -470,-182 L900,-182 L900,0 Z" fill="#eef1f4" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
+  s += `<path d="M-652,-52 Q-560,-40 -480,-40 L900,-40 L900,-64 L-470,-64 Q-560,-64 -668,-74 Z" fill="#2f5fa8"/>`;
+  s += `<path d="M-640,-112 Q-600,-152 -520,-152 L-470,-152 L-492,-112 Z" fill="#2a3a52" stroke="${INK}" stroke-width="5"/>`;
+  for (let i = 0; i < 17; i++) s += `<rect x="${-420 + i * 78}" y="-142" width="50" height="44" rx="8" fill="${o.lit ? '#ffe9a8' : '#3a4a62'}" stroke="${INK}" stroke-width="4"/>`;
+  s += `<rect x="-600" y="0" width="1500" height="22" fill="#3a3c44" stroke="${INK}" stroke-width="5"/>`;
+  return s + `</g>`;
+}
+// katana(x, y, sc, ang) sheathed sword: wrapped handle, gold guard, dark scabbard to the right, (x, y) = guard centre
+function katana(x, y, sc = 1, ang = 0) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(ang)}) scale(${n(sc)})">`;
+  s += `<path d="M-14,-12 Q200,-26 440,-52 L446,-30 Q200,-4 -14,12 Z" fill="#1e1a1c" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M380,-46 L444,-52" stroke="#c9a24a" stroke-width="10"/>`;
+  s += `<path d="M-24,-12 L-200,-4 L-200,16 L-24,12 Z" fill="#e8e2d0" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
+  for (let i = 0; i < 6; i++) s += `<path d="M${-40 - i * 27},-10 l-14,22" stroke="#2a2a3a" stroke-width="6"/>`;
+  return s + `<ellipse cx="-18" cy="0" rx="14" ry="40" fill="#c9a24a" stroke="${INK}" stroke-width="5"/></g>`;
+}
+// panda(x, y, sc, t) sitting cartoon panda chewing a bamboo stalk, (x, y) = ground centre (~320*sc wide, 470 tall)
+function panda(x, y, sc = 1, t = 0) {
+  const b = Math.sin(t * 2) * 4, ch = Math.sin(t * 9) * 3;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<ellipse cx="-110" cy="-26" rx="70" ry="44" fill="#1e1e24" stroke="${INK}" stroke-width="6"/><ellipse cx="110" cy="-26" rx="70" ry="44" fill="#1e1e24" stroke="${INK}" stroke-width="6"/>`;
+  s += celShape({ cx: 0, cy: -150, rx: 150, ry: 140 }, '#f4f2ec', { sw: 8 });
+  s += `<path d="M130,-330 L150,-120" stroke="#5a9a3a" stroke-width="18" stroke-linecap="round"/><path d="M150,-300 q40,-30 70,-20 M140,-220 q-40,-20 -60,-50" stroke="#5a9a3a" stroke-width="10" fill="none" stroke-linecap="round"/>`;
+  s += `<ellipse cx="-120" cy="-170" rx="40" ry="80" transform="rotate(25 -120 -170)" fill="#1e1e24" stroke="${INK}" stroke-width="6"/><ellipse cx="110" cy="-200" rx="40" ry="80" transform="rotate(-25 110 -200)" fill="#1e1e24" stroke="${INK}" stroke-width="6"/>`;
+  s += `<g transform="translate(0 ${n(b)})"><circle cx="-80" cy="-420" r="36" fill="#1e1e24" stroke="${INK}" stroke-width="6"/><circle cx="80" cy="-420" r="36" fill="#1e1e24" stroke="${INK}" stroke-width="6"/>`;
+  s += celShape({ cx: 0, cy: -340, rx: 118, ry: 104 }, '#f4f2ec', { sw: 8 });
+  s += `<ellipse cx="-44" cy="-350" rx="26" ry="36" transform="rotate(30 -44 -350)" fill="#1e1e24"/><ellipse cx="44" cy="-350" rx="26" ry="36" transform="rotate(-30 44 -350)" fill="#1e1e24"/>`;
+  s += `<circle cx="-40" cy="-356" r="9" fill="#fff"/><circle cx="40" cy="-356" r="9" fill="#fff"/><ellipse cx="0" cy="-306" rx="16" ry="11" fill="#1e1e24"/>`;
+  s += `<path d="M-18,${n(-284 + ch)} Q0,${n(-270 + ch)} 18,${n(-284 + ch)}" stroke="${INK}" stroke-width="5" fill="none" stroke-linecap="round"/></g>`;
+  return s + `</g>`;
+}
+// yeti(x, y, sc, t, o) big shaggy snow creature standing, (x, y) = feet (~420*sc wide, 700 tall). o: {sil: dark silhouette with glinting eyes}
+function yeti(x, y, sc = 1, t = 0, o = {}) {
+  const fur = o.sil ? '#3a4660' : '#e4e8ef', face = o.sil ? '#2a3448' : '#8a94a6', br = Math.sin(t * 1.6) * 6;
+  const jag = (cx, cy, rx, ry, N, j) => { let d = ''; for (let i = 0; i <= N; i++) { const a = i / N * Math.PI * 2, rr = i % 2 ? 1 : j; d += (i ? 'L' : 'M') + n(cx + rx * rr * Math.cos(a)) + ',' + n(cy + ry * rr * Math.sin(a)); } return d + 'Z'; };
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<path d="M-100,-180 L-120,0 L-30,0 L-24,-160 Z M100,-180 L120,0 L30,0 L24,-160 Z" fill="${fur}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<path d="${jag(-150, -330 + br, 60, 190, 18, 1.18)}" fill="${fur}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="${jag(150, -330 + br, 60, 190, 18, 1.18)}" fill="${fur}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+  s += `<path d="${jag(0, -340 + br, 170, 210, 40, 1.1)}" fill="${fur}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<path d="${jag(0, -560 + br, 100, 92, 26, 1.14)}" fill="${fur}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`;
+  s += `<ellipse cx="0" cy="${n(-540 + br)}" rx="62" ry="50" fill="${face}" stroke="${INK}" stroke-width="5"/>`;
+  const bl = (Math.sin(t * 0.9) > 0.97) ? 0.2 : 1;
+  s += `<ellipse cx="-24" cy="${n(-552 + br)}" rx="11" ry="${n(12 * bl)}" fill="${o.sil ? '#ffd27a' : INK}"/><ellipse cx="24" cy="${n(-552 + br)}" rx="11" ry="${n(12 * bl)}" fill="${o.sil ? '#ffd27a' : INK}"/>`;
+  if (o.sil) s += glowRings(0, -552 + br, 70, '#ffd27a', 3, 0.12);
+  else s += `<path d="M-22,${n(-516 + br)} Q0,${n(-506 + br)} 22,${n(-516 + br)}" stroke="${INK}" stroke-width="5" fill="none"/>`;
+  return s + `</g>`;
+}
+// phMap(t, o) sepia map: Japan (top right), Taiwan, the Philippines and the small island of Lubang (bg "dossier").
+// o: {arrow: [t0, t1] dashed arc Tokio -> Lubang with a small ship, ping: t0 (pulsing rings on Lubang), only: [...] labels}
+const PHP = { 'TOKIO': [800, 610], 'MANILA': [520, 1150], 'LUBANG': [400, 1215] };
+function phMap(t, o = {}) {
+  let s = `<rect x="110" y="380" width="860" height="1060" rx="10" fill="#a9c0c4" stroke="${INK}" stroke-width="8"/>`;
+  const land = '#c8b585', edge = '#7a6a4e';
+  s += `<path d="M110,440 Q190,470 230,540 Q300,560 330,640 Q300,700 250,720 Q200,800 150,820 L110,830 Z" fill="${land}" stroke="${edge}" stroke-width="5"/>`;
+  s += `<path d="M700,430 Q760,450 770,520 Q820,560 830,610 Q860,640 900,640 Q930,670 900,700 Q850,700 800,690 Q760,680 720,700 Q690,690 700,650 Q740,630 760,600 Q740,560 720,520 Q690,470 700,430 Z" fill="#d6c494" stroke="${edge}" stroke-width="5"/>`;
+  s += `<path d="M640,720 Q670,730 660,760 Q640,770 625,750 Z" fill="#d6c494" stroke="${edge}" stroke-width="4"/>`;
+  s += `<path d="M430,880 Q455,890 450,950 Q440,990 425,960 Q418,910 430,880 Z" fill="${land}" stroke="${edge}" stroke-width="5"/>`;
+  s += `<path d="M480,1000 Q540,990 550,1050 Q560,1110 540,1160 Q590,1200 600,1250 Q570,1260 540,1230 Q500,1190 490,1140 Q460,1090 470,1040 Z" fill="#d6c494" stroke="${edge}" stroke-width="5"/>`;
+  s += `<path d="M560,1290 Q620,1280 640,1320 Q600,1330 570,1320 Z M600,1340 Q680,1330 700,1380 Q670,1420 620,1410 Q590,1380 600,1340 Z" fill="#d6c494" stroke="${edge}" stroke-width="5"/>`;
+  s += `<ellipse cx="${PHP.LUBANG[0]}" cy="${PHP.LUBANG[1]}" rx="18" ry="9" fill="#d6c494" stroke="${edge}" stroke-width="4"/>`;
+  for (const [nm, [px, py]] of Object.entries(PHP)) {
+    if (o.only && !o.only.includes(nm)) continue;
+    const left = nm === 'LUBANG';
+    s += `<circle cx="${px}" cy="${py}" r="10" fill="#3a2f25"/><text x="${px + (left ? -22 : 22)}" y="${py + (left ? 10 : -16)}" text-anchor="${left ? 'end' : 'start'}" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="32" fill="#3a2f25">${nm}</text>`;
+  }
+  s += `<text x="590" y="500" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="30" fill="#5a4a36" letter-spacing="4">JAPÓN</text>`;
+  s += `<text x="780" y="1250" text-anchor="middle" font-family="DejaVu Sans Mono, monospace" font-weight="700" font-size="30" fill="#5a4a36" letter-spacing="4">FILIPINAS</text>`;
+  if (o.arrow) {
+    const [p, q] = [PHP.TOKIO, PHP.LUBANG], u = clamp((t - o.arrow[0]) / Math.max(0.05, o.arrow[1] - o.arrow[0])), mx = 820, my = 1000;
+    const bz = (v) => [(1 - v) * (1 - v) * p[0] + 2 * (1 - v) * v * mx + v * v * q[0], (1 - v) * (1 - v) * p[1] + 2 * (1 - v) * v * my + v * v * q[1]];
+    if (u > 0) { let d = ''; for (let i = 0; i <= 40; i++) { const [bx, by] = bz(u * i / 40); d += `${i ? 'L' : 'M'}${n(bx)},${n(by)} `; } s += `<path d="${d}" fill="none" stroke="#1c1c1e" stroke-width="8" stroke-dasharray="18 14" stroke-linecap="round"/>`; }
+    if (u > 0 && u < 1) { const [bx, by] = bz(u); s += `<g transform="translate(${n(bx)} ${n(by)})"><path d="M-34,-6 L34,-6 L22,14 L-24,14 Z" fill="#3a3c44" stroke="${INK}" stroke-width="4"/><rect x="-8" y="-28" width="16" height="22" fill="#3a3c44" stroke="${INK}" stroke-width="4"/></g>`; }
+  }
+  if (o.ping !== undefined && t >= o.ping) for (let i = 0; i < 3; i++) { const u = ((t - o.ping) * 0.8 + i / 3) % 1; s += `<circle cx="${PHP.LUBANG[0]}" cy="${PHP.LUBANG[1]}" r="${n(20 + 90 * u)}" fill="none" stroke="#c4323f" stroke-width="${n(8 * (1 - u))}" opacity="${n(1 - u)}"/>`; }
+  return s;
+}
+// capProp(x, y, sc, ang, col) an empty fieldCap lying on the ground (prop version, not wear), centred at (x, y)
+function capProp(x, y, sc = 1, ang = 0, col = '#7d7347') {
+  return `<g transform="rotate(${n(ang)} ${n(x)} ${n(y)})">` + fieldCap(x + 4 * sc, y + 370 * sc, sc, col, 0) + `</g>`;
+}

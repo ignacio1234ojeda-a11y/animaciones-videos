@@ -492,6 +492,19 @@ def geiger(d=1.5, rate=14):
     return norm(out)
 
 
+def gunshot(n=1, gap=0.45):
+    """distant rifle shots in the jungle: sharp crack + low boom + short tail, n shots gap s apart"""
+    out = np.zeros(int((0.9 + gap * (n - 1)) * SR))
+    for i in range(n):
+        t = tt(0.8)
+        x = 0.9 * hp(rs.standard_normal(len(t)), 1800) * np.exp(-t / 0.006)
+        f = 60 + 90 * np.exp(-t / 0.03)
+        x += np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / 0.12)
+        x += 0.35 * lp(rs.standard_normal(len(t)), 900) * np.exp(-t / 0.25)
+        p = int(i * gap * SR); m = min(len(x), len(out) - p); out[p:p + m] += x[:m]
+    return norm(out)
+
+
 # ====================================================== v4: background music bed (generated, original, no samples)
 MOODS = {
     # bpm, chords (root midi, quality), melody scale (semitones from key), key midi, style
