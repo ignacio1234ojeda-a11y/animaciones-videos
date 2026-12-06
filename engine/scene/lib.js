@@ -7175,3 +7175,75 @@ function serialCard(x, y, sc = 1, ang = 3, o = {}) {
   if (o.red) s += `<g transform="translate(0 40)"><circle r="90" fill="#efe4c8" stroke="#d7263d" stroke-width="10"/><path d="M-50,-22 L50,-22 M-50,22 L50,22 M30,-62 L-30,62" stroke="#d7263d" stroke-width="18" stroke-linecap="round"/></g>`;
   return s + `</g>`;
 }
+// ---- 2026-12-06 evening (cats land on their feet) ----
+// catChar(x,y,sc,t,o) cartoon tabby cat, (x,y) = feet, faces right, ~560*sc wide (nose ~x+265*sc), head top ~y-330*sc.
+// o: {col, mood:'happy'|'smug'|'scared'|'surprised'|'calm', flip, rot (whole cat, deg, around body centre y-130*sc),
+//     rotF / rotB (deg, front half = head + front legs / back half = hind legs + tail: the mid-air twist), spread 0..1
+//     (legs out like a parachute), walk 0..1, kitten 1 (big head), stripes 0|1, sit 1 (sitting on haunches)}
+function catChar(x, y, sc = 1, t = 0, o = {}) {
+  if (sc <= 0.01) return '';
+  const col = o.col || '#f2a03d', dk = mixHex(col, '#000000', 0.32), belly = '#fff3dc', mood = o.mood || 'happy';
+  const rotF = o.rotF || 0, rotB = o.rotB || 0, sp = o.spread || 0, wk = o.walk || 0, kit = o.kitten ? 1 : 0, sit = o.sit ? 1 : 0;
+  const leg = (hx, hy, ang, len) => { const ex = hx + Math.sin(ang) * len, ey = hy + Math.cos(ang) * len;
+    return `<line x1="${n(hx)}" y1="${n(hy)}" x2="${n(ex)}" y2="${n(ey)}" stroke="${INK}" stroke-width="46" stroke-linecap="round"/><line x1="${n(hx)}" y1="${n(hy)}" x2="${n(ex)}" y2="${n(ey)}" stroke="${col}" stroke-width="31" stroke-linecap="round"/><ellipse cx="${n(ex + Math.sin(ang) * 6)}" cy="${n(ey + 4)}" rx="22" ry="14" fill="${belly}" stroke="${INK}" stroke-width="5"/>`; };
+  const sw = (ph) => wk * Math.sin(t * 10 + ph) * 0.45;
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n((o.flip ? -1 : 1) * sc)} ${n(sc)})"><g transform="rotate(${n(o.rot || 0)} 0 -130)">`;
+  // back half
+  s += `<g transform="rotate(${n(rotB)} 0 -130)">`;
+  const ts = Math.sin(t * 2.4) * 30;
+  const tail = `M-140,-150 C-240,-160 ${n(-260 + ts * 0.3)},-280 ${n(-205 + ts)},-340`;
+  s += `<path d="${tail}" fill="none" stroke="${INK}" stroke-width="42" stroke-linecap="round"/><path d="${tail}" fill="none" stroke="${col}" stroke-width="28" stroke-linecap="round"/>`;
+  if (sit) s += celShape({ cx: -70, cy: -90, rx: 105, ry: 90 }, col, { sw: 8 }) + leg(-40, -40, 1.4, 70);
+  else { s += leg(-120, -110, -sp * 1.25 + sw(0), 100) + leg(-70, -110, -sp * 0.95 + sw(3.1), 100); }
+  s += celShape({ cx: -55, cy: -140, rx: 115, ry: 78 }, col, { sw: 8 });
+  if (o.stripes !== 0) for (const sx of [-110, -70, -30]) s += `<path d="M${sx},-212 q10,30 -4,52" fill="none" stroke="${dk}" stroke-width="12" stroke-linecap="round"/>`;
+  s += `</g>`;
+  // front half
+  s += `<g transform="rotate(${n(rotF)} 0 -130)">`;
+  const fy = sit ? -150 : -110;
+  s += leg(70, fy, sp * 0.95 + sw(1.6) - sit * 0.1, sit ? 150 : 100) + leg(115, fy, sp * 1.25 + sw(4.7) + sit * 0.05, sit ? 150 : 100);
+  s += celShape({ cx: 55, cy: sit ? -175 : -140, rx: 115, ry: sit ? 95 : 80 }, col, { sw: 8 });
+  s += `<ellipse cx="80" cy="${sit ? -130 : -105}" rx="62" ry="34" fill="${belly}"/>`;
+  if (o.stripes !== 0) for (const sx of [10, 50]) s += `<path d="M${sx},${sit ? -262 : -214} q10,30 -4,52" fill="none" stroke="${dk}" stroke-width="12" stroke-linecap="round"/>`;
+  const hs = 1 + kit * 0.3, hx = 175, hy = sit ? -300 : -240;
+  s += `<g transform="translate(${hx} ${hy}) scale(${hs})">`;
+  for (const [a, b, c] of [[[-62, -40], [-52, -125], [-5, -70]], [[10, -72], [62, -122], [68, -30]]]) {
+    s += `<path d="M${a[0]},${a[1]} L${b[0]},${b[1]} L${c[0]},${c[1]} Z" fill="${col}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
+    s += `<path d="M${n(a[0] * 0.7 + b[0] * 0.3)},${n(a[1] * 0.7 + b[1] * 0.3 + 8)} L${b[0] * 0.92},${b[1] * 0.85} L${n(c[0] * 0.7 + b[0] * 0.3)},${n(c[1] * 0.7 + b[1] * 0.3 + 6)} Z" fill="#f7a9b8"/>`;
+  }
+  s += celShape({ cx: 0, cy: 0, r: 88 }, col, { sw: 8 });
+  if (o.stripes !== 0) s += `<path d="M-14,-86 l4,26 M6,-87 l0,24 M26,-84 l-4,24" stroke="${dk}" stroke-width="9" stroke-linecap="round"/>`;
+  s += `<ellipse cx="22" cy="34" rx="46" ry="30" fill="${belly}"/>`;
+  const blink = (t % 3.7) < 0.12;
+  for (const ex of [-22, 42]) {
+    if (mood === 'scared' || mood === 'surprised') s += `<circle cx="${ex}" cy="-14" r="22" fill="#fff" stroke="${INK}" stroke-width="5"/><circle cx="${ex + 3}" cy="-14" r="7" fill="${INK}"/>`;
+    else if (mood === 'smug' || mood === 'calm') s += `<path d="M${ex - 18},-16 Q${ex},-4 ${ex + 18},-16" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>` + (mood === 'smug' ? `<path d="M${ex - 18},-30 L${ex + 18},-26" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>` : '');
+    else if (blink) s += `<path d="M${ex - 16},-12 L${ex + 16},-12" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
+    else s += `<ellipse cx="${ex}" cy="-14" rx="17" ry="22" fill="#8bd35a" stroke="${INK}" stroke-width="5"/><ellipse cx="${ex + 2}" cy="-13" rx="6" ry="16" fill="${INK}"/><circle cx="${ex + 6}" cy="-22" r="5" fill="#fff"/>`;
+  }
+  s += `<path d="M12,14 L32,14 L22,28 Z" fill="#ff7fa0" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+  if (mood === 'scared' || mood === 'surprised') s += `<ellipse cx="22" cy="50" rx="12" ry="15" fill="#7a2030" stroke="${INK}" stroke-width="4"/>`;
+  else s += `<path d="M22,28 q-10,16 -22,6 M22,28 q10,16 22,6" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`;
+  for (const [dy, dd] of [[22, -8], [36, 6]]) s += `<path d="M58,${dy} l64,${dd}" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/><path d="M-14,${dy} l-62,${dd}" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
+  s += `</g></g></g></g>`;
+  return s;
+}
+// catFilm(x,y,sc,t,p) 1894-style film strip with 5 frames of a falling cat flipping upright (frame i shows once p passes i/5),
+// (x,y) = centre, ~980*sc wide x 270*sc tall
+function catFilm(x, y, sc = 1, t = 0, p = 1) {
+  let s = `<g transform="translate(${n(x)} ${n(y)}) scale(${n(sc)})">`;
+  s += `<rect x="-490" y="-135" width="980" height="270" rx="10" fill="#2a2420" stroke="${INK}" stroke-width="8"/>`;
+  for (let i = 0; i < 20; i++) s += `<rect x="${-478 + i * 49}" y="-124" width="26" height="16" rx="4" fill="#f4ecd8"/><rect x="${-478 + i * 49}" y="108" width="26" height="16" rx="4" fill="#f4ecd8"/>`;
+  for (let i = 0; i < 5; i++) {
+    const fx = -392 + i * 196, on = p * 5 > i, u = i / 4;
+    s += `<rect x="${fx - 88}" y="-96" width="176" height="192" fill="${on ? '#efe3c4' : '#3a332c'}" stroke="${INK}" stroke-width="5"/>`;
+    if (on) s += `<g opacity="0.92">` + catChar(fx - 5, 30 + 40 * u, 0.27, t, { rotF: 180 * Math.max(0, 1 - u * 1.8), rotB: 180 * Math.max(0, 1 - u * 1.25), mood: i < 4 ? 'surprised' : 'smug', stripes: 0 }) + `</g>`;
+  }
+  return s + `</g>`;
+}
+// twistArrow(x,y,r,t,col,dir) curved rotation arrow around (x,y), animated sweep (dir 1 = clockwise)
+function twistArrow(x, y, r, t = 0, col = '#ffd23f', dir = 1) {
+  const a0 = (t * 160 * dir) % 360, a1 = a0 + 250 * dir, R = (a) => [x + Math.cos(a * D2R) * r, y + Math.sin(a * D2R) * r];
+  const [sx, sy] = R(a0), [ex, ey] = R(a1), [hx, hy] = R(a1 + 18 * dir), [bx1, by1] = [x + Math.cos(a1 * D2R) * (r - 34), y + Math.sin(a1 * D2R) * (r - 34)], [bx2, by2] = [x + Math.cos(a1 * D2R) * (r + 34), y + Math.sin(a1 * D2R) * (r + 34)];
+  return `<path d="M${n(sx)},${n(sy)} A${r},${r} 0 1 ${dir > 0 ? 1 : 0} ${n(ex)},${n(ey)}" fill="none" stroke="${INK}" stroke-width="22" stroke-linecap="round"/><path d="M${n(sx)},${n(sy)} A${r},${r} 0 1 ${dir > 0 ? 1 : 0} ${n(ex)},${n(ey)}" fill="none" stroke="${col}" stroke-width="12" stroke-linecap="round"/><path d="M${n(bx1)},${n(by1)} L${n(hx)},${n(hy)} L${n(bx2)},${n(by2)} Z" fill="${col}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>`;
+}
