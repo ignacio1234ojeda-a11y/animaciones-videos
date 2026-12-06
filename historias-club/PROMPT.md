@@ -317,4 +317,11 @@ aftermath: faked death, found years later · loop back to the hook.
   eyes), phMap (Tokio -> Lubang); sfx gunshot(n, gap). Lessons: small olive props on the dark jungle floor vanish at thumbnail size (two caps at sc 0.9) -> sc ≥ 1.3, a lighter
   colour, keep them above y 1620 (captions); Gemini repeated two lines (vo_fix EXTRA SPEECH) -> RMS scan + --cut; a twist line that ends a line with no pause gets a 0.6 s shot ->
   start the twist shot a few words earlier and let it run into the next line.
+- 2026-12-06 video #15 Vuelo 19 (116 s, 41 shots, TikTok only): new lib.js pieces bgs "nightSea"/"daySea"/"duskSea" (seaLayers: open sea, moon or sun path),
+  "airfield" (1945 naval air station, the daylight contrast), "seabed" (light it with a cone from the top = ROV lamp), avenger (o.wreck/ghost/lit/tilt), mariner (flying boat,
+  o.beam), tankerShip, fireBurst (+ a light with k: flashK), compassDial (o.spin), cockpitPanel (o.fuel, o.frame = canopy posts), radio1945 (on/talk/stat), flightHelmet
+  (wear, in WEAR), floridaMap (route/path/keys ?/cross X/here/find rings), bermudaMap (tri draws the triangle), sonarScreen (hits), serialCard (red ≠). Improvement: radio
+  quotes get a face with a cockpit close-up (spec helper cockpit(): pilot sc 2.6 behind cockpitPanel(540, 1330, 1, t, {frame: 1}) lit from the dials). Lessons: a shot
+  anchor "Estaba" also matched "estaba" in the line before ("Pero no estaba ahí") -> "Estaba#2" (T.cut[Estaba#2] works); vo_fix rebuilds from take1.orig.json, so
+  fix word times ("1945." too short again) THERE before --squeeze (−5.6 s here); newsClip heads fit ~10 characters.
 - Improve one thing per video; note each improvement here in one line.
